@@ -12,7 +12,7 @@ static BACKTICK_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new("(`.*?`)|(`[^`
 const CHOOSER_CANCELLED_EXIT_STATUS: i32 = 130;
 
 #[derive(PartialEq, Clone, Debug, IntoStaticStr)]
-#[strum(serialize_all = "SCREAMING_SNAKE_CASE")]
+#[strum(serialize_all = "kebab-case")]
 pub(crate) enum Subcommand {
   Changelog,
   Choose {

@@ -22,8 +22,7 @@ pub(crate) enum ConfigError {
   ))]
   SearchDirConflict,
   #[snafu(display(
-    "`--{}` used with unexpected {}: {}",
-    subcommand.to_lowercase(),
+    "`--{subcommand}` used with unexpected {}: {}",
     Count::unnumbered("argument", arguments.len()),
     List::and_ticked(arguments)
   ))]
@@ -32,8 +31,7 @@ pub(crate) enum ConfigError {
     arguments: Vec<String>,
   },
   #[snafu(display(
-      "`--{}` used with unexpected overrides: {}",
-      subcommand.to_lowercase(),
+      "`--{subcommand}` used with unexpected overrides: {}",
       List::and_ticked(overrides.iter()),
   ))]
   SubcommandOverrides {
@@ -41,8 +39,7 @@ pub(crate) enum ConfigError {
     overrides: Vec<String>,
   },
   #[snafu(display(
-      "`--{}` used with unexpected overrides: {}; and arguments: {}",
-      subcommand.to_lowercase(),
+      "`--{subcommand}` used with unexpected overrides: {}; and arguments: {}",
       List::and_ticked(overrides.iter()),
       List::and_ticked(arguments)))
   ]
