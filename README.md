@@ -4590,6 +4590,15 @@ However, they are not preserved by the formatter. To prevent comments from being
 silently dropped, the formatter will return an error if the justfile has
 comments which it cannot preserve.
 
+Files other than the current justfile can be formatted by passing them as
+arguments to `--fmt`:
+
+```console
+$ just --fmt foo bar
+wrote justfile to `foo`
+wrote justfile to `bar`
+```
+
 Cached Recipes
 --------------
 
