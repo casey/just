@@ -2074,6 +2074,15 @@ fn arguments_conflict_with_working_directory() {
 }
 
 #[test]
+fn arguments_are_impossible_to_use_with_search_directory() {
+  Test::new()
+    .justfile("")
+    .stderr("error: justfile does not contain recipe `--fmt`\n")
+    .args([".", "--fmt", "foo"])
+    .failure();
+}
+
+#[test]
 fn format_files() {
   Test::new()
     .write("foo", "x   := 'foo'")
