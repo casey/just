@@ -434,7 +434,7 @@ pub(crate) struct Subcommand {
   #[arg(
     add = ArgValueCompleter::new(PathCompleter::file()),
     alias = "format-files",
-    conflicts_with_all = ["arguments", "set"],
+    conflicts_with = "arguments",
     group = "format",
     help = "Format and overwrite <FILE>",
     help_heading = Self::HEADING,

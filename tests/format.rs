@@ -2071,6 +2071,14 @@ fn format_files_check() {
 }
 
 #[test]
+fn format_files_overrides() {
+  Test::new()
+    .args(["--set", "foo", "bar", "--fmt-files", "baz"])
+    .stderr("error: `--format-files` used with unexpected overrides: `foo=bar`\n")
+    .failure();
+}
+
+#[test]
 fn search_directory_after_check() {
   Test::new()
     .justfile("")
