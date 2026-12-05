@@ -552,3 +552,15 @@ fn clean_aliases() {
     .stdout_regex("bar\nb\nf\nfoo\nbar\nb\n.\nfoo.just\njustfile\n--.*")
     .success();
 }
+
+#[test]
+fn fmt_files() {
+  Test::new()
+    .justfile("")
+    .write("foo", "")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["--fmt", ""]))
+    .stdout_regex("foo\njustfile\n.\nfoo\njustfile\n--.*")
+    .success();
+}
