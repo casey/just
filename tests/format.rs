@@ -6,9 +6,9 @@ fn check_without_fmt() {
     .arg("--check")
     .justfile("")
     .stderr_regex(
-      "error: the following required arguments were not provided:
-  --fmt
-(.|\\n)+",
+      r"error: the following required arguments were not provided:
+  <--fmt\|--fmt-files <FILE>\.\.\.>
+(.|\n)+",
     )
     .status(2);
 }
@@ -2022,5 +2022,60 @@ fn allow_empty_justfile() {
   Test::new()
     .justfile("")
     .args(["--fmt", "--check"])
+    .success();
+}
+
+#[test]
+fn format_files() {
+  Test::new()
+    .write("foo", "x   := 'foo'")
+    .write("bar", "y :=  'bar'")
+    .args(["--fmt-files", "foo", "bar"])
+    .expect_file("foo", "x := 'foo'\n")
+    .expect_file("bar", "y := 'bar'\n")
+    .stderr(
+      "
+        wrote justfile to `foo`
+        wrote justfile to `bar`
+      ",
+    )
+    .success();
+}
+
+#[test]
+fn format_file_in_subdirectory() {
+  Test::new()
+    .write("foo/bar", "x   := 'baz'")
+    .args(["--fmt-files", "foo/bar"])
+    .expect_file("foo/bar", "x := 'baz'\n")
+    .stderr("wrote justfile to `foo/bar`\n")
+    .success();
+}
+
+#[test]
+fn format_file_with_equals_sign() {
+  Test::new()
+    .write("foo=bar", "x   := 'baz'")
+    .args(["--fmt-files", "foo=bar"])
+    .expect_file("foo=bar", "x := 'baz'\n")
+    .stderr("wrote justfile to `foo=bar`\n")
+    .success();
+}
+
+#[test]
+fn format_files_check() {
+  Test::new()
+    .write("foo", "")
+    .args(["--fmt-files", "foo", "--check"])
+    .success();
+}
+
+#[test]
+fn search_directory_after_check() {
+  Test::new()
+    .justfile("")
+    .write("foo/justfile", "x   := 'bar'")
+    .current_dir("foo")
+    .args(["--fmt", "--check", ".."])
     .success();
 }

@@ -116,8 +116,6 @@ impl Config {
   }
 
   fn search_config(arguments: &Arguments, positional: &Positional) -> ConfigResult<SearchConfig> {
-    const STANDARD_INPUT_ARGUMENT: &str = "-";
-
     let justfile = arguments.justfile.clone();
 
     let working_directory = arguments.working_directory.clone();
@@ -133,7 +131,7 @@ impl Config {
       match (justfile, working_directory) {
         (None, None) => Ok(SearchConfig::FromInvocationDirectory),
         (Some(justfile), working_directory) => {
-          if justfile == Utf8Path::new(STANDARD_INPUT_ARGUMENT) {
+          if justfile == Utf8Path::new("-") {
             Ok(SearchConfig::FromStandardInput { working_directory })
           } else if let Some(working_directory) = working_directory {
             Ok(SearchConfig::WithJustfileAndWorkingDirectory {
@@ -206,6 +204,10 @@ impl Config {
       })
     } else if arguments.subcommand.fmt {
       Ok(Subcommand::Format)
+    } else if let Some(files) = &arguments.subcommand.fmt_files {
+      Ok(Subcommand::FormatFiles {
+        files: files.clone(),
+      })
     } else if arguments.subcommand.groups {
       Ok(Subcommand::Groups)
     } else if arguments.subcommand.init {
@@ -1280,6 +1282,42 @@ mod tests {
     check: {
       assert_eq!(subcommand, "FORMAT");
       assert_eq!(arguments, &["bar"]);
+    },
+  }
+
+  error! {
+    name: fmt_files_conflicts_with_arguments,
+    args: ["--fmt-files", "foo", "--check", "bar"],
+  }
+
+  error! {
+    name: fmt_files_conflicts_with_set,
+    args: ["--set", "foo", "bar", "--fmt-files", "baz"],
+  }
+
+  test! {
+    name: fmt_files,
+    args: ["--fmt-files", "foo", "bar"],
+    subcommand: Subcommand::FormatFiles {
+      files: vec!["foo".into(), "bar".into()],
+    },
+  }
+
+  test! {
+    name: fmt_files_alias,
+    args: ["--format-files", "foo"],
+    subcommand: Subcommand::FormatFiles {
+      files: vec!["foo".into()],
+    },
+  }
+
+  error! {
+    name: fmt_overrides,
+    args: ["--set", "foo", "bar", "--fmt"],
+    error: ConfigError::SubcommandOverrides { subcommand, overrides },
+    check: {
+      assert_eq!(subcommand, "FORMAT");
+      assert_eq!(overrides, vec!["foo=bar"]);
     },
   }
 
