@@ -2028,7 +2028,7 @@ fn allow_empty_justfile() {
 #[test]
 fn arguments_conflict_with_global_justfile() {
   Test::new()
-    .stderr("error: cannot format files other than justfile with `--global-justfile`\n")
+    .stderr("error: cannot format with both positional arguments and `--global-justfile`\n")
     .args(["--global-justfile", "--fmt", "foo"])
     .failure();
 }
@@ -2036,7 +2036,7 @@ fn arguments_conflict_with_global_justfile() {
 #[test]
 fn arguments_conflict_with_justfile() {
   Test::new()
-    .stderr("error: cannot format files other than justfile with `--justfile`\n")
+    .stderr("error: cannot format with both positional arguments and `--justfile`\n")
     .args(["--justfile", "justfile", "--fmt", "foo"])
     .failure();
 }
@@ -2044,7 +2044,7 @@ fn arguments_conflict_with_justfile() {
 #[test]
 fn arguments_conflict_with_justfile_and_working_directory() {
   Test::new()
-    .stderr("error: cannot format files other than justfile with `--justfile` and `--working-directory`\n")
+    .stderr("error: cannot format with both positional arguments and `--justfile` and `--working-directory`\n")
     .args([
       "--justfile",
       "bar",
@@ -2060,7 +2060,7 @@ fn arguments_conflict_with_justfile_and_working_directory() {
 fn arguments_conflict_with_justfile_on_standard_input() {
   Test::new()
     .justfile("")
-    .stderr("error: cannot format files other than justfile with `--justfile -`\n")
+    .stderr("error: cannot format with both positional arguments and `--justfile -`\n")
     .args(["--justfile", "-", "--fmt", "foo"])
     .failure();
 }
@@ -2068,7 +2068,7 @@ fn arguments_conflict_with_justfile_on_standard_input() {
 #[test]
 fn arguments_conflict_with_working_directory() {
   Test::new()
-    .stderr("error: cannot format files other than justfile with `--working-directory`\n")
+    .stderr("error: cannot format with both positional arguments and `--working-directory`\n")
     .args(["--working-directory", "bar", "--fmt", "foo"])
     .failure();
 }

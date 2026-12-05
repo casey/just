@@ -824,7 +824,7 @@ impl ColorDisplay for Error<'_> {
       FormatSearchConfigConflict { search_config } => {
         write!(
           f,
-          "cannot format files other than justfile with {}",
+          "cannot format with both positional arguments and {}",
           match search_config {
             SearchConfig::FromInvocationDirectory | SearchConfig::FromSearchDirectory { .. } =>
               unreachable!(),
