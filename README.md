@@ -4591,7 +4591,7 @@ silently dropped, the formatter will return an error if the justfile has
 comments which it cannot preserve.
 
 Files other than the current justfile can be formatted by passing them as
-arguments to `--fmt`:
+arguments to `--fmt`<sup>master</sup>:
 
 ```console
 $ just --fmt foo bar
