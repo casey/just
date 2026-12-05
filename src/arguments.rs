@@ -424,12 +424,16 @@ pub(crate) struct Subcommand {
   )]
   pub(crate) evaluate: bool,
   #[arg(
+    add = ArgValueCompleter::new(PathCompleter::file()),
     alias = "format",
-    help = "Format and overwrite justfile",
+    help = "Format and overwrite <FILE> or justfile if omitted",
+    conflicts_with = "arguments",
     help_heading = Self::HEADING,
     long,
+    num_args = 0..,
+    value_name = "FILE",
   )]
-  pub(crate) fmt: bool,
+  pub(crate) fmt: Option<Vec<Utf8PathBuf>>,
   #[arg(
     help = "List recipe groups",
     help_heading = Self::HEADING,

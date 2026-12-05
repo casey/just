@@ -172,6 +172,9 @@ pub(crate) enum Error<'src> {
   FormatDroppedComment {
     token: Token<'src>,
   },
+  FormatSearchConfigConflict {
+    search_config: SearchConfig,
+  },
   FunctionCall {
     function: Name<'src>,
     message: String,
@@ -817,6 +820,22 @@ impl ColorDisplay for Error<'_> {
       }
       FormatDroppedComment { .. } => {
         write!(f, "formatting would drop comment")?;
+      }
+      FormatSearchConfigConflict { search_config } => {
+        write!(
+          f,
+          "cannot format files other than justfile with {}",
+          match search_config {
+            SearchConfig::FromInvocationDirectory | SearchConfig::FromSearchDirectory { .. } =>
+              unreachable!(),
+            SearchConfig::FromWorkingDirectory { .. } => "`--working-directory`",
+            SearchConfig::GlobalJustfile => "`--global-justfile`",
+            SearchConfig::FromStandardInput { .. } => "`--justfile -`",
+            SearchConfig::WithJustfile { .. } => "`--justfile`",
+            SearchConfig::WithJustfileAndWorkingDirectory { .. } =>
+              "`--justfile` and `--working-directory`",
+          },
+        )?;
       }
       FunctionCall { message, .. } => {
         write!(f, "{message}")?;

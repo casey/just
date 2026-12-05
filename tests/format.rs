@@ -6,9 +6,9 @@ fn check_without_fmt() {
     .arg("--check")
     .justfile("")
     .stderr_regex(
-      "error: the following required arguments were not provided:
-  --fmt
-(.|\\n)+",
+      r"error: the following required arguments were not provided:
+  --fmt \[<FILE>\.\.\.\]
+(.|\n)+",
     )
     .status(2);
 }
@@ -2022,5 +2022,70 @@ fn allow_empty_justfile() {
   Test::new()
     .justfile("")
     .args(["--fmt", "--check"])
+    .success();
+}
+
+#[test]
+fn arguments_conflict_with_global_justfile() {
+  Test::new()
+    .stderr("error: cannot format files other than justfile with `--global-justfile`\n")
+    .args(["--global-justfile", "--fmt", "foo"])
+    .failure();
+}
+
+#[test]
+fn arguments_conflict_with_justfile() {
+  Test::new()
+    .stderr("error: cannot format files other than justfile with `--justfile`\n")
+    .args(["--justfile", "justfile", "--fmt", "foo"])
+    .failure();
+}
+
+#[test]
+fn arguments_conflict_with_justfile_and_working_directory() {
+  Test::new()
+    .stderr("error: cannot format files other than justfile with `--justfile` and `--working-directory`\n")
+    .args([
+      "--justfile",
+      "bar",
+      "--working-directory",
+      "bar",
+      "--fmt",
+      "foo",
+    ])
+    .failure();
+}
+
+#[test]
+fn arguments_conflict_with_justfile_on_standard_input() {
+  Test::new()
+    .justfile("")
+    .stderr("error: cannot format files other than justfile with `--justfile -`\n")
+    .args(["--justfile", "-", "--fmt", "foo"])
+    .failure();
+}
+
+#[test]
+fn arguments_conflict_with_working_directory() {
+  Test::new()
+    .stderr("error: cannot format files other than justfile with `--working-directory`\n")
+    .args(["--working-directory", "bar", "--fmt", "foo"])
+    .failure();
+}
+
+#[test]
+fn format_files() {
+  Test::new()
+    .write("foo", "x   := 'foo'")
+    .write("bar", "y :=  'bar'")
+    .args(["--fmt", "foo", "bar"])
+    .expect_file("foo", "x := 'foo'\n")
+    .expect_file("bar", "y := 'bar'\n")
+    .stderr(
+      "
+        wrote justfile to `foo`
+        wrote justfile to `bar`
+      ",
+    )
     .success();
 }

@@ -36,7 +36,9 @@ pub(crate) enum Subcommand {
     format: EvaluateFormat,
     path: Modulepath,
   },
-  Format,
+  Format {
+    files: Vec<Utf8PathBuf>,
+  },
   Groups,
   Init,
   List {
@@ -77,6 +79,9 @@ impl Subcommand {
       Init => return Self::init(config),
       Man => return Self::man(),
       Request { request } => return Self::request(request),
+      Format { files } if !files.is_empty() => {
+        return Self::format(config, files, loader);
+      }
       _ => {}
     }
 
@@ -86,8 +91,9 @@ impl Subcommand {
       return Self::edit(&search);
     }
 
-    if matches!(self, Format) {
-      return Self::format(config, loader, &search);
+    if let Format { files } = self {
+      assert!(files.is_empty());
+      return Self::format_file(config, &search.justfile, loader, search.tempdir.is_some());
     }
 
     let compilation = Self::compile(config, loader, &search)?;
@@ -113,7 +119,7 @@ impl Subcommand {
       Summary => Self::summary(config, justfile),
       Usage { path } => Self::usage(config, justfile, path),
       Variables => Self::variables(justfile),
-      Changelog | Completions { .. } | Edit | Format | Init | Man | Request { .. } => {
+      Changelog | Completions { .. } | Edit | Format { .. } | Init | Man | Request { .. } => {
         unreachable!()
       }
     }
@@ -488,15 +494,39 @@ impl Subcommand {
     Ok(())
   }
 
-  fn format<'src>(config: &Config, loader: &'src Loader, search: &Search) -> RunResult<'src> {
-    let (path, src) = loader.load(&search.justfile, &search.justfile)?;
+  fn format<'src>(config: &Config, files: &[Utf8PathBuf], loader: &'src Loader) -> RunResult<'src> {
+    assert!(!files.is_empty());
 
-    let ast = Parser::parse_source(
-      &mut Numerator::new(),
-      path,
-      &Source::root(&search.justfile),
-      src,
-    )?;
+    match config.search_config {
+      SearchConfig::FromInvocationDirectory => {}
+      SearchConfig::FromSearchDirectory { .. } => unreachable!(),
+      SearchConfig::FromStandardInput { .. }
+      | SearchConfig::FromWorkingDirectory { .. }
+      | SearchConfig::GlobalJustfile
+      | SearchConfig::WithJustfile { .. }
+      | SearchConfig::WithJustfileAndWorkingDirectory { .. } => {
+        return Err(Error::FormatSearchConfigConflict {
+          search_config: config.search_config.clone(),
+        });
+      }
+    }
+
+    for file in files {
+      Self::format_file(config, file, loader, false)?;
+    }
+
+    Ok(())
+  }
+
+  fn format_file<'src>(
+    config: &Config,
+    file: &Utf8Path,
+    loader: &'src Loader,
+    tempdir: bool,
+  ) -> RunResult<'src> {
+    let (path, src) = loader.load(file, file)?;
+
+    let ast = Parser::parse_source(&mut Numerator::new(), path, &Source::root(file), src)?;
 
     if let Some(token) = ast.dropped_comment {
       return Err(Error::FormatDroppedComment { token });
@@ -536,24 +566,21 @@ impl Subcommand {
         }
       }
 
-      Err(Error::FormatCheckFoundDiff)
-    } else if search.tempdir.is_some() {
+      return Err(Error::FormatCheckFoundDiff);
+    } else if tempdir {
       print!("{formatted}");
-      Ok(())
-    } else {
-      if formatted != src {
-        fs::write(&search.justfile, formatted).map_err(|io_error| Error::WriteJustfile {
-          justfile: search.justfile.clone(),
-          io_error,
-        })?;
+    } else if formatted != src {
+      fs::write(file, formatted).map_err(|io_error| Error::WriteJustfile {
+        justfile: file.to_owned(),
+        io_error,
+      })?;
 
-        if config.verbosity.loud() {
-          eprintln!("wrote justfile to `{}`", search.justfile);
-        }
+      if config.verbosity.loud() {
+        eprintln!("wrote justfile to `{file}`");
       }
-
-      Ok(())
     }
+
+    Ok(())
   }
 
   fn init(config: &Config) -> RunResult<'static> {
@@ -1006,7 +1033,6 @@ impl Subcommand {
       | Self::Completions { .. }
       | Self::Dump { .. }
       | Self::Edit
-      | Self::Format
       | Self::Groups
       | Self::Init
       | Self::Man
@@ -1016,6 +1042,7 @@ impl Subcommand {
       | Self::Clean { .. }
       | Self::Command { .. }
       | Self::Evaluate { .. }
+      | Self::Format { .. }
       | Self::List { .. }
       | Self::Request { .. }
       | Self::Run { .. }

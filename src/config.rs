@@ -116,8 +116,6 @@ impl Config {
   }
 
   fn search_config(arguments: &Arguments, positional: &Positional) -> ConfigResult<SearchConfig> {
-    const STANDARD_INPUT_ARGUMENT: &str = "-";
-
     let justfile = arguments.justfile.clone();
 
     let working_directory = arguments.working_directory.clone();
@@ -133,7 +131,7 @@ impl Config {
       match (justfile, working_directory) {
         (None, None) => Ok(SearchConfig::FromInvocationDirectory),
         (Some(justfile), working_directory) => {
-          if justfile == Utf8Path::new(STANDARD_INPUT_ARGUMENT) {
+          if justfile == Utf8Path::new("-") {
             Ok(SearchConfig::FromStandardInput { working_directory })
           } else if let Some(working_directory) = working_directory {
             Ok(SearchConfig::WithJustfileAndWorkingDirectory {
@@ -204,8 +202,10 @@ impl Config {
         format: arguments.evaluate_format,
         path,
       })
-    } else if arguments.subcommand.fmt {
-      Ok(Subcommand::Format)
+    } else if arguments.subcommand.fmt.is_some() {
+      Ok(Subcommand::Format {
+        files: positional.arguments.iter().map(Into::into).collect(),
+      })
     } else if arguments.subcommand.groups {
       Ok(Subcommand::Groups)
     } else if arguments.subcommand.init {
@@ -262,6 +262,19 @@ impl Config {
         .list
         .as_deref()
         .or(arguments.subcommand.clean.as_deref())
+        .or(
+          arguments
+            .subcommand
+            .fmt
+            .as_ref()
+            .map(|files| {
+              files
+                .iter()
+                .map(|file| file.to_string())
+                .collect::<Vec<String>>()
+            })
+            .as_deref(),
+        )
         .or(arguments.subcommand.show.as_deref())
         .or(arguments.subcommand.usage.as_deref())
         .unwrap_or(arguments.arguments.as_slice())
@@ -1259,26 +1272,6 @@ mod tests {
     error: ConfigError::SubcommandArguments { subcommand, arguments },
     check: {
       assert_eq!(subcommand, "EDIT");
-      assert_eq!(arguments, &["bar"]);
-    },
-  }
-
-  error! {
-    name: fmt_arguments,
-    args: ["--fmt", "bar"],
-    error: ConfigError::SubcommandArguments { subcommand, arguments },
-    check: {
-      assert_eq!(subcommand, "FORMAT");
-      assert_eq!(arguments, &["bar"]);
-    },
-  }
-
-  error! {
-    name: fmt_alias,
-    args: ["--format", "bar"],
-    error: ConfigError::SubcommandArguments { subcommand, arguments },
-    check: {
-      assert_eq!(subcommand, "FORMAT");
       assert_eq!(arguments, &["bar"]);
     },
   }
