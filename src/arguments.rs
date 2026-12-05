@@ -56,8 +56,8 @@ pub struct Arguments {
   )]
   pub(crate) ceiling: Option<Utf8PathBuf>,
   #[arg(
-    help = "Run `--fmt` in 'check' mode. Exits with 0 if justfile is formatted correctly. \
-            Exits with 1 and prints a diff if formatting is required.",
+    help = "Run `--fmt` or `--fmt-files` in 'check' mode. Exits with 0 if justfile is formatted \
+            correctly. Exits with 1 and prints a diff if formatting is required.",
     long,
     requires = "format"
   )]
