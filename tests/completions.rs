@@ -560,7 +560,7 @@ fn fmt_files() {
     .write("foo", "")
     .shell(false)
     .env("JUST_COMPLETE", "fish")
-    .args(complete_args(&["--fmt", ""]))
-    .stdout_regex("foo\njustfile\n.\nfoo\njustfile\n--.*")
+    .args(complete_args(&["--fmt-files", ""]))
+    .stdout("foo\njustfile\n")
     .success();
 }

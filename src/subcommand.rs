@@ -36,7 +36,8 @@ pub(crate) enum Subcommand {
     format: EvaluateFormat,
     path: Modulepath,
   },
-  Format {
+  Format,
+  FormatFiles {
     files: Vec<Utf8PathBuf>,
   },
   Groups,
@@ -76,12 +77,10 @@ impl Subcommand {
     match self {
       Changelog => return Self::changelog(),
       Completions { shell } => return Self::completions(*shell),
+      FormatFiles { files } => return Self::format_files(config, files, loader),
       Init => return Self::init(config),
       Man => return Self::man(),
       Request { request } => return Self::request(request),
-      Format { files } if !files.is_empty() => {
-        return Self::format(config, files, loader);
-      }
       _ => {}
     }
 
@@ -91,8 +90,7 @@ impl Subcommand {
       return Self::edit(&search);
     }
 
-    if let Format { files } = self {
-      assert!(files.is_empty());
+    if matches!(self, Format) {
       return Self::format_file(config, &search.justfile, loader, search.tempdir.is_some());
     }
 
@@ -119,7 +117,14 @@ impl Subcommand {
       Summary => Self::summary(config, justfile),
       Usage { path } => Self::usage(config, justfile, path),
       Variables => Self::variables(justfile),
-      Changelog | Completions { .. } | Edit | Format { .. } | Init | Man | Request { .. } => {
+      Changelog
+      | Completions { .. }
+      | Edit
+      | Format
+      | FormatFiles { .. }
+      | Init
+      | Man
+      | Request { .. } => {
         unreachable!()
       }
     }
@@ -494,23 +499,11 @@ impl Subcommand {
     Ok(())
   }
 
-  fn format<'src>(config: &Config, files: &[Utf8PathBuf], loader: &'src Loader) -> RunResult<'src> {
-    assert!(!files.is_empty());
-
-    match config.search_config {
-      SearchConfig::FromInvocationDirectory => {}
-      SearchConfig::FromSearchDirectory { .. } => unreachable!(),
-      SearchConfig::FromStandardInput { .. }
-      | SearchConfig::FromWorkingDirectory { .. }
-      | SearchConfig::GlobalJustfile
-      | SearchConfig::WithJustfile { .. }
-      | SearchConfig::WithJustfileAndWorkingDirectory { .. } => {
-        return Err(Error::FormatSearchConfigConflict {
-          search_config: config.search_config.clone(),
-        });
-      }
-    }
-
+  fn format_files<'src>(
+    config: &Config,
+    files: &[Utf8PathBuf],
+    loader: &'src Loader,
+  ) -> RunResult<'src> {
     for file in files {
       Self::format_file(config, file, loader, false)?;
     }
@@ -1033,6 +1026,8 @@ impl Subcommand {
       | Self::Completions { .. }
       | Self::Dump { .. }
       | Self::Edit
+      | Self::Format
+      | Self::FormatFiles { .. }
       | Self::Groups
       | Self::Init
       | Self::Man
@@ -1042,7 +1037,6 @@ impl Subcommand {
       | Self::Clean { .. }
       | Self::Command { .. }
       | Self::Evaluate { .. }
-      | Self::Format { .. }
       | Self::List { .. }
       | Self::Request { .. }
       | Self::Run { .. }

@@ -202,9 +202,11 @@ impl Config {
         format: arguments.evaluate_format,
         path,
       })
-    } else if arguments.subcommand.fmt.is_some() {
-      Ok(Subcommand::Format {
-        files: positional.arguments.iter().map(Into::into).collect(),
+    } else if arguments.subcommand.fmt {
+      Ok(Subcommand::Format)
+    } else if let Some(files) = &arguments.subcommand.fmt_files {
+      Ok(Subcommand::FormatFiles {
+        files: files.clone(),
       })
     } else if arguments.subcommand.groups {
       Ok(Subcommand::Groups)
@@ -262,19 +264,6 @@ impl Config {
         .list
         .as_deref()
         .or(arguments.subcommand.clean.as_deref())
-        .or(
-          arguments
-            .subcommand
-            .fmt
-            .as_ref()
-            .map(|files| {
-              files
-                .iter()
-                .map(|file| file.to_string())
-                .collect::<Vec<String>>()
-            })
-            .as_deref(),
-        )
         .or(arguments.subcommand.show.as_deref())
         .or(arguments.subcommand.usage.as_deref())
         .unwrap_or(arguments.arguments.as_slice())
@@ -1273,6 +1262,62 @@ mod tests {
     check: {
       assert_eq!(subcommand, "EDIT");
       assert_eq!(arguments, &["bar"]);
+    },
+  }
+
+  error! {
+    name: fmt_arguments,
+    args: ["--fmt", "bar"],
+    error: ConfigError::SubcommandArguments { subcommand, arguments },
+    check: {
+      assert_eq!(subcommand, "FORMAT");
+      assert_eq!(arguments, &["bar"]);
+    },
+  }
+
+  error! {
+    name: fmt_alias,
+    args: ["--format", "bar"],
+    error: ConfigError::SubcommandArguments { subcommand, arguments },
+    check: {
+      assert_eq!(subcommand, "FORMAT");
+      assert_eq!(arguments, &["bar"]);
+    },
+  }
+
+  error! {
+    name: fmt_files_conflicts_with_arguments,
+    args: ["--fmt-files", "foo", "--check", "bar"],
+  }
+
+  error! {
+    name: fmt_files_conflicts_with_set,
+    args: ["--set", "foo", "bar", "--fmt-files", "baz"],
+  }
+
+  test! {
+    name: fmt_files,
+    args: ["--fmt-files", "foo", "bar"],
+    subcommand: Subcommand::FormatFiles {
+      files: vec!["foo".into(), "bar".into()],
+    },
+  }
+
+  test! {
+    name: fmt_files_alias,
+    args: ["--format-files", "foo"],
+    subcommand: Subcommand::FormatFiles {
+      files: vec!["foo".into()],
+    },
+  }
+
+  error! {
+    name: fmt_overrides,
+    args: ["--set", "foo", "bar", "--fmt"],
+    error: ConfigError::SubcommandOverrides { subcommand, overrides },
+    check: {
+      assert_eq!(subcommand, "FORMAT");
+      assert_eq!(overrides, vec!["foo=bar"]);
     },
   }
 

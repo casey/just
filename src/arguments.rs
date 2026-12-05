@@ -59,7 +59,7 @@ pub struct Arguments {
     help = "Run `--fmt` in 'check' mode. Exits with 0 if justfile is formatted correctly. \
             Exits with 1 and prints a diff if formatting is required.",
     long,
-    requires = "fmt"
+    requires = "format"
   )]
   pub(crate) check: bool,
   #[arg(
@@ -424,16 +424,25 @@ pub(crate) struct Subcommand {
   )]
   pub(crate) evaluate: bool,
   #[arg(
-    add = ArgValueCompleter::new(PathCompleter::file()),
     alias = "format",
-    help = "Format and overwrite <FILE> or justfile if omitted",
-    conflicts_with = "arguments",
+    group = "format",
+    help = "Format and overwrite justfile",
     help_heading = Self::HEADING,
     long,
-    num_args = 0..,
+  )]
+  pub(crate) fmt: bool,
+  #[arg(
+    add = ArgValueCompleter::new(PathCompleter::file()),
+    alias = "format-files",
+    conflicts_with_all = ["arguments", "set"],
+    group = "format",
+    help = "Format and overwrite <FILE>",
+    help_heading = Self::HEADING,
+    long,
+    num_args = 1..,
     value_name = "FILE",
   )]
-  pub(crate) fmt: Option<Vec<Utf8PathBuf>>,
+  pub(crate) fmt_files: Option<Vec<Utf8PathBuf>>,
   #[arg(
     help = "List recipe groups",
     help_heading = Self::HEADING,

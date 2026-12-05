@@ -7,7 +7,7 @@ fn check_without_fmt() {
     .justfile("")
     .stderr_regex(
       r"error: the following required arguments were not provided:
-  --fmt \[<FILE>\.\.\.\]
+  <--fmt\|--fmt-files <FILE>\.\.\.>
 (.|\n)+",
     )
     .status(2);
@@ -2026,68 +2026,11 @@ fn allow_empty_justfile() {
 }
 
 #[test]
-fn arguments_conflict_with_global_justfile() {
-  Test::new()
-    .stderr("error: cannot format with both positional arguments and `--global-justfile`\n")
-    .args(["--global-justfile", "--fmt", "foo"])
-    .failure();
-}
-
-#[test]
-fn arguments_conflict_with_justfile() {
-  Test::new()
-    .stderr("error: cannot format with both positional arguments and `--justfile`\n")
-    .args(["--justfile", "justfile", "--fmt", "foo"])
-    .failure();
-}
-
-#[test]
-fn arguments_conflict_with_justfile_and_working_directory() {
-  Test::new()
-    .stderr("error: cannot format with both positional arguments and `--justfile` and `--working-directory`\n")
-    .args([
-      "--justfile",
-      "bar",
-      "--working-directory",
-      "bar",
-      "--fmt",
-      "foo",
-    ])
-    .failure();
-}
-
-#[test]
-fn arguments_conflict_with_justfile_on_standard_input() {
-  Test::new()
-    .justfile("")
-    .stderr("error: cannot format with both positional arguments and `--justfile -`\n")
-    .args(["--justfile", "-", "--fmt", "foo"])
-    .failure();
-}
-
-#[test]
-fn arguments_conflict_with_working_directory() {
-  Test::new()
-    .stderr("error: cannot format with both positional arguments and `--working-directory`\n")
-    .args(["--working-directory", "bar", "--fmt", "foo"])
-    .failure();
-}
-
-#[test]
-fn arguments_are_impossible_to_use_with_search_directory() {
-  Test::new()
-    .justfile("")
-    .stderr("error: justfile does not contain recipe `--fmt`\n")
-    .args([".", "--fmt", "foo"])
-    .failure();
-}
-
-#[test]
 fn format_files() {
   Test::new()
     .write("foo", "x   := 'foo'")
     .write("bar", "y :=  'bar'")
-    .args(["--fmt", "foo", "bar"])
+    .args(["--fmt-files", "foo", "bar"])
     .expect_file("foo", "x := 'foo'\n")
     .expect_file("bar", "y := 'bar'\n")
     .stderr(
@@ -2096,5 +2039,43 @@ fn format_files() {
         wrote justfile to `bar`
       ",
     )
+    .success();
+}
+
+#[test]
+fn format_file_in_subdirectory() {
+  Test::new()
+    .write("foo/bar", "x   := 'baz'")
+    .args(["--fmt-files", "foo/bar"])
+    .expect_file("foo/bar", "x := 'baz'\n")
+    .stderr("wrote justfile to `foo/bar`\n")
+    .success();
+}
+
+#[test]
+fn format_file_with_equals_sign() {
+  Test::new()
+    .write("foo=bar", "x   := 'baz'")
+    .args(["--fmt-files", "foo=bar"])
+    .expect_file("foo=bar", "x := 'baz'\n")
+    .stderr("wrote justfile to `foo=bar`\n")
+    .success();
+}
+
+#[test]
+fn format_files_check() {
+  Test::new()
+    .write("foo", "")
+    .args(["--fmt-files", "foo", "--check"])
+    .success();
+}
+
+#[test]
+fn search_directory_after_check() {
+  Test::new()
+    .justfile("")
+    .write("foo/justfile", "x   := 'bar'")
+    .current_dir("foo")
+    .args(["--fmt", "--check", ".."])
     .success();
 }

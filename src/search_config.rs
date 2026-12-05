@@ -1,7 +1,7 @@
 use super::*;
 
 /// Controls how `just` will search for the justfile.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq)]
 pub(crate) enum SearchConfig {
   /// Recursively search for the justfile upwards from the invocation directory to the root, setting
   /// the working directory to the directory in which the justfile is found.
