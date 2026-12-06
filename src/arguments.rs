@@ -361,6 +361,7 @@ pub struct Arguments {
 #[group(multiple = false)]
 pub(crate) struct Subcommand {
   #[arg(
+    conflicts_with = "arguments",
     help = "Print changelog",
     help_heading = Self::HEADING,
     long,
@@ -394,6 +395,7 @@ pub(crate) struct Subcommand {
   )]
   pub(crate) command: Option<Vec<String>>,
   #[arg(
+    conflicts_with = "arguments",
     help = "Print shell completion script for <SHELL>",
     help_heading = Self::HEADING,
     ignore_case = true,
@@ -475,12 +477,14 @@ pub(crate) struct Subcommand {
   )]
   pub(crate) list: Option<Vec<String>>,
   #[arg(
+    conflicts_with = "arguments",
     help = "Print man page",
     help_heading = Self::HEADING,
     long,
   )]
   pub(crate) man: bool,
   #[arg(
+    conflicts_with = "arguments",
     help = "Execute <REQUEST>. For internal testing purposes only. May be changed or removed at \
             any time.",
     help_heading = Self::HEADING,

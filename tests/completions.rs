@@ -432,9 +432,16 @@ fn rejects_unexpected_arguments() {
   Test::new()
     .justfile("")
     .args(["--completions", "bash", "extra"])
-    .stdout_regex(".*")
-    .stderr("error: `--completions` used with unexpected argument: `extra`\n")
-    .failure();
+    .stderr(
+      "
+        error: the argument '--completions <SHELL>' cannot be used with '[ARGUMENTS]...'
+
+        Usage: just --shell <SHELL> --completions <SHELL> [ARGUMENTS]...
+
+        For more information, try '--help'.
+      ",
+    )
+    .status(2);
 }
 
 #[test]
