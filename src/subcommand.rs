@@ -1023,6 +1023,8 @@ impl Subcommand {
   pub(crate) fn takes_arguments(&self) -> bool {
     match self {
       Self::Changelog
+      | Self::Choose { .. }
+      | Self::Command { .. }
       | Self::Completions { .. }
       | Self::Dump { .. }
       | Self::Edit
@@ -1031,17 +1033,37 @@ impl Subcommand {
       | Self::Groups
       | Self::Init
       | Self::Man
+      | Self::Request { .. }
       | Self::Summary
       | Self::Variables => false,
-      Self::Choose { .. }
-      | Self::Clean { .. }
-      | Self::Command { .. }
+      Self::Clean { .. }
       | Self::Evaluate { .. }
       | Self::List { .. }
-      | Self::Request { .. }
       | Self::Run { .. }
       | Self::Show { .. }
       | Self::Usage { .. } => true,
+    }
+  }
+
+  pub(crate) fn takes_overrides(&self) -> bool {
+    match self {
+      Self::Changelog
+      | Self::Clean { .. }
+      | Self::Completions { .. }
+      | Self::Dump { .. }
+      | Self::Edit
+      | Self::Format
+      | Self::FormatFiles { .. }
+      | Self::Groups
+      | Self::Init
+      | Self::List { .. }
+      | Self::Man
+      | Self::Request { .. }
+      | Self::Show { .. }
+      | Self::Summary
+      | Self::Usage { .. }
+      | Self::Variables => false,
+      Self::Choose { .. } | Self::Command { .. } | Self::Evaluate { .. } | Self::Run { .. } => true,
     }
   }
 
