@@ -2,7 +2,7 @@ use super::*;
 
 pub(crate) struct RecipeSignature<'a> {
   pub(crate) name: &'a str,
-  pub(crate) recipe: &'a Recipe<'a>,
+  pub(crate) recipe: &'a Recipe,
 }
 
 impl ColorDisplay for RecipeSignature<'_> {

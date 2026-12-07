@@ -75,7 +75,7 @@ impl PlatformInterface for Platform {
     }
   }
 
-  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult<'static> {
+  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult {
     ctrlc::set_handler(move || handler(Signal::Interrupt))
       .map_err(|source| Error::SignalHandlerInstall { source })
   }

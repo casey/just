@@ -1,12 +1,12 @@
 use super::*;
 
 #[derive(Clone, PartialEq, Debug)]
-pub(crate) struct DependencyArgument<'src> {
-  pub(crate) expression: Expression<'src>,
+pub(crate) struct DependencyArgument {
+  pub(crate) expression: Expression,
   pub(crate) starred: bool,
 }
 
-impl Display for DependencyArgument<'_> {
+impl Display for DependencyArgument {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.starred {
       write!(f, "*")?;

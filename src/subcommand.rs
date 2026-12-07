@@ -71,13 +71,13 @@ impl Default for Subcommand {
 }
 
 impl Subcommand {
-  pub(crate) fn execute<'src>(&self, config: &Config, loader: &'src Loader) -> RunResult<'src> {
+  pub(crate) fn execute(&self, config: &Config) -> RunResult {
     use Subcommand::*;
 
     match self {
       Changelog => return Self::changelog(),
       Completions { shell } => return Self::completions(*shell),
-      FormatFiles { files } => return Self::format_files(config, files, loader),
+      FormatFiles { files } => return Self::format_files(config, files),
       Init => return Self::init(config),
       Man => return Self::man(),
       Request { request } => return Self::request(request),
@@ -91,10 +91,10 @@ impl Subcommand {
     }
 
     if matches!(self, Format) {
-      return Self::format_file(config, &search.justfile, loader, search.tempdir.is_some());
+      return Self::format_file(config, &search.justfile, search.tempdir.is_some());
     }
 
-    let compilation = Self::compile(config, loader, &search)?;
+    let compilation = Self::compile(config, &search)?;
     let justfile = &compilation.justfile;
 
     match self {
@@ -112,7 +112,7 @@ impl Subcommand {
       Dump { format } => Self::dump(config, compilation, *format),
       Groups => Self::groups(config, justfile),
       List { path } => Self::list(config, justfile, path),
-      Run { arguments } => Self::run(config, loader, search, compilation, arguments),
+      Run { arguments } => Self::run(config, search, compilation, arguments),
       Show { path } => Self::show(config, justfile, path),
       Summary => Self::summary(config, justfile),
       Usage { path } => Self::usage(config, justfile, path),
@@ -130,7 +130,7 @@ impl Subcommand {
     }
   }
 
-  fn groups(config: &Config, justfile: &Justfile) -> RunResult<'static> {
+  fn groups(config: &Config, justfile: &Justfile) -> RunResult {
     println!("Recipe groups:");
     for group in justfile.public_groups(config) {
       println!("{}{group}", config.list_prefix);
@@ -192,13 +192,12 @@ impl Subcommand {
     (config.default_list || submodule.settings.default_list).then_some(path)
   }
 
-  fn run<'src>(
+  fn run(
     config: &Config,
-    loader: &'src Loader,
     mut search: Search,
-    mut compilation: Compilation<'src>,
+    mut compilation: Compilation,
     arguments: &[String],
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let starting_parent = search.justfile.parent().as_ref().unwrap().clean();
 
     loop {
@@ -243,7 +242,7 @@ impl Subcommand {
           eprintln!("Trying {path}");
         }
 
-        compilation = Self::compile(config, loader, &search)?;
+        compilation = Self::compile(config, &search)?;
 
         continue;
       }
@@ -265,12 +264,8 @@ impl Subcommand {
     }
   }
 
-  fn compile<'src>(
-    config: &Config,
-    loader: &'src Loader,
-    search: &Search,
-  ) -> RunResult<'src, Compilation<'src>> {
-    let compilation = Compiler::compile(config, loader, &search.justfile)?;
+  fn compile(config: &Config, search: &Search) -> RunResult<Compilation> {
+    let compilation = Compiler::compile(config, &search.justfile)?;
 
     compilation.justfile.check_unstable(config)?;
 
@@ -283,18 +278,18 @@ impl Subcommand {
     Ok(compilation)
   }
 
-  fn changelog() -> RunResult<'static> {
+  fn changelog() -> RunResult {
     print!("{}", include_str!("../CHANGELOG.md"));
     Ok(())
   }
 
-  fn choose<'src>(
+  fn choose(
     chooser: Option<&Utf8Path>,
     config: &Config,
-    justfile: &Justfile<'src>,
+    justfile: &Justfile,
     overrides: &HashMap<Number, String>,
     search: &Search,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let groups = config.groups.iter().cloned().collect::<BTreeSet<String>>();
     let mut recipes = Vec::<&Recipe>::new();
     let mut stack = vec![justfile];
@@ -380,7 +375,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn clean(config: &Config, search: &Search, prefix: Option<&Modulepath>) -> RunResult<'static> {
+  fn clean(config: &Config, search: &Search, prefix: Option<&Modulepath>) -> RunResult {
     let entry_re = Regex::new(r"^[0-9a-f]{64}\.json$").unwrap();
 
     let path = Cache::dir(search);
@@ -441,12 +436,12 @@ impl Subcommand {
     Ok(())
   }
 
-  fn completions(shell: Shell) -> RunResult<'static> {
+  fn completions(shell: Shell) -> RunResult {
     print!("{}", shell.completion_script());
     Ok(())
   }
 
-  fn dump(config: &Config, compilation: Compilation, format: DumpFormat) -> RunResult<'static> {
+  fn dump(config: &Config, compilation: Compilation, format: DumpFormat) -> RunResult {
     match format {
       DumpFormat::Json => {
         let json = serde_json::to_string(&compilation.justfile)
@@ -473,7 +468,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn edit(search: &Search) -> RunResult<'static> {
+  fn edit(search: &Search) -> RunResult {
     let editor = if let Some(visual) = env_var("VISUAL")? {
       visual
     } else if let Some(editor) = env_var("EDITOR")? {
@@ -499,15 +494,11 @@ impl Subcommand {
     Ok(())
   }
 
-  fn format_files<'src>(
-    config: &Config,
-    files: &[Utf8PathBuf],
-    loader: &'src Loader,
-  ) -> RunResult<'src> {
+  fn format_files(config: &Config, files: &[Utf8PathBuf]) -> RunResult {
     let mut count = 0;
 
     for file in files {
-      if let Err(error) = Self::format_file(config, file, loader, false) {
+      if let Err(error) = Self::format_file(config, file, false) {
         if files.len() == 1 {
           return Err(error);
         }
@@ -527,18 +518,17 @@ impl Subcommand {
     Ok(())
   }
 
-  fn format_file<'src>(
-    config: &Config,
-    file: &Utf8Path,
-    loader: &'src Loader,
-    tempdir: bool,
-  ) -> RunResult<'src> {
-    let (path, src) = loader.load(file, file)?;
+  fn format_file(config: &Config, file: &Utf8Path, tempdir: bool) -> RunResult {
+    let source_file = SourceFile::load(file, file)?;
 
-    let ast = Parser::parse_source(&mut Numerator::new(), path, &Source::root(file), src)?;
+    let src = source_file.src.as_str();
 
-    if let Some(token) = ast.dropped_comment {
-      return Err(Error::FormatDroppedComment { token });
+    let ast = Parser::parse_source(&mut Numerator::new(), &Source::root(file), &source_file)?;
+
+    if let Some(token) = &ast.dropped_comment {
+      return Err(Error::FormatDroppedComment {
+        token: token.clone(),
+      });
     }
 
     let formatted = ast
@@ -594,7 +584,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn init(config: &Config) -> RunResult<'static> {
+  fn init(config: &Config) -> RunResult {
     let search = Search::init(config)?;
 
     if filesystem::is_file(&search.justfile)? {
@@ -617,7 +607,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn man() -> RunResult<'static> {
+  fn man() -> RunResult {
     let mut buffer = Vec::<u8>::new();
 
     Man::new(Arguments::command().mut_arg("list_heading", |arg| {
@@ -635,7 +625,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn request(request: &Request) -> RunResult<'static> {
+  fn request(request: &Request) -> RunResult {
     let response = match request {
       Request::EnvironmentVariable(key) => Response::EnvironmentVariable(env::var_os(key)),
       #[cfg(not(windows))]
@@ -655,18 +645,13 @@ impl Subcommand {
     Ok(())
   }
 
-  fn list<'src>(config: &Config, root: &Justfile<'src>, path: &Modulepath) -> RunResult<'src> {
+  fn list(config: &Config, root: &Justfile, path: &Modulepath) -> RunResult {
     let module = Self::resolve_module(root, path, &path.components)?;
     Self::list_module(config, 0, &config.groups, module)?;
     Ok(())
   }
 
-  fn list_module(
-    config: &Config,
-    depth: usize,
-    groups: &[String],
-    module: &Justfile,
-  ) -> RunResult<'static> {
+  fn list_module(config: &Config, depth: usize, groups: &[String], module: &Justfile) -> RunResult {
     const MAX_WIDTH: usize = 50;
 
     fn print_doc_and_aliases(
@@ -676,7 +661,7 @@ impl Subcommand {
       aliases: &[&str],
       max_signature_width: usize,
       signature_widths: &BTreeMap<&str, usize>,
-    ) -> RunResult<'static> {
+    ) -> RunResult {
       let color = config.color.stdout();
 
       let inline_aliases = config.alias_style != AliasStyle::Separate && !aliases.is_empty();
@@ -690,7 +675,7 @@ impl Subcommand {
         );
       }
 
-      let print_aliases = || -> RunResult<'static> {
+      let print_aliases = || -> RunResult {
         print!(
           " {}",
           color.alias().paint(&format!(
@@ -763,7 +748,8 @@ impl Subcommand {
           continue;
         }
 
-        for name in iter::once(name).chain(aliases.get(name).unwrap_or(&Vec::new())) {
+        let name = name.as_str();
+        for name in iter::once(&name).chain(aliases.get(name).unwrap_or(&Vec::new())) {
           signature_widths.insert(
             name,
             UnicodeWidthStr::width(
@@ -998,7 +984,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn show<'src>(config: &Config, module: &Justfile<'src>, path: &Modulepath) -> RunResult<'src> {
+  fn show(config: &Config, module: &Justfile, path: &Modulepath) -> RunResult {
     let (alias, recipe) = Self::resolve_path(module, path, "show")?;
 
     if let Some(alias) = alias {
@@ -1020,7 +1006,7 @@ impl Subcommand {
     Ok(())
   }
 
-  fn summary(config: &Config, justfile: &Justfile) -> RunResult<'static> {
+  fn summary(config: &Config, justfile: &Justfile) -> RunResult {
     let recipes = justfile.public_recipes_recursive(config);
 
     for (i, recipe) in recipes.iter().enumerate() {
@@ -1085,7 +1071,7 @@ impl Subcommand {
     }
   }
 
-  fn usage<'src>(config: &Config, root: &Justfile<'src>, path: &Modulepath) -> RunResult<'src> {
+  fn usage(config: &Config, root: &Justfile, path: &Modulepath) -> RunResult {
     if let Some(module) = root.submodule(path) {
       let recipes = module.public_recipes(config);
 
@@ -1137,11 +1123,11 @@ impl Subcommand {
     Ok(())
   }
 
-  fn resolve_module<'src, 'run>(
-    root: &'run Justfile<'src>,
+  fn resolve_module<'run>(
+    root: &'run Justfile,
     path: &Modulepath,
     components: &[String],
-  ) -> RunResult<'src, &'run Justfile<'src>> {
+  ) -> RunResult<&'run Justfile> {
     let mut module = root;
 
     for name in components {
@@ -1164,11 +1150,11 @@ impl Subcommand {
     Ok(module)
   }
 
-  fn resolve_path<'src, 'run>(
-    root: &'run Justfile<'src>,
+  fn resolve_path<'run>(
+    root: &'run Justfile,
     path: &Modulepath,
     subcommand: &'static str,
-  ) -> RunResult<'src, (Option<&'run RecipeAlias<'src>>, &'run Recipe<'src>)> {
+  ) -> RunResult<(Option<&'run RecipeAlias>, &'run Recipe)> {
     let Some((name, ancestors)) = path.components.split_last() else {
       return Err(Error::RecipeRequired { subcommand });
     };
@@ -1201,7 +1187,7 @@ impl Subcommand {
     }
   }
 
-  fn variables(justfile: &Justfile) -> RunResult<'static> {
+  fn variables(justfile: &Justfile) -> RunResult {
     for (i, (_, assignment)) in justfile
       .assignments
       .iter()

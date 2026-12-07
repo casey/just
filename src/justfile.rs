@@ -1,46 +1,46 @@
 use {super::*, serde::Serialize};
 
-type Scopes<'src, 'run> = BTreeMap<
+type Scopes<'run> = BTreeMap<
   Modulepath,
   (
-    &'run Justfile<'src>,
-    &'run Scope<'src, 'run>,
+    &'run Justfile,
+    &'run Scope<'run>,
     &'run BTreeMap<String, String>,
   ),
 >;
 
 #[derive(Debug, PartialEq, Serialize)]
-pub(crate) struct Justfile<'src> {
+pub(crate) struct Justfile {
   #[serde(skip)]
   pub(crate) absent_modules: BTreeSet<String>,
   #[serde(skip)]
   pub(crate) assignment_references: HashMap<Number, HashSet<Number>>,
-  pub(crate) assignments: Table<'src, Assignment<'src>>,
+  pub(crate) assignments: Table<Assignment>,
   #[serde(rename = "first", serialize_with = "keyed::serialize_option")]
-  pub(crate) default: Option<Arc<Recipe<'src>>>,
+  pub(crate) default: Option<Arc<Recipe>>,
   #[serde(skip)]
-  pub(crate) disabled_aliases: Table<'src, Disabled<'src>>,
+  pub(crate) disabled_aliases: Table<Disabled>,
   #[serde(skip)]
-  pub(crate) disabled_recipes: Table<'src, Disabled<'src>>,
+  pub(crate) disabled_recipes: Table<Disabled>,
   pub(crate) doc: Option<String>,
   #[serde(skip)]
-  pub(crate) evaluation_order: Vec<Name<'src>>,
+  pub(crate) evaluation_order: Vec<Name>,
   #[serde(skip)]
-  pub(crate) functions: Table<'src, FunctionDefinition<'src>>,
-  pub(crate) groups: Vec<StringLiteral<'src>>,
+  pub(crate) functions: Table<FunctionDefinition>,
+  pub(crate) groups: Vec<StringLiteral>,
   #[serde(skip)]
   pub(crate) loaded: Vec<Utf8PathBuf>,
   #[serde(skip)]
-  pub(crate) module_aliases: Table<'src, ModuleAlias<'src>>,
+  pub(crate) module_aliases: Table<ModuleAlias>,
   pub(crate) module_path: Modulepath,
-  pub(crate) modules: Table<'src, Self>,
+  pub(crate) modules: Table<Self>,
   #[serde(skip)]
-  pub(crate) name: Option<Name<'src>>,
+  pub(crate) name: Option<Name>,
   #[serde(skip)]
   pub(crate) private: bool,
   #[serde(rename = "aliases")]
-  pub(crate) recipe_aliases: Table<'src, RecipeAlias<'src>>,
-  pub(crate) recipes: Table<'src, Arc<Recipe<'src>>>,
+  pub(crate) recipe_aliases: Table<RecipeAlias>,
+  pub(crate) recipes: Table<Arc<Recipe>>,
   pub(crate) settings: Settings,
   pub(crate) source: Utf8PathBuf,
   pub(crate) unexports: BTreeSet<String>,
@@ -51,19 +51,19 @@ pub(crate) struct Justfile<'src> {
   pub(crate) working_directory: Utf8PathBuf,
 }
 
-impl<'src> Justfile<'src> {
+impl Justfile {
   fn find_suggestion(
     input: &str,
-    candidates: impl Iterator<Item = Suggestion<'src>>,
-  ) -> Option<Suggestion<'src>> {
+    candidates: impl Iterator<Item = Suggestion>,
+  ) -> Option<Suggestion> {
     candidates
-      .map(|suggestion| (strsim::levenshtein(input, suggestion.name), suggestion))
+      .map(|suggestion| (strsim::levenshtein(input, &suggestion.name), suggestion))
       .filter(|(distance, _suggestion)| *distance < 3)
       .min_by_key(|(distance, _suggestion)| *distance)
       .map(|(_distance, suggestion)| suggestion)
   }
 
-  pub(crate) fn suggest_recipe(&self, input: &str) -> Option<Suggestion<'src>> {
+  pub(crate) fn suggest_recipe(&self, input: &str) -> Option<Suggestion> {
     Self::find_suggestion(
       input,
       self
@@ -71,7 +71,7 @@ impl<'src> Justfile<'src> {
         .values()
         .filter(|recipe| recipe.is_public())
         .map(|recipe| Suggestion {
-          name: recipe.name(),
+          name: recipe.name().into(),
           target: None,
         })
         .chain(
@@ -80,31 +80,34 @@ impl<'src> Justfile<'src> {
             .values()
             .filter(|alias| alias.is_public())
             .map(|alias| Suggestion {
-              name: alias.name.lexeme(),
-              target: Some(alias.target.name.lexeme()),
+              name: alias.name.lexeme().into(),
+              target: Some(alias.target.name.lexeme().into()),
             }),
         ),
     )
   }
 
-  pub(crate) fn suggest_submodule(&self, input: &str) -> Option<Suggestion<'src>> {
+  pub(crate) fn suggest_submodule(&self, input: &str) -> Option<Suggestion> {
     Self::find_suggestion(
       input,
-      self
-        .modules
-        .keys()
-        .map(|name| Suggestion { name, target: None }),
+      self.modules.keys().map(|name| Suggestion {
+        name: name.into(),
+        target: None,
+      }),
     )
   }
 
-  pub(crate) fn suggest_variable_or_submodule(&self, input: &str) -> Option<Suggestion<'src>> {
+  pub(crate) fn suggest_variable_or_submodule(&self, input: &str) -> Option<Suggestion> {
     Self::find_suggestion(
       input,
       self
         .assignments
         .keys()
         .chain(self.modules.keys())
-        .map(|name| Suggestion { name, target: None }),
+        .map(|name| Suggestion {
+          name: name.into(),
+          target: None,
+        }),
     )
   }
 
@@ -115,12 +118,12 @@ impl<'src> Justfile<'src> {
     overrides: &'run HashMap<Number, String>,
     parent_dotenv: Option<&'run BTreeMap<String, String>>,
     lazy: bool,
-    root: &'run Scope<'src, 'run>,
-    scope_arena: &'run Arena<Scope<'src, 'run>>,
-    scopes: &mut Scopes<'src, 'run>,
+    root: &'run Scope<'run>,
+    scope_arena: &'run Arena<Scope<'run>>,
+    scopes: &mut Scopes<'run>,
     search: &'run Search,
     variable_references: &HashSet<Number>,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let dotenv = if config.load_dotenv {
       let working_directory = if self.is_submodule() {
         &self.working_directory
@@ -197,7 +200,7 @@ impl<'src> Justfile<'src> {
     search: &Search,
     arguments: &[String],
     overrides: &HashMap<Number, String>,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let root = Scope::root();
     let dotenv_arena = Arena::new();
     let scope_arena = Arena::new();
@@ -393,14 +396,7 @@ impl<'src> Justfile<'src> {
   pub(crate) fn evaluation_target<'a>(
     &'a self,
     path: &'a Modulepath,
-  ) -> RunResult<
-    'src,
-    (
-      &'a Justfile<'a>,
-      Option<&'a Assignment<'a>>,
-      HashSet<Number>,
-    ),
-  > {
+  ) -> RunResult<(&'a Justfile, Option<&'a Assignment>, HashSet<Number>)> {
     let mut current = self;
 
     let mut variable = None;
@@ -449,7 +445,7 @@ impl<'src> Justfile<'src> {
     Ok((current, variable, variable_references))
   }
 
-  pub(crate) fn check_unstable(&self, config: &Config) -> RunResult<'src> {
+  pub(crate) fn check_unstable(&self, config: &Config) -> RunResult {
     if let Some(&unstable_feature) = self.unstable_features.first() {
       config.require_unstable(self, unstable_feature)?;
     }
@@ -461,11 +457,11 @@ impl<'src> Justfile<'src> {
     Ok(())
   }
 
-  pub(crate) fn recipe_alias(&self, name: &str) -> Option<&RecipeAlias<'src>> {
+  pub(crate) fn recipe_alias(&self, name: &str) -> Option<&RecipeAlias> {
     self.recipe_aliases.get(name)
   }
 
-  pub(crate) fn recipe(&self, name: &str) -> Option<&Recipe<'src>> {
+  pub(crate) fn recipe(&self, name: &str) -> Option<&Recipe> {
     self.recipes.get(name).map(Arc::as_ref).or_else(|| {
       self
         .recipe_aliases
@@ -478,7 +474,7 @@ impl<'src> Justfile<'src> {
     self.name.is_some()
   }
 
-  pub(crate) fn submodule(&self, path: &Modulepath) -> Option<&Justfile<'src>> {
+  pub(crate) fn submodule(&self, path: &Modulepath) -> Option<&Justfile> {
     let mut module = self;
 
     for component in &path.components {
@@ -494,8 +490,12 @@ impl<'src> Justfile<'src> {
     Some(module)
   }
 
-  pub(crate) fn name(&self) -> &'src str {
-    self.name.map(|name| name.lexeme()).unwrap_or_default()
+  pub(crate) fn name(&self) -> &str {
+    self
+      .name
+      .as_ref()
+      .map(|name| name.lexeme())
+      .unwrap_or_default()
   }
 
   fn run_recipe(
@@ -504,12 +504,12 @@ impl<'src> Justfile<'src> {
     is_dependency: bool,
     overrides: &HashMap<Number, String>,
     ran: &Ran,
-    recipe: &Recipe<'src>,
-    scopes: &Scopes<'src, '_>,
+    recipe: &Recipe,
+    scopes: &Scopes<'_>,
     search: &Search,
     cache: &Cache,
     jobs: &Semaphore,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let mutex = ran.mutex(recipe, arguments);
 
     let mut guard = mutex.lock().unwrap();
@@ -540,13 +540,13 @@ impl<'src> Justfile<'src> {
       &context,
       BTreeMap::new(),
       is_dependency,
-      Some(recipe.name),
+      Some(recipe.name.clone()),
       &scope,
     );
 
     if !config.yes && !recipe.confirm(&mut evaluator)? {
       return Err(Error::NotConfirmed {
-        recipe: recipe.name(),
+        recipe: recipe.name().into(),
       });
     }
 
@@ -588,15 +588,15 @@ impl<'src> Justfile<'src> {
   }
 
   fn run_dependencies<'run>(
-    context: &ExecutionContext<'src, 'run>,
-    dependencies: &[Dependency<'src>],
-    dependent: &Recipe<'src>,
-    evaluator: &mut Evaluator<'src, 'run>,
+    context: &ExecutionContext<'run>,
+    dependencies: &[Dependency],
+    dependent: &Recipe,
+    evaluator: &mut Evaluator<'run>,
     ran: &Ran,
-    scopes: &Scopes<'src, 'run>,
+    scopes: &Scopes<'run>,
     cache: &Cache,
     jobs: &Semaphore,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let ExecutionContext {
       config,
       overrides,
@@ -682,6 +682,7 @@ impl<'src> Justfile<'src> {
       modules.sort_by_key(|module| {
         module
           .name
+          .as_ref()
           .map(|name| name.token.offset)
           .unwrap_or_default()
       });
@@ -725,7 +726,7 @@ impl<'src> Justfile<'src> {
   pub(crate) fn public_aliases_recursive(
     &self,
     config: &Config,
-  ) -> Vec<(&RecipeAlias<'_>, &Modulepath)> {
+  ) -> Vec<(&RecipeAlias, &Modulepath)> {
     let mut aliases = Vec::new();
 
     let mut stack = vec![self];
@@ -763,7 +764,7 @@ impl<'src> Justfile<'src> {
   pub(crate) fn public_module_aliases_recursive(
     &self,
     config: &Config,
-  ) -> Vec<(&ModuleAlias<'_>, &Modulepath)> {
+  ) -> Vec<(&ModuleAlias, &Modulepath)> {
     let mut aliases = Vec::new();
 
     let mut stack = vec![self];
@@ -803,7 +804,11 @@ impl<'src> Justfile<'src> {
 
     for submodule in self.public_modules(config) {
       for group in submodule.groups() {
-        groups.push((&[], submodule.name.unwrap().offset, group.to_string()));
+        groups.push((
+          &[],
+          submodule.name.as_ref().unwrap().offset,
+          group.to_string(),
+        ));
       }
     }
 
@@ -821,7 +826,7 @@ impl<'src> Justfile<'src> {
   }
 }
 
-impl ColorDisplay for Justfile<'_> {
+impl ColorDisplay for Justfile {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let mut items = self.recipes.len() + self.assignments.len() + self.recipe_aliases.len();
     for (name, assignment) in &self.assignments {
@@ -852,8 +857,8 @@ impl ColorDisplay for Justfile<'_> {
   }
 }
 
-impl<'src> Keyed<'src> for Justfile<'src> {
-  fn key(&self) -> &'src str {
+impl Keyed for Justfile {
+  fn key(&self) -> &str {
     self.name()
   }
 }
@@ -887,7 +892,7 @@ mod tests {
     check: {
       assert_eq!(recipe, "x");
       assert_eq!(suggestion, Some(Suggestion {
-        name: "a",
+        name: "a".into(),
         target: None,
       }));
     }
@@ -909,8 +914,8 @@ mod tests {
     check: {
       assert_eq!(recipe, "zz");
       assert_eq!(suggestion, Some(Suggestion {
-        name: "z",
-        target: Some("foo"),
+        name: "z".into(),
+        target: Some("foo".into()),
       }
     ));
     }

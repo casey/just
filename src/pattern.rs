@@ -10,7 +10,7 @@ impl Pattern {
     self.regexes.iter().any(|regex| regex.is_match(haystack))
   }
 
-  pub(crate) fn new<'src>(value: &Value, key: Name<'src>) -> Result<Self, CompileError<'src>> {
+  pub(crate) fn new(value: &Value, key: &Name) -> Result<Self, CompileError> {
     Ok(Self {
       regexes: value
         .elements()

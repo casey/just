@@ -2,18 +2,15 @@ use super::*;
 
 /// An alias, e.g. `alias name := target`
 #[derive(Debug, PartialEq, Clone, Serialize)]
-pub(crate) struct Alias<'src, T = Namepath<'src>> {
-  pub(crate) attributes: AttributeSet<'src>,
-  pub(crate) name: Name<'src>,
-  #[serde(
-    bound(serialize = "T: Keyed<'src>"),
-    serialize_with = "keyed::serialize"
-  )]
+pub(crate) struct Alias<T = Namepath> {
+  pub(crate) attributes: AttributeSet,
+  pub(crate) name: Name,
+  #[serde(bound(serialize = "T: Keyed"), serialize_with = "keyed::serialize")]
   pub(crate) target: T,
 }
 
-impl<'src> Alias<'src> {
-  pub(crate) fn resolve(self, target: Arc<Recipe<'src>>) -> RecipeAlias<'src> {
+impl Alias {
+  pub(crate) fn resolve(self, target: Arc<Recipe>) -> RecipeAlias {
     assert_eq!(self.target.last().lexeme(), target.name());
 
     Alias {
@@ -24,25 +21,25 @@ impl<'src> Alias<'src> {
   }
 }
 
-impl<T> Alias<'_, T> {
+impl<T> Alias<T> {
   pub(crate) fn is_public(&self) -> bool {
     !self.name.lexeme().starts_with('_') && !self.attributes.private()
   }
 }
 
-impl<'src, T> Keyed<'src> for Alias<'src, T> {
-  fn key(&self) -> &'src str {
+impl<T> Keyed for Alias<T> {
+  fn key(&self) -> &str {
     self.name.lexeme()
   }
 }
 
-impl Display for Alias<'_> {
+impl Display for Alias {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     write!(f, "alias {} := {}", self.name.lexeme(), self.target)
   }
 }
 
-impl Display for RecipeAlias<'_> {
+impl Display for RecipeAlias {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     write!(
       f,

@@ -1,17 +1,17 @@
 use super::*;
 
-pub(crate) struct References<'expression, 'src> {
-  stack: Vec<&'expression Expression<'src>>,
+pub(crate) struct References<'expression> {
+  stack: Vec<&'expression Expression>,
 }
 
-impl<'expression, 'src> References<'expression, 'src> {
-  pub(crate) fn new(root: &'expression Expression<'src>) -> Self {
+impl<'expression> References<'expression> {
+  pub(crate) fn new(root: &'expression Expression) -> Self {
     Self { stack: vec![root] }
   }
 }
 
-impl<'src> Iterator for References<'_, 'src> {
-  type Item = Reference<'src>;
+impl<'expression> Iterator for References<'expression> {
+  type Item = Reference<'expression>;
 
   fn next(&mut self) -> Option<Self::Item> {
     loop {
@@ -38,7 +38,7 @@ impl<'src> Iterator for References<'_, 'src> {
             self.stack.push(arg);
           }
           return Some(Reference::Call {
-            name: *name,
+            name,
             arguments: arguments.len(),
           });
         }
@@ -75,7 +75,7 @@ impl<'src> Iterator for References<'_, 'src> {
         Expression::Not { operand } => {
           self.stack.push(operand);
         }
-        Expression::Variable { name, .. } => return Some(Reference::Variable(*name)),
+        Expression::Variable { name, .. } => return Some(Reference::Variable(name)),
       }
     }
   }

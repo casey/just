@@ -4,7 +4,7 @@ pub(crate) fn load_dotenv(
   config: &Config,
   justfile: &Justfile,
   working_directory: &Utf8Path,
-) -> RunResult<'static, BTreeMap<String, String>> {
+) -> RunResult<BTreeMap<String, String>> {
   let settings = &justfile.settings;
 
   let commands = if config.dotenv_command.is_empty() || justfile.is_submodule() {
@@ -101,7 +101,7 @@ fn load_from_command(
   config: &Config,
   settings: &Settings,
   working_directory: &Utf8Path,
-) -> RunResult<'static, BTreeMap<String, String>> {
+) -> RunResult<BTreeMap<String, String>> {
   let mut cmd = settings.shell_command(config);
 
   cmd
@@ -141,7 +141,7 @@ fn load_from_command(
 fn load_from_file(
   path: &Utf8Path,
   settings: &Settings,
-) -> RunResult<'static, Option<BTreeMap<String, String>>> {
+) -> RunResult<Option<BTreeMap<String, String>>> {
   if path.is_dir() {
     return Ok(None);
   }

@@ -1,9 +1,9 @@
 use super::*;
 
 #[derive(Default, Debug, Clone)]
-pub(crate) struct AttributeSet<'src>(BTreeMap<Attribute<'src>, (Name<'src>, Option<&'src str>)>);
+pub(crate) struct AttributeSet(BTreeMap<Attribute, (Name, Option<String>)>);
 
-impl<'src> AttributeSet<'src> {
+impl AttributeSet {
   pub(crate) fn len(&self) -> usize {
     self.0.len()
   }
@@ -43,11 +43,11 @@ impl<'src> AttributeSet<'src> {
       || (cfg!(windows) && windows)
   }
 
-  pub(crate) fn get(&self, kind: AttributeKind) -> Option<&Attribute<'src>> {
+  pub(crate) fn get(&self, kind: AttributeKind) -> Option<&Attribute> {
     self.0.keys().find(|attribute| attribute.kind() == kind)
   }
 
-  pub(crate) fn groups(&self) -> Vec<StringLiteral<'src>> {
+  pub(crate) fn groups(&self) -> Vec<StringLiteral> {
     self
       .0
       .keys()
@@ -61,8 +61,8 @@ impl<'src> AttributeSet<'src> {
       .collect()
   }
 
-  pub(crate) fn name(&self, attribute: &Attribute<'src>) -> Name<'src> {
-    self.0[attribute].0
+  pub(crate) fn name(&self, attribute: &Attribute) -> &Name {
+    &self.0[attribute].0
   }
 
   pub(crate) fn new() -> Self {
@@ -73,27 +73,23 @@ impl<'src> AttributeSet<'src> {
     self.contains(AttributeKind::Private)
   }
 
-  pub(crate) fn iter(
-    &self,
-  ) -> btree_map::Keys<'_, Attribute<'src>, (Name<'src>, Option<&'src str>)> {
+  pub(crate) fn iter(&self) -> btree_map::Keys<'_, Attribute, (Name, Option<String>)> {
     self.0.keys()
   }
 
-  pub(crate) fn items(&self) -> btree_map::Iter<Attribute<'src>, (Name<'src>, Option<&'src str>)> {
+  pub(crate) fn items(&self) -> btree_map::Iter<Attribute, (Name, Option<String>)> {
     self.0.iter()
   }
 
-  pub(crate) fn into_items(
-    self,
-  ) -> btree_map::IntoIter<Attribute<'src>, (Name<'src>, Option<&'src str>)> {
+  pub(crate) fn into_items(self) -> btree_map::IntoIter<Attribute, (Name, Option<String>)> {
     self.0.into_iter()
   }
 
   pub(crate) fn ensure_valid_attributes(
     &self,
     item_kind: ItemKind,
-    item_token: Token<'src>,
-  ) -> Result<(), CompileError<'src>> {
+    item_token: &Token,
+  ) -> Result<(), CompileError> {
     let valid = match item_kind {
       ItemKind::Alias | ItemKind::Assignment => [AttributeKind::Private].as_slice(),
       ItemKind::Comment | ItemKind::Newline => unreachable!(),
@@ -111,7 +107,7 @@ impl<'src> AttributeSet<'src> {
       if !kind.is_enabler() && !valid.contains(&kind) {
         return Err(item_token.error(CompileErrorKind::InvalidAttribute {
           item_kind,
-          item_name: item_token.lexeme(),
+          item_name: item_token.lexeme().into(),
           attribute: Box::new(attribute.clone()),
         }));
       }
@@ -120,13 +116,13 @@ impl<'src> AttributeSet<'src> {
   }
 }
 
-impl PartialEq for AttributeSet<'_> {
+impl PartialEq for AttributeSet {
   fn eq(&self, other: &Self) -> bool {
     self.0.keys().eq(other.0.keys())
   }
 }
 
-impl Serialize for AttributeSet<'_> {
+impl Serialize for AttributeSet {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,
@@ -135,28 +131,26 @@ impl Serialize for AttributeSet<'_> {
   }
 }
 
-impl<'src> FromIterator<(Attribute<'src>, (Name<'src>, Option<&'src str>))> for AttributeSet<'src> {
-  fn from_iter<T: IntoIterator<Item = (Attribute<'src>, (Name<'src>, Option<&'src str>))>>(
-    iter: T,
-  ) -> Self {
+impl FromIterator<(Attribute, (Name, Option<String>))> for AttributeSet {
+  fn from_iter<T: IntoIterator<Item = (Attribute, (Name, Option<String>))>>(iter: T) -> Self {
     Self(iter.into_iter().collect())
   }
 }
 
-impl<'src, 'a> IntoIterator for &'a AttributeSet<'src> {
-  type Item = &'a Attribute<'src>;
+impl<'a> IntoIterator for &'a AttributeSet {
+  type Item = &'a Attribute;
 
-  type IntoIter = btree_map::Keys<'a, Attribute<'src>, (Name<'src>, Option<&'src str>)>;
+  type IntoIter = btree_map::Keys<'a, Attribute, (Name, Option<String>)>;
 
   fn into_iter(self) -> Self::IntoIter {
     self.0.keys()
   }
 }
 
-impl<'src> IntoIterator for AttributeSet<'src> {
-  type Item = Attribute<'src>;
+impl IntoIterator for AttributeSet {
+  type Item = Attribute;
 
-  type IntoIter = btree_map::IntoKeys<Attribute<'src>, (Name<'src>, Option<&'src str>)>;
+  type IntoIter = btree_map::IntoKeys<Attribute, (Name, Option<String>)>;
 
   fn into_iter(self) -> Self::IntoIter {
     self.0.into_keys()

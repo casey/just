@@ -81,7 +81,6 @@ pub(crate) use {
     list_feature::ListFeature,
     list_operator::ListOperator,
     load_dotenv::load_dotenv,
-    loader::Loader,
     modulepath::Modulepath,
     name::Name,
     namepath::Namepath,
@@ -124,6 +123,7 @@ pub(crate) use {
     signal::Signal,
     signal_handler::SignalHandler,
     source::Source,
+    source_file::SourceFile,
     string_context::StringContext,
     string_delimiter::StringDelimiter,
     string_kind::StringKind,
@@ -202,23 +202,23 @@ pub use crate::run::run;
 #[doc(hidden)]
 pub use {arguments::Arguments, request::Response, subcommand::INIT_JUSTFILE, unindent::unindent};
 
-type CompileResult<'a, T = ()> = Result<T, CompileError<'a>>;
+type CompileResult<T = ()> = Result<T, CompileError>;
 type ConfigResult<T> = Result<T, ConfigError>;
 type PathResult<T> = Result<T, PathError>;
-type RunResult<'a, T = ()> = Result<T, Error<'a>>;
+type RunResult<T = ()> = Result<T, Error>;
 type SearchResult<T> = Result<T, SearchError>;
 type StringResult = Result<String, String>;
 type ValueResult = Result<Value, String>;
 
-type ModuleAlias<'src> = Alias<'src, Modulepath>;
-type RecipeAlias<'src> = Alias<'src, Arc<Recipe<'src>>>;
+type ModuleAlias = Alias<Modulepath>;
+type RecipeAlias = Alias<Arc<Recipe>>;
 
 const JUST_DIRECTORY: &str = "just";
 const RECURSION_LIMIT: usize = if cfg!(windows) { 48 } else { 256 };
 const TEMPDIR_PREFIX: &str = "just-";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-fn env_var(name: &str) -> RunResult<'static, Option<String>> {
+fn env_var(name: &str) -> RunResult<Option<String>> {
   match env::var(name) {
     Err(env::VarError::NotPresent) => Ok(None),
     Err(env::VarError::NotUnicode(value)) => Err(Error::EnvVarUnicode {
@@ -322,7 +322,6 @@ mod list_entry;
 mod list_feature;
 mod list_operator;
 mod load_dotenv;
-mod loader;
 mod modulepath;
 mod name;
 mod namepath;
@@ -368,6 +367,7 @@ mod signal_handler;
 #[cfg(unix)]
 mod signals;
 mod source;
+mod source_file;
 mod string_context;
 mod string_delimiter;
 mod string_kind;

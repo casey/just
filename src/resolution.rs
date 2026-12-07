@@ -5,13 +5,13 @@ pub(crate) enum Resolution<T> {
   Resolved(T),
 }
 
-impl<'src> Resolution<Arc<Recipe<'src>>> {
+impl Resolution<Arc<Recipe>> {
   pub(crate) fn resolve_recipe<'a>(
-    path: &Namepath<'src>,
+    path: &Namepath,
     mut absent_modules: &'a BTreeSet<String>,
-    mut disabled_recipes: &'a Table<'src, Disabled<'src>>,
-    mut modules: &'a Table<'src, Justfile<'src>>,
-    mut recipes: &'a Table<'src, Arc<Recipe<'src>>>,
+    mut disabled_recipes: &'a Table<Disabled>,
+    mut modules: &'a Table<Justfile>,
+    mut recipes: &'a Table<Arc<Recipe>>,
   ) -> Option<Self> {
     let (name, prefix) = path.split_last();
 
@@ -46,11 +46,11 @@ impl<'src> Resolution<Arc<Recipe<'src>>> {
   }
 }
 
-impl<'src> Resolution<Modulepath> {
+impl Resolution<Modulepath> {
   pub(crate) fn resolve_module<'a>(
-    path: &Namepath<'src>,
+    path: &Namepath,
     mut absent: &'a BTreeSet<String>,
-    mut modules: &'a Table<'src, Justfile<'src>>,
+    mut modules: &'a Table<Justfile>,
   ) -> Option<Self> {
     let (name, prefix) = path.split_last();
 

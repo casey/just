@@ -4,7 +4,7 @@ use super::*;
 pub(crate) struct Hash(blake3::Hash);
 
 impl Hash {
-  pub(crate) fn file(path: &Utf8Path) -> RunResult<'static, Self> {
+  pub(crate) fn file(path: &Utf8Path) -> RunResult<Self> {
     let mut hasher = blake3::Hasher::new();
 
     hasher

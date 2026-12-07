@@ -1,34 +1,31 @@
 use super::*;
 
-pub(crate) struct Evaluator<'src: 'run, 'run> {
-  assignments: Option<&'run Table<'src, Assignment<'src>>>,
-  context: Option<ExecutionContext<'src, 'run>>,
+pub(crate) struct Evaluator<'run> {
+  assignments: Option<&'run Table<Assignment>>,
+  context: Option<ExecutionContext<'run>>,
   env: BTreeMap<String, String>,
   is_dependency: bool,
   lists: bool,
   non_const_assignments: HashSet<Number>,
   overrides: &'run HashMap<Number, String>,
-  recipe: Option<Name<'src>>,
+  recipe: Option<Name>,
   recursion_depth: usize,
-  scope: Scope<'src, 'run>,
+  scope: Scope<'run>,
 }
 
-impl<'src, 'run> Evaluator<'src, 'run> {
-  fn context(
-    &self,
-    const_error: ConstError<'src>,
-  ) -> Result<&ExecutionContext<'src, 'run>, ConstError<'src>> {
+impl<'run> Evaluator<'run> {
+  fn context(&self, const_error: ConstError) -> Result<&ExecutionContext<'run>, ConstError> {
     self.context.as_ref().ok_or(const_error)
   }
 
   pub(crate) fn evaluate_const_assignments(
-    assignments: &'run Table<'src, Assignment<'src>>,
-    evaluation_order: &[Name<'src>],
+    assignments: &'run Table<Assignment>,
+    evaluation_order: &[Name],
     overrides: &'run HashMap<Number, String>,
-    scope: &'run Scope<'src, 'run>,
+    scope: &'run Scope<'run>,
     variable_references: &HashSet<Number>,
     lists: bool,
-  ) -> CompileResult<'src, Self> {
+  ) -> CompileResult<Self> {
     let mut evaluator = Self {
       assignments: Some(assignments),
       context: None,
@@ -61,10 +58,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     Ok(evaluator)
   }
 
-  pub(crate) fn evaluate_sets(
-    &self,
-    sets: Table<'src, Set<'src>>,
-  ) -> CompileResult<'src, Settings> {
+  pub(crate) fn evaluate_sets(&self, sets: Table<Set>) -> CompileResult<Settings> {
     let mut settings = Settings::default();
 
     for (_name, set) in sets {
@@ -170,9 +164,9 @@ impl<'src, 'run> Evaluator<'src, 'run> {
 
   pub(crate) fn evaluate_interpreter(
     &self,
-    interpreter: &Interpreter<Expression<'src>>,
-    setting: Name<'src>,
-  ) -> CompileResult<'src, Interpreter<String>> {
+    interpreter: &Interpreter<Expression>,
+    setting: Name,
+  ) -> CompileResult<Interpreter<String>> {
     let mut elements = self
       .evaluate_value_const(&interpreter.command)?
       .into_elements();
@@ -195,15 +189,12 @@ impl<'src, 'run> Evaluator<'src, 'run> {
   pub(crate) fn evaluate_assignments(
     config: &'run Config,
     dotenv: &'run BTreeMap<String, String>,
-    module: &'run Justfile<'src>,
+    module: &'run Justfile,
     overrides: &'run HashMap<Number, String>,
-    parent: &'run Scope<'src, 'run>,
+    parent: &'run Scope<'run>,
     search: &'run Search,
     variable_references: Option<&HashSet<Number>>,
-  ) -> RunResult<'src, Scope<'src, 'run>>
-  where
-    'src: 'run,
-  {
+  ) -> RunResult<Scope<'run>> {
     let context = ExecutionContext {
       config,
       dotenv,
@@ -238,7 +229,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     Ok(evaluator.scope)
   }
 
-  fn evaluate_assignment(&mut self, assignment: &Assignment<'src>) -> RunResult<'src, &Value> {
+  fn evaluate_assignment(&mut self, assignment: &Assignment) -> RunResult<&Value> {
     if self.scope.binding(assignment.number).is_none() {
       let value = if let Some(value) = self.overrides.get(&assignment.number) {
         value.into()
@@ -254,7 +245,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
             .context
             .is_some_and(|context| context.module.settings.export),
         file_depth: 0,
-        name: assignment.name,
+        name: assignment.name.clone(),
         number: assignment.number,
         prelude: false,
         private: assignment.private,
@@ -265,27 +256,27 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     Ok(self.scope.value(assignment.number).unwrap())
   }
 
-  fn function_context(&self, name: Name<'src>) -> RunResult<'src, function::Context> {
+  fn function_context<'a>(&'a self, name: &'a Name) -> RunResult<function::Context<'a>> {
     Ok(function::Context {
       env: &self.env,
-      execution_context: self.context(ConstError::FunctionCall(name))?,
+      execution_context: self.context(ConstError::FunctionCall(name.clone()))?,
       is_dependency: self.is_dependency,
       name,
-      recipe: self.recipe,
+      recipe: self.recipe.as_ref(),
       scope: &self.scope,
     })
   }
 
   fn evaluate_defined_function(
     &self,
-    function: &FunctionDefinition<'src>,
-    arguments: &[Expression<'src>],
-  ) -> RunResult<'src, Value> {
+    function: &FunctionDefinition,
+    arguments: &[Expression],
+  ) -> RunResult<Value> {
     let recursion_depth = self.recursion_depth + 1;
 
     if recursion_depth == RECURSION_LIMIT {
       return Err(Error::RecursionLimit {
-        last: function.name,
+        last: function.name.clone(),
       });
     }
 
@@ -303,7 +294,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     };
 
     let mut scope = parent.child();
-    for ((name, number), value) in function.parameters.iter().copied().zip(values) {
+    for ((name, number), value) in function.parameters.iter().cloned().zip(values) {
       scope.bind(Binding {
         attributes: AttributeSet::new(),
         eager: false,
@@ -325,7 +316,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       lists: self.lists,
       non_const_assignments: HashSet::new(),
       overrides: self.overrides,
-      recipe: self.recipe,
+      recipe: self.recipe.clone(),
       recursion_depth,
       scope,
     };
@@ -335,19 +326,19 @@ impl<'src, 'run> Evaluator<'src, 'run> {
 
   fn evaluate_builtin_function(
     &self,
-    name: Name<'src>,
+    name: &Name,
     function: Function,
-    arguments: &[Expression<'src>],
-  ) -> RunResult<'src, Value> {
+    arguments: &[Expression],
+  ) -> RunResult<Value> {
     let context = self.function_context(name).unwrap();
     match function {
       Function::Nullary(f) => f(context).map(Value::from),
       Function::Unary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
         f(context, &a).map(Value::from)
       }
       Function::UnaryToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
         f(context, &a)
       }
       Function::UnaryMap(f) => {
@@ -358,41 +349,41 @@ impl<'src, 'run> Evaluator<'src, 'run> {
           .collect()
       }
       Function::UnaryPlus(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
         let mut rest = Vec::new();
         for arg in &arguments[1..] {
-          rest.push(self.evaluate_string(arg, StringContext::Function(name))?);
+          rest.push(self.evaluate_string(arg, StringContext::Function(name.clone()))?);
         }
         f(context, &a, &rest).map(Value::from)
       }
       Function::BinaryStrValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
         let b = self.evaluate_value(&arguments[1])?;
         f(context, &a, &b)
       }
       Function::Binary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
         f(context, &a, &b).map(Value::from)
       }
       Function::BinaryToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
         f(context, &a, &b)
       }
       Function::BinaryPlus(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
         let mut rest = Vec::new();
         for arg in &arguments[2..] {
-          rest.push(self.evaluate_string(arg, StringContext::Function(name))?);
+          rest.push(self.evaluate_string(arg, StringContext::Function(name.clone()))?);
         }
         f(context, &a, &b, &rest).map(Value::from)
       }
       Function::Ternary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name))?;
-        let c = self.evaluate_string(&arguments[2], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
+        let c = self.evaluate_string(&arguments[2], StringContext::Function(name.clone()))?;
         f(context, &a, &b, &c).map(Value::from)
       }
       Function::ValueNullary(f) => f(context),
@@ -415,9 +406,9 @@ impl<'src, 'run> Evaluator<'src, 'run> {
         f(context, &a, b.as_ref())
       }
       Function::BinaryOptToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name))?;
+        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name))?)
+          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
         } else {
           None
         };
@@ -426,7 +417,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       Function::BinaryOptValueStr(f) => {
         let a = self.evaluate_value(&arguments[0])?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name))?)
+          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
         } else {
           None
         };
@@ -435,7 +426,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       Function::BinaryOptValueStrToValue(f) => {
         let a = self.evaluate_value(&arguments[0])?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name))?)
+          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
         } else {
           None
         };
@@ -443,16 +434,16 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       }
     }
     .map_err(|message| Error::FunctionCall {
-      function: name,
+      function: name.clone(),
       message,
     })
   }
 
   pub(crate) fn evaluate_string(
     &self,
-    expression: &Expression<'src>,
-    context: StringContext<'src>,
-  ) -> RunResult<'src, String> {
+    expression: &Expression,
+    context: StringContext,
+  ) -> RunResult<String> {
     let value = self.evaluate_value(expression)?;
 
     if value.elements().len() != 1 {
@@ -462,10 +453,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     Ok(value.join())
   }
 
-  pub(crate) fn evaluate_value_const(
-    &self,
-    expression: &Expression<'src>,
-  ) -> CompileResult<'src, Value> {
+  pub(crate) fn evaluate_value_const(&self, expression: &Expression) -> CompileResult<Value> {
     assert!(self.context.is_none());
     self
       .evaluate_value(expression)
@@ -474,16 +462,16 @@ impl<'src, 'run> Evaluator<'src, 'run> {
 
   pub(crate) fn evaluate_string_const(
     &self,
-    expression: &Expression<'src>,
-    context: StringContext<'src>,
-  ) -> CompileResult<'src, String> {
+    expression: &Expression,
+    context: StringContext,
+  ) -> CompileResult<String> {
     assert!(self.context.is_none());
     self
       .evaluate_string(expression, context)
       .map_err(|error| error.unwrap_const().into_compile_error())
   }
 
-  pub(crate) fn evaluate_value(&self, expression: &Expression<'src>) -> RunResult<'src, Value> {
+  pub(crate) fn evaluate_value(&self, expression: &Expression) -> RunResult<Value> {
     match expression {
       Expression::And { lhs, rhs } => {
         let lhs = self.evaluate_value(lhs)?;
@@ -508,12 +496,12 @@ impl<'src, 'run> Evaluator<'src, 'run> {
             } else {
               format!("`{condition}`")
             },
-            name: *name,
+            name: name.clone(),
           })
         }
       }
       Expression::Backtick { contents, token } => {
-        let context = self.context(ConstError::Backtick(*token))?;
+        let context = self.context(ConstError::Backtick(token.clone()))?;
 
         if context.module.settings.skip_commands(context.config) {
           return Ok(Value::from(format!("`{contents}`")));
@@ -522,16 +510,16 @@ impl<'src, 'run> Evaluator<'src, 'run> {
         Self::run_command(context, &self.env, &self.scope, contents, None)
           .map(Value::from)
           .map_err(|output_error| Error::Backtick {
-            token: *token,
+            token: token.clone(),
             output_error,
           })
       }
       Expression::Call { name, arguments } => {
-        let module = self.context(ConstError::FunctionCall(*name))?.module;
+        let module = self.context(ConstError::FunctionCall(name.clone()))?.module;
         if let Some(function) = module.functions.get(name.lexeme()) {
           self.evaluate_defined_function(function, arguments)
         } else if let Some(builtin) = function::get(name.lexeme()) {
-          self.evaluate_builtin_function(*name, builtin, arguments)
+          self.evaluate_builtin_function(name, builtin, arguments)
         } else {
           unreachable!();
         }
@@ -540,7 +528,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       Expression::Concatenation { lhs, operator, rhs } => {
         let lhs = self.evaluate_value(lhs)?;
         let rhs = self.evaluate_value(rhs)?;
-        lhs.apply(&rhs, ListOperator::Concatenate, *operator)
+        lhs.apply(&rhs, ListOperator::Concatenate, operator)
       }
       Expression::ListConcatenation { lhs, rhs, .. } => {
         let lhs = self.evaluate_value(lhs)?;
@@ -587,7 +575,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
         rhs,
       } => {
         let rhs = self.evaluate_value(rhs)?;
-        Value::from("").apply(&rhs, ListOperator::Join, *operator)
+        Value::from("").apply(&rhs, ListOperator::Join, operator)
       }
       Expression::Join {
         lhs: Some(lhs),
@@ -596,7 +584,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
       } => {
         let lhs = self.evaluate_value(lhs)?;
         let rhs = self.evaluate_value(rhs)?;
-        lhs.apply(&rhs, ListOperator::Join, *operator)
+        lhs.apply(&rhs, ListOperator::Join, operator)
       }
       Expression::List { elements, .. } => {
         let mut values = Vec::new();
@@ -623,7 +611,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
         };
 
         if self.non_const_assignments.contains(number) {
-          Err(ConstError::Variable(*name).into())
+          Err(ConstError::Variable(name.clone()).into())
         } else if let Some(binding) = self.scope.binding(*number) {
           Ok(binding.value.clone())
         } else {
@@ -635,7 +623,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     }
   }
 
-  fn evaluate_boolean(&self, condition: &Expression<'src>) -> RunResult<'src, bool> {
+  fn evaluate_boolean(&self, condition: &Expression) -> RunResult<bool> {
     let Expression::Comparison {
       lhs,
       operator,
@@ -659,7 +647,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
           .collect::<Result<Vec<Regex>, regex::Error>>()
           .map_err(|source| Error::RegexCompile {
             source,
-            token: *token,
+            token: token.clone(),
           })?;
 
         let matched = lhs
@@ -724,11 +712,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
     cmd.output_guard_stdout()
   }
 
-  pub(crate) fn evaluate_line(
-    &self,
-    line: &Line<'src>,
-    continued: bool,
-  ) -> RunResult<'src, String> {
+  pub(crate) fn evaluate_line(&self, line: &Line, continued: bool) -> RunResult<String> {
     let mut evaluated = String::new();
     for (i, fragment) in line.fragments.iter().enumerate() {
       match fragment {
@@ -753,22 +737,22 @@ impl<'src, 'run> Evaluator<'src, 'run> {
 
   pub(crate) fn evaluate_parameters(
     arguments: &[Value],
-    context: &ExecutionContext<'src, 'run>,
+    context: &ExecutionContext<'run>,
     is_dependency: bool,
-    recipe: &Recipe<'src>,
-    scope: &'run Scope<'src, 'run>,
-  ) -> RunResult<'src, (Scope<'src, 'run>, Vec<String>, BTreeMap<String, String>)> {
+    recipe: &Recipe,
+    scope: &'run Scope<'run>,
+  ) -> RunResult<(Scope<'run>, Vec<String>, BTreeMap<String, String>)> {
     let mut evaluator = Self::new(
       context,
       BTreeMap::new(),
       is_dependency,
-      Some(recipe.name),
+      Some(recipe.name.clone()),
       scope,
     );
 
     for attribute in &recipe.attributes {
       if let Attribute::Env(key, value) = attribute {
-        let context = StringContext::EnvKey(recipe.attributes.name(attribute));
+        let context = StringContext::EnvKey(recipe.attributes.name(attribute).clone());
         let key = evaluator.evaluate_string(key, context)?;
         let value = evaluator.evaluate_value(value)?;
         if !value.is_empty() {
@@ -791,8 +775,8 @@ impl<'src, 'run> Evaluator<'src, 'run> {
           Value::new()
         } else {
           return Err(Error::EmptyListArgument {
-            parameter: parameter.name.lexeme(),
-            recipe: recipe.name(),
+            parameter: parameter.name.lexeme().into(),
+            recipe: recipe.name().into(),
           });
         }
       } else if let Some(value) = &parameter.value
@@ -832,7 +816,7 @@ impl<'src, 'run> Evaluator<'src, 'run> {
         eager: false,
         export: parameter.export,
         file_depth: 0,
-        name: parameter.name,
+        name: parameter.name.clone(),
         number: parameter.number,
         prelude: false,
         private: false,
@@ -844,11 +828,11 @@ impl<'src, 'run> Evaluator<'src, 'run> {
   }
 
   pub(crate) fn new(
-    context: &ExecutionContext<'src, 'run>,
+    context: &ExecutionContext<'run>,
     env: BTreeMap<String, String>,
     is_dependency: bool,
-    recipe: Option<Name<'src>>,
-    scope: &'run Scope<'src, 'run>,
+    recipe: Option<Name>,
+    scope: &'run Scope<'run>,
   ) -> Self {
     Self {
       assignments: None,

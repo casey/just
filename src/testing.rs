@@ -87,12 +87,11 @@ pub(crate) fn analysis_error(
       let want = CompileError {
         token: Token {
           kind: compile_error.token.kind,
-          src,
+          source: SourceFile::test(src),
           offset,
           line,
           column,
           length,
-          path: "justfile".as_ref(),
         },
         kind: kind.into(),
       };

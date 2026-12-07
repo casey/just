@@ -7,9 +7,9 @@ pub(crate) enum Switch {
 }
 
 impl Switch {
-  pub(crate) fn apply<'src>(
+  pub(crate) fn apply(
     self,
-    recipe: &Recipe<'src>,
+    recipe: &Recipe,
     long: &BTreeMap<&str, usize>,
     short: &BTreeMap<char, usize>,
     arguments: &mut [Value],
@@ -17,7 +17,7 @@ impl Switch {
     i: &mut usize,
     value: Option<&str>,
     last: bool,
-  ) -> RunResult<'src> {
+  ) -> RunResult {
     let index = match &self {
       Self::Long(name) => long.get(name.as_str()),
       Self::Short(name) => short.get(name),
@@ -27,7 +27,7 @@ impl Switch {
       if self.is_help() {
         if value.is_some() {
           return Err(Error::FlagWithValue {
-            recipe: recipe.name(),
+            recipe: recipe.name().into(),
             switch: self,
           });
         }
@@ -37,7 +37,7 @@ impl Switch {
       }
 
       return Err(Error::UnknownOption {
-        recipe: recipe.name(),
+        recipe: recipe.name().into(),
         switch: self,
       });
     };
@@ -47,14 +47,14 @@ impl Switch {
     let value = if parameter.flag || parameter.value.is_some() {
       if value.is_some() {
         return Err(Error::FlagWithValue {
-          recipe: recipe.name(),
+          recipe: recipe.name().into(),
           switch: self,
         });
       }
       "true"
     } else if !last {
       return Err(Error::NonFinalOptionWithValue {
-        recipe: recipe.name(),
+        recipe: recipe.name().into(),
         switch: self,
       });
     } else if let Some(value) = value {
@@ -62,7 +62,7 @@ impl Switch {
     } else {
       let Some(&value) = rest.get(*i + 1) else {
         return Err(Error::OptionMissingValue {
-          recipe: recipe.name(),
+          recipe: recipe.name().into(),
           switch: self,
         });
       };
@@ -74,7 +74,7 @@ impl Switch {
 
     if !group.is_empty() && !parameter.kind.is_variadic() && !parameter.multiple {
       return Err(Error::DuplicateOption {
-        recipe: recipe.name(),
+        recipe: recipe.name().into(),
         switch: self,
       });
     }

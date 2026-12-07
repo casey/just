@@ -10,7 +10,7 @@ pub(crate) enum Mode {
 pub(crate) struct Usage<'a> {
   pub(crate) mode: Mode,
   pub(crate) path: &'a Modulepath,
-  pub(crate) recipe: &'a Recipe<'a>,
+  pub(crate) recipe: &'a Recipe,
 }
 
 impl ColorDisplay for Usage<'_> {
@@ -145,7 +145,7 @@ impl ColorDisplay for Usage<'_> {
 
 struct UsageParameter<'a> {
   long: bool,
-  parameter: &'a Parameter<'a>,
+  parameter: &'a Parameter,
 }
 
 impl ColorDisplay for UsageParameter<'_> {

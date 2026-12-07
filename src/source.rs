@@ -1,16 +1,16 @@
 use super::*;
 
 #[derive(Debug)]
-pub(crate) struct Source<'src> {
+pub(crate) struct Source {
   pub(crate) file_depth: u32,
   pub(crate) file_path: Vec<Utf8PathBuf>,
   pub(crate) import_offsets: Vec<usize>,
-  pub(crate) namepath: Option<Namepath<'src>>,
+  pub(crate) namepath: Option<Namepath>,
   pub(crate) path: Utf8PathBuf,
   pub(crate) working_directory: Utf8PathBuf,
 }
 
-impl<'src> Source<'src> {
+impl Source {
   pub(crate) fn root(path: &Utf8Path) -> Self {
     Self {
       file_depth: 0,
@@ -43,7 +43,7 @@ impl<'src> Source<'src> {
     }
   }
 
-  pub(crate) fn module(&self, name: Name<'src>, path: Utf8PathBuf) -> Self {
+  pub(crate) fn module(&self, name: Name, path: Utf8PathBuf) -> Self {
     Self {
       file_depth: self.file_depth + 1,
       file_path: self
@@ -53,12 +53,10 @@ impl<'src> Source<'src> {
         .chain(iter::once(path.clone()))
         .collect(),
       import_offsets: Vec::new(),
-      namepath: Some(
-        self
-          .namepath
-          .as_ref()
-          .map_or_else(|| name.into(), |namepath| namepath.join(name)),
-      ),
+      namepath: Some(match &self.namepath {
+        Some(namepath) => namepath.join(name),
+        None => name.into(),
+      }),
       path: path.clone(),
       working_directory: path.parent().unwrap().into(),
     }

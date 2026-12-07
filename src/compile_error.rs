@@ -1,17 +1,17 @@
 use super::*;
 
 #[derive(Debug, PartialEq)]
-pub(crate) struct CompileError<'src> {
-  pub(crate) kind: Box<CompileErrorKind<'src>>,
-  pub(crate) token: Token<'src>,
+pub(crate) struct CompileError {
+  pub(crate) kind: Box<CompileErrorKind>,
+  pub(crate) token: Token,
 }
 
-impl<'src> CompileError<'src> {
-  pub(crate) fn context(&self) -> Token<'src> {
-    self.token
+impl CompileError {
+  pub(crate) fn context(&self) -> &Token {
+    &self.token
   }
 
-  pub(crate) fn new(token: Token<'src>, kind: CompileErrorKind<'src>) -> Self {
+  pub(crate) fn new(token: Token, kind: CompileErrorKind) -> Self {
     Self {
       token,
       kind: kind.into(),
@@ -26,7 +26,7 @@ impl<'src> CompileError<'src> {
   }
 }
 
-impl Display for CompileError<'_> {
+impl Display for CompileError {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     use CompileErrorKind::*;
 

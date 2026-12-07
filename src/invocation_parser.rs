@@ -17,17 +17,17 @@ use super::*;
 /// an example, `foo bar baz` may refer to recipe `foo::bar` with argument
 /// `baz`, but `foo::bar::baz` is an error, since `bar` is a recipe, not a
 /// module.
-pub(crate) struct InvocationParser<'src: 'run, 'run> {
+pub(crate) struct InvocationParser<'run> {
   arguments: &'run [&'run str],
   next: usize,
-  root: &'run Justfile<'src>,
+  root: &'run Justfile,
 }
 
-impl<'src: 'run, 'run> InvocationParser<'src, 'run> {
+impl<'run> InvocationParser<'run> {
   pub(crate) fn parse_invocations(
-    root: &'run Justfile<'src>,
+    root: &'run Justfile,
     arguments: &'run [&'run str],
-  ) -> RunResult<'src, Vec<Invocation<'src, 'run>>> {
+  ) -> RunResult<Vec<Invocation<'run>>> {
     let mut invocations = Vec::new();
 
     let mut invocation_parser = Self {
@@ -47,7 +47,7 @@ impl<'src: 'run, 'run> InvocationParser<'src, 'run> {
     Ok(invocations)
   }
 
-  fn parse_invocation(&mut self) -> RunResult<'src, Invocation<'src, 'run>> {
+  fn parse_invocation(&mut self) -> RunResult<Invocation<'run>> {
     let recipe = if let Some(next) = self.next() {
       if next.contains(':') {
         let modulepath = if self.next + 1 == self.arguments.len() {
@@ -175,14 +175,14 @@ impl<'src: 'run, 'run> InvocationParser<'src, 'run> {
 
       if let Some(name) = &parameter.long {
         return Err(Error::MissingOption {
-          recipe: recipe.name(),
+          recipe: recipe.name().into(),
           switch: Switch::Long(name.into()),
         });
       }
 
       if let Some(name) = &parameter.short {
         return Err(Error::MissingOption {
-          recipe: recipe.name(),
+          recipe: recipe.name().into(),
           switch: Switch::Short(*name),
         });
       }
@@ -234,7 +234,7 @@ impl<'src: 'run, 'run> InvocationParser<'src, 'run> {
     &self,
     modulepath: bool,
     args: &[impl AsRef<str>],
-  ) -> RunResult<'src, (&'run Recipe<'src>, usize)> {
+  ) -> RunResult<(&'run Recipe, usize)> {
     let mut current = self.root;
     let mut path = Vec::new();
 
@@ -400,13 +400,12 @@ mod tests {
 
   #[test]
   fn recipe_in_submodule() {
-    let loader = Loader::new();
     let tempdir = tempfile::tempdir().unwrap();
     let path = tempdir.utf8_path().join("justfile");
     fs::write(&path, "mod foo").unwrap();
     fs::create_dir(tempdir.utf8_path().join("foo")).unwrap();
     fs::write(tempdir.utf8_path().join("foo/mod.just"), "bar:").unwrap();
-    let compilation = Compiler::compile(&Config::new().unwrap(), &loader, &path).unwrap();
+    let compilation = Compiler::compile(&Config::new().unwrap(), &path).unwrap();
 
     let invocations =
       InvocationParser::parse_invocations(&compilation.justfile, &["foo", "bar"]).unwrap();
@@ -422,10 +421,8 @@ mod tests {
     tempdir.write("justfile", "mod foo\nalias f := foo");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -440,13 +437,12 @@ mod tests {
 
   #[test]
   fn recipe_in_submodule_unknown() {
-    let loader = Loader::new();
     let tempdir = tempfile::tempdir().unwrap();
     let path = tempdir.utf8_path().join("justfile");
     fs::write(&path, "mod foo").unwrap();
     fs::create_dir(tempdir.utf8_path().join("foo")).unwrap();
     fs::write(tempdir.utf8_path().join("foo/mod.just"), "bar:").unwrap();
-    let compilation = Compiler::compile(&Config::new().unwrap(), &loader, &path).unwrap();
+    let compilation = Compiler::compile(&Config::new().unwrap(), &path).unwrap();
 
     assert_matches!(
       InvocationParser::parse_invocations(&compilation.justfile, &["foo", "zzz"]).unwrap_err(),
@@ -463,10 +459,8 @@ mod tests {
     tempdir.write("justfile", "mod foo");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -485,10 +479,8 @@ mod tests {
     let tempdir = tempfile::tempdir().unwrap();
     tempdir.write("justfile", "mod? foo");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -505,10 +497,8 @@ mod tests {
     tempdir.write("justfile", "mod foo");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -526,10 +516,8 @@ mod tests {
     let tempdir = tempfile::tempdir().unwrap();
     tempdir.write("justfile", "");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -545,10 +533,8 @@ mod tests {
     let tempdir = tempfile::tempdir().unwrap();
     tempdir.write("justfile", "foo bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -556,9 +542,9 @@ mod tests {
     assert_matches!(
       InvocationParser::parse_invocations(&compilation.justfile, &[]).unwrap_err(),
       Error::DefaultRecipeRequiresArguments {
-        recipe: "foo",
+        recipe,
         min_arguments: 1,
-      },
+      } if recipe == "foo",
     );
   }
 
@@ -568,10 +554,8 @@ mod tests {
     tempdir.write("justfile", "import 'foo.just'");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -701,10 +685,8 @@ foo baz qux='qux' bar='bar':
     tempdir.write("justfile", "mod foo");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();
@@ -723,10 +705,8 @@ foo baz qux='qux' bar='bar':
     tempdir.write("justfile", "mod foo");
     tempdir.write("foo.just", "bar:");
 
-    let loader = Loader::new();
     let compilation = Compiler::compile(
       &Config::new().unwrap(),
-      &loader,
       &tempdir.utf8_path().join("justfile"),
     )
     .unwrap();

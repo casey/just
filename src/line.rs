@@ -3,13 +3,13 @@ use super::*;
 /// A single line in a recipe body, consisting of any number of `Fragment`s.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(transparent)]
-pub(crate) struct Line<'src> {
-  pub(crate) fragments: Vec<Fragment<'src>>,
+pub(crate) struct Line {
+  pub(crate) fragments: Vec<Fragment>,
   #[serde(skip)]
   pub(crate) number: usize,
 }
 
-impl Line<'_> {
+impl Line {
   fn first(&self) -> Option<&str> {
     if let Fragment::Text { token } = self.fragments.first()? {
       Some(token.lexeme())

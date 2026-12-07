@@ -1,12 +1,12 @@
 use super::*;
 
 #[derive(Debug)]
-pub(crate) struct Scope<'src: 'run, 'run> {
-  bindings: BTreeMap<Number, Binding<'src>>,
+pub(crate) struct Scope<'run> {
+  bindings: BTreeMap<Number, Binding>,
   parent: Option<&'run Self>,
 }
 
-impl<'src, 'run> Scope<'src, 'run> {
+impl<'run> Scope<'run> {
   pub(crate) fn child(&'run self) -> Self {
     Self {
       parent: Some(self),
@@ -15,6 +15,18 @@ impl<'src, 'run> Scope<'src, 'run> {
   }
 
   pub(crate) fn root() -> Self {
+    static PRELUDE: LazyLock<Vec<Arc<SourceFile>>> = LazyLock::new(|| {
+      constants()
+        .keys()
+        .map(|key| {
+          Arc::new(SourceFile {
+            path: "PRELUDE".into(),
+            src: (*key).into(),
+          })
+        })
+        .collect()
+    });
+
     let mut root = Self {
       parent: None,
       bindings: BTreeMap::new(),
@@ -33,8 +45,7 @@ impl<'src, 'run> Scope<'src, 'run> {
             length: key.len(),
             line: 0,
             offset: 0,
-            path: Utf8Path::new("PRELUDE"),
-            src: key,
+            source: PRELUDE[i].clone(),
           },
         },
         number: Numerator::constant(i),
@@ -47,11 +58,11 @@ impl<'src, 'run> Scope<'src, 'run> {
     root
   }
 
-  pub(crate) fn bind(&mut self, binding: Binding<'src>) {
+  pub(crate) fn bind(&mut self, binding: Binding) {
     self.bindings.insert(binding.number, binding);
   }
 
-  pub(crate) fn binding(&self, number: Number) -> Option<&Binding<'src>> {
+  pub(crate) fn binding(&self, number: Number) -> Option<&Binding> {
     if let Some(binding) = self.bindings.get(&number) {
       Some(binding)
     } else {
@@ -63,7 +74,7 @@ impl<'src, 'run> Scope<'src, 'run> {
     Some(&self.binding(number)?.value)
   }
 
-  pub(crate) fn bindings(&self) -> impl Iterator<Item = &Binding<'src>> {
+  pub(crate) fn bindings(&self) -> impl Iterator<Item = &Binding> {
     self.bindings.values()
   }
 

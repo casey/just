@@ -1,16 +1,16 @@
 use super::*;
 
-pub(crate) type UnresolvedRecipe<'src> = Recipe<'src, UnresolvedDependency<'src>>;
+pub(crate) type UnresolvedRecipe = Recipe<UnresolvedDependency>;
 
-impl<'src> UnresolvedRecipe<'src> {
+impl UnresolvedRecipe {
   pub(crate) fn resolve(
     mut self,
-    evaluator: &mut Evaluator<'src, '_>,
+    evaluator: &mut Evaluator<'_>,
     modulepath: &Modulepath,
-    resolved: Vec<Arc<Recipe<'src>>>,
+    resolved: Vec<Arc<Recipe>>,
     settings: &Settings,
-    variable_resolver: &VariableResolver<'src, '_>,
-  ) -> CompileResult<'src, Recipe<'src>> {
+    variable_resolver: &VariableResolver<'_>,
+  ) -> CompileResult<Recipe> {
     assert_eq!(
       self.dependencies.len(),
       resolved.len(),
@@ -33,7 +33,12 @@ impl<'src> UnresolvedRecipe<'src> {
       }
     }
 
-    let parameters = self.parameters.as_slice().into();
+    let names = self
+      .parameters
+      .iter()
+      .map(|parameter| (parameter.name.clone(), parameter.number))
+      .collect::<Vec<(Name, Number)>>();
+    let parameters = names.as_slice().into();
     let empty = ExpressionContext::new();
 
     for dependency in &mut self.dependencies {
@@ -167,7 +172,7 @@ impl<'src> UnresolvedRecipe<'src> {
         {
           let value = evaluator.evaluate_value_const(expression)?;
           if !value.is_empty() {
-            let compiled = Pattern::new(&value, *key)?;
+            let compiled = Pattern::new(&value, key)?;
             self
               .parameters
               .iter_mut()

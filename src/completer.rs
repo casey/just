@@ -1,12 +1,12 @@
 use super::*;
 
-pub(crate) struct Completer<'run, 'src> {
+pub(crate) struct Completer<'run> {
   config: Config,
   current: &'run str,
-  justfile: Justfile<'src>,
+  justfile: Justfile,
 }
 
-impl<'run, 'src> Completer<'run, 'src> {
+impl<'run> Completer<'run> {
   fn candidate(&self, name: String, doc: Option<&String>) -> Option<CompletionCandidate> {
     name
       .starts_with(self.current)
@@ -125,9 +125,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_argument(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -145,9 +143,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_group(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -161,9 +157,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_module(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -171,9 +165,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_recipe(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -181,9 +173,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_recipe_or_module(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -191,9 +181,7 @@ impl<'run, 'src> Completer<'run, 'src> {
   }
 
   pub(crate) fn complete_variable(current: &OsStr) -> Vec<CompletionCandidate> {
-    let loader = Loader::new();
-
-    let Some(completer) = Completer::new(current, &loader) else {
+    let Some(completer) = Completer::new(current) else {
       return Vec::new();
     };
 
@@ -230,11 +218,11 @@ impl<'run, 'src> Completer<'run, 'src> {
     Config::from_arguments(arguments).ok()
   }
 
-  fn new(current: &'run OsStr, loader: &'src Loader) -> Option<Self> {
-    Self::try_new(current.to_str()?, loader).ok()
+  fn new(current: &'run OsStr) -> Option<Self> {
+    Self::try_new(current.to_str()?).ok()
   }
 
-  fn try_new(current: &'run str, loader: &'src Loader) -> RunResult<'src, Self> {
+  fn try_new(current: &'run str) -> RunResult<Self> {
     let config = if let Some(config) = Self::config() {
       config
     } else {
@@ -243,7 +231,7 @@ impl<'run, 'src> Completer<'run, 'src> {
 
     let search = Search::search(&config)?;
 
-    let compilation = Compiler::compile(&config, loader, &search.justfile)?;
+    let compilation = Compiler::compile(&config, &search.justfile)?;
 
     Ok(Completer {
       config,

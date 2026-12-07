@@ -8,13 +8,13 @@ pub(crate) struct CacheLock {
 }
 
 impl CacheLock {
-  pub(crate) fn save(mut self, recipe: &str) -> RunResult<'_> {
+  pub(crate) fn save(mut self, recipe: &str) -> RunResult {
     let outputs = Cache::outputs(&self.outputs)?
       .into_iter()
       .map(|(name, output)| match output {
         Some(output) => Ok((name, output)),
         None => Err(Error::CacheOutputMissing {
-          recipe,
+          recipe: recipe.into(),
           output: name,
         }),
       })

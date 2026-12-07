@@ -1,40 +1,40 @@
 use super::*;
 
 #[derive(Debug, Clone)]
-pub(crate) enum Setting<'src> {
+pub(crate) enum Setting {
   AllowDuplicateRecipes(bool),
   AllowDuplicateVariables(bool),
   DefaultList(bool),
   DefaultScript(bool),
-  DotenvCommand(Expression<'src>),
-  DotenvFilename(Expression<'src>),
+  DotenvCommand(Expression),
+  DotenvFilename(Expression),
   DotenvLoad(bool),
   DotenvOverride(bool),
-  DotenvPath(Expression<'src>),
+  DotenvPath(Expression),
   DotenvRequired(bool),
-  DryRun(StringLiteral<'src>, DryRun),
+  DryRun(StringLiteral, DryRun),
   Export(bool),
   Fallback(bool),
   Guards(bool),
   IgnoreComments(bool),
-  Indentation(StringLiteral<'src>, Indentation),
+  Indentation(StringLiteral, Indentation),
   Lazy(bool),
   Lists(bool),
-  MinimumVersion(StringLiteral<'src>),
+  MinimumVersion(StringLiteral),
   NoCd(bool),
   NoExitMessage(bool),
   PositionalArguments(bool),
   Quiet(bool),
-  ScriptInterpreter(Interpreter<Expression<'src>>),
-  Shell(Interpreter<Expression<'src>>),
-  Tempdir(Expression<'src>),
+  ScriptInterpreter(Interpreter<Expression>),
+  Shell(Interpreter<Expression>),
+  Tempdir(Expression),
   Unstable(bool),
   WindowsPowerShell(bool),
-  WindowsShell(Interpreter<Expression<'src>>),
-  WorkingDirectory(Expression<'src>),
+  WindowsShell(Interpreter<Expression>),
+  WorkingDirectory(Expression),
 }
 
-impl<'src> Setting<'src> {
+impl Setting {
   pub(crate) fn is_default(&self) -> bool {
     match self {
       Self::AllowDuplicateRecipes(value)
@@ -66,7 +66,7 @@ impl<'src> Setting<'src> {
     }
   }
 
-  pub(crate) fn expressions_mut(&mut self) -> impl Iterator<Item = &mut Expression<'src>> {
+  pub(crate) fn expressions_mut(&mut self) -> impl Iterator<Item = &mut Expression> {
     let (first, rest) = match self {
       Self::DotenvCommand(value)
       | Self::DotenvFilename(value)
@@ -102,7 +102,7 @@ impl<'src> Setting<'src> {
   }
 }
 
-impl Display for Setting<'_> {
+impl Display for Setting {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     match self {
       Self::AllowDuplicateRecipes(value)

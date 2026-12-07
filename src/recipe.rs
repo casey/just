@@ -2,9 +2,9 @@ use super::*;
 
 /// A recipe, e.g. `foo: bar baz`
 #[derive(PartialEq, Debug, Clone, Serialize)]
-pub(crate) struct Recipe<'src, D = Dependency<'src>> {
-  pub(crate) attributes: AttributeSet<'src>,
-  pub(crate) body: Vec<Line<'src>>,
+pub(crate) struct Recipe<D = Dependency> {
+  pub(crate) attributes: AttributeSet,
+  pub(crate) body: Vec<Line>,
   pub(crate) dependencies: Vec<D>,
   pub(crate) doc: Option<String>,
   #[serde(skip)]
@@ -13,10 +13,10 @@ pub(crate) struct Recipe<'src, D = Dependency<'src>> {
   pub(crate) import_offsets: Vec<usize>,
   #[serde(skip)]
   pub(crate) module_path: Option<Modulepath>,
-  pub(crate) name: Name<'src>,
+  pub(crate) name: Name,
   #[serde(skip)]
   pub(crate) number: Number,
-  pub(crate) parameters: Vec<Parameter<'src>>,
+  pub(crate) parameters: Vec<Parameter>,
   pub(crate) priors: usize,
   pub(crate) private: bool,
   pub(crate) quiet: bool,
@@ -24,12 +24,12 @@ pub(crate) struct Recipe<'src, D = Dependency<'src>> {
   pub(crate) recipe_path: Option<Modulepath>,
   pub(crate) shebang: bool,
   #[serde(skip)]
-  pub(crate) trailing_comment: Option<&'src str>,
+  pub(crate) trailing_comment: Option<String>,
   #[serde(skip)]
   pub(crate) variable_references: HashSet<Number>,
 }
 
-impl<'src, D> Recipe<'src, D> {
+impl<D> Recipe<D> {
   pub(crate) fn is_script(&self, settings: &Settings) -> bool {
     if self.attributes.contains(AttributeKind::Shell) {
       false
@@ -38,12 +38,12 @@ impl<'src, D> Recipe<'src, D> {
     }
   }
 
-  pub(crate) fn name(&self) -> &'src str {
+  pub(crate) fn name(&self) -> &str {
     self.name.lexeme()
   }
 }
 
-impl<'src> Recipe<'src> {
+impl Recipe {
   pub(crate) fn module_path(&self) -> &Modulepath {
     self.module_path.as_ref().unwrap()
   }
@@ -62,9 +62,9 @@ impl<'src> Recipe<'src> {
 
   pub(crate) fn group_arguments(
     &self,
-    arguments: &[DependencyArgument<'src>],
+    arguments: &[DependencyArgument],
     settings: &Settings,
-  ) -> Vec<Vec<DependencyArgument<'src>>> {
+  ) -> Vec<Vec<DependencyArgument>> {
     let mut groups = Vec::new();
     let mut rest = arguments;
 
@@ -100,7 +100,7 @@ impl<'src> Recipe<'src> {
     self.name.line
   }
 
-  pub(crate) fn confirm(&self, evaluator: &mut Evaluator<'src, '_>) -> RunResult<'src, bool> {
+  pub(crate) fn confirm(&self, evaluator: &mut Evaluator<'_>) -> RunResult<bool> {
     if let Some(Attribute::Confirm(prompt)) = self.attributes.get(AttributeKind::Confirm) {
       if let Some(expression) = prompt {
         eprint!("{} ", evaluator.evaluate_value(expression)?.join());
@@ -118,11 +118,11 @@ impl<'src> Recipe<'src> {
     }
   }
 
-  pub(crate) fn check_can_be_default_recipe(&self) -> RunResult<'src> {
+  pub(crate) fn check_can_be_default_recipe(&self) -> RunResult {
     let min_arguments = self.min_arguments();
     if min_arguments > 0 {
       return Err(Error::DefaultRecipeRequiresArguments {
-        recipe: self.name.lexeme(),
+        recipe: self.name.lexeme().into(),
         min_arguments,
       });
     }
@@ -176,11 +176,11 @@ impl<'src> Recipe<'src> {
     }
   }
 
-  fn working_directory<'a, 'run>(
+  fn working_directory<'a>(
     &'a self,
     context: &'a ExecutionContext,
-    evaluator: &mut Evaluator<'src, 'run>,
-  ) -> RunResult<'src, Option<Utf8PathBuf>> {
+    evaluator: &mut Evaluator<'_>,
+  ) -> RunResult<Option<Utf8PathBuf>> {
     if !self.change_directory(&context.module.settings) {
       return Ok(None);
     }
@@ -191,7 +191,7 @@ impl<'src> Recipe<'src> {
       if let Attribute::WorkingDirectory(expression) = attribute {
         return Ok(Some(working_directory.join(&evaluator.evaluate_string(
           expression,
-          StringContext::WorkingDirectoryAttribute(self.attributes.name(attribute)),
+          StringContext::WorkingDirectoryAttribute(self.attributes.name(attribute).clone()),
         )?)));
       }
     }
@@ -206,8 +206,8 @@ impl<'src> Recipe<'src> {
   fn timestamp_format(
     &self,
     config: &Config,
-    evaluator: &mut Evaluator<'src, '_>,
-  ) -> RunResult<'src, Option<String>> {
+    evaluator: &mut Evaluator<'_>,
+  ) -> RunResult<Option<String>> {
     if let Some(attribute) = self.attributes.get(AttributeKind::Timestamp) {
       let Attribute::Timestamp(format) = attribute else {
         unreachable!();
@@ -218,7 +218,7 @@ impl<'src> Recipe<'src> {
           .map(|expression| {
             evaluator.evaluate_string(
               expression,
-              StringContext::TimestampAttribute(self.attributes.name(attribute)),
+              StringContext::TimestampAttribute(self.attributes.name(attribute).clone()),
             )
           })
           .transpose()?
@@ -234,13 +234,13 @@ impl<'src> Recipe<'src> {
   pub(crate) fn run<'run>(
     &self,
     cache: &Cache,
-    context: &ExecutionContext<'src, 'run>,
+    context: &ExecutionContext<'run>,
     env: &BTreeMap<String, String>,
     is_dependency: bool,
     jobs: &Semaphore,
     positional: &[String],
-    scope: &Scope<'src, 'run>,
-  ) -> RunResult<'src> {
+    scope: &Scope<'run>,
+  ) -> RunResult {
     let _guard = jobs.acquire();
 
     let color = context.config.color.stderr().banner();
@@ -260,7 +260,13 @@ impl<'src> Recipe<'src> {
       eprintln!("{prefix}#### {doc}{suffix}");
     }
 
-    let evaluator = Evaluator::new(context, env.clone(), is_dependency, Some(self.name), scope);
+    let evaluator = Evaluator::new(
+      context,
+      env.clone(),
+      is_dependency,
+      Some(self.name.clone()),
+      scope,
+    );
 
     let start = Instant::now();
     let result = if self.is_script(&context.module.settings) {
@@ -288,12 +294,12 @@ impl<'src> Recipe<'src> {
 
   fn run_shell<'run>(
     &self,
-    context: &ExecutionContext<'src, 'run>,
+    context: &ExecutionContext<'run>,
     env: &BTreeMap<String, String>,
-    mut evaluator: Evaluator<'src, 'run>,
+    mut evaluator: Evaluator<'run>,
     positional: &[String],
-    scope: &Scope<'src, 'run>,
-  ) -> RunResult<'src> {
+    scope: &Scope<'run>,
+  ) -> RunResult {
     let config = &context.config;
     let settings = &context.module.settings;
 
@@ -406,13 +412,13 @@ impl<'src> Recipe<'src> {
                 }
 
                 return Err(Error::GuardCode {
-                  recipe: self.name(),
+                  recipe: self.name().into(),
                   line_number,
                   code,
                 });
               } else if !infallible {
                 return Err(Error::Code {
-                  recipe: self.name(),
+                  recipe: self.name().into(),
                   line_number: Some(line_number),
                   code,
                   print_message: self.print_exit_message(settings),
@@ -431,7 +437,7 @@ impl<'src> Recipe<'src> {
         Err(io_error) => {
           return Err(Error::ShellIo {
             io_error,
-            recipe: self.name(),
+            recipe: self.name().into(),
             shell: settings.shell(config).0.into(),
           });
         }
@@ -450,15 +456,15 @@ impl<'src> Recipe<'src> {
   fn cache_status(
     &self,
     cache: &Cache,
-    context: &ExecutionContext<'src, '_>,
+    context: &ExecutionContext<'_>,
     environment: &Environment,
     evaluated_lines: &[String],
-    evaluator: &mut Evaluator<'src, '_>,
+    evaluator: &mut Evaluator<'_>,
     executor: &Executor,
     extension: Option<&str>,
     positional: &[String],
     working_directory: Option<&Utf8Path>,
-  ) -> RunResult<'src, Option<CacheStatus>> {
+  ) -> RunResult<Option<CacheStatus>> {
     if context.config.no_cache {
       return Ok(None);
     }
@@ -555,12 +561,12 @@ impl<'src> Recipe<'src> {
   pub(crate) fn run_script<'run>(
     &self,
     cache: &Cache,
-    context: &ExecutionContext<'src, 'run>,
+    context: &ExecutionContext<'run>,
     env: &BTreeMap<String, String>,
-    mut evaluator: Evaluator<'src, 'run>,
+    mut evaluator: Evaluator<'run>,
     positional: &[String],
-    scope: &Scope<'src, 'run>,
-  ) -> RunResult<'src> {
+    scope: &Scope<'run>,
+  ) -> RunResult {
     let config = &context.config;
     let settings = &context.module.settings;
 
@@ -611,7 +617,7 @@ impl<'src> Recipe<'src> {
     } else if self.body.first().is_some_and(Line::is_shebang) {
       let shebang = &evaluated_lines[0];
       Executor::Shebang(Shebang::new(shebang).ok_or_else(|| Error::InvalidShebang {
-        recipe: self.name,
+        recipe: self.name.clone(),
         shebang: shebang.into(),
       })?)
     } else {
@@ -679,7 +685,7 @@ impl<'src> Recipe<'src> {
     }
 
     fs::write(&path, script).map_err(|error| Error::TempdirIo {
-      recipe: self.name(),
+      recipe: self.name().into(),
       io_error: error,
     })?;
 
@@ -699,7 +705,7 @@ impl<'src> Recipe<'src> {
         if let Some(code) = exit_status.code() {
           if code != 0 {
             return Err(Error::Code {
-              recipe: self.name(),
+              recipe: self.name().into(),
               line_number: None,
               code,
               print_message: self.print_exit_message(settings),
@@ -745,16 +751,16 @@ impl<'src> Recipe<'src> {
     self.doc.as_deref()
   }
 
-  pub(crate) fn priors(&self) -> &[Dependency<'src>] {
+  pub(crate) fn priors(&self) -> &[Dependency] {
     &self.dependencies[..self.priors]
   }
 
-  pub(crate) fn subsequents(&self) -> &[Dependency<'src>] {
+  pub(crate) fn subsequents(&self) -> &[Dependency] {
     &self.dependencies[self.priors..]
   }
 }
 
-impl<D: Display> ColorDisplay for Recipe<'_, D> {
+impl<D: Display> ColorDisplay for Recipe<D> {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     if self.quiet {
       write!(f, "@{}", self.name)?;
@@ -775,7 +781,7 @@ impl<D: Display> ColorDisplay for Recipe<'_, D> {
       write!(f, " {dependency}")?;
     }
 
-    if let Some(trailing_comment) = self.trailing_comment {
+    if let Some(trailing_comment) = &self.trailing_comment {
       write!(f, " {trailing_comment}")?;
     }
 
@@ -800,8 +806,8 @@ impl<D: Display> ColorDisplay for Recipe<'_, D> {
   }
 }
 
-impl<'src, D> Keyed<'src> for Recipe<'src, D> {
-  fn key(&self) -> &'src str {
+impl<D> Keyed for Recipe<D> {
+  fn key(&self) -> &str {
     self.name.lexeme()
   }
 }

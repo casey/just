@@ -1,32 +1,31 @@
 use super::*;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd)]
-pub(crate) struct Token<'src> {
+#[derive(Debug, Clone, PartialEq, Eq, Ord, PartialOrd)]
+pub(crate) struct Token {
   pub(crate) column: usize,
   pub(crate) kind: TokenKind,
   pub(crate) length: usize,
   pub(crate) line: usize,
   pub(crate) offset: usize,
-  pub(crate) path: &'src Utf8Path,
-  pub(crate) src: &'src str,
+  pub(crate) source: Arc<SourceFile>,
 }
 
-impl<'src> Token<'src> {
-  pub(crate) fn lexeme(&self) -> &'src str {
-    &self.src[self.offset..self.offset + self.length]
+impl Token {
+  pub(crate) fn lexeme(&self) -> &str {
+    &self.source.src[self.offset..self.offset + self.length]
   }
 
-  pub(crate) fn error(&self, kind: CompileErrorKind<'src>) -> CompileError<'src> {
-    CompileError::new(*self, kind)
+  pub(crate) fn error(&self, kind: CompileErrorKind) -> CompileError {
+    CompileError::new(self.clone(), kind)
   }
 }
 
-impl ColorDisplay for Token<'_> {
+impl ColorDisplay for Token {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let width = if self.length == 0 { 1 } else { self.length };
 
     let line_number = self.line.ordinal();
-    let line = self.src.lines().nth(self.line).unwrap();
+    let line = self.source.src.lines().nth(self.line).unwrap();
     let mut i = 0;
     let mut space_column = 0;
     let mut space_line = String::new();
@@ -57,7 +56,7 @@ impl ColorDisplay for Token<'_> {
       "{:width$}{} {}:{}:{}",
       "",
       color.context().paint("——▶"),
-      self.path,
+      self.source.path,
       line_number,
       self.column.ordinal(),
       width = line_number_width

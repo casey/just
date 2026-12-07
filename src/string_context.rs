@@ -1,27 +1,27 @@
 use super::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum StringContext<'src> {
-  EnvKey(Name<'src>),
-  Function(Name<'src>),
-  Setting(Name<'src>),
-  TimestampAttribute(Name<'src>),
-  WorkingDirectoryAttribute(Name<'src>),
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum StringContext {
+  EnvKey(Name),
+  Function(Name),
+  Setting(Name),
+  TimestampAttribute(Name),
+  WorkingDirectoryAttribute(Name),
 }
 
-impl<'src> StringContext<'src> {
-  pub(crate) fn token(&self) -> Token<'src> {
+impl StringContext {
+  pub(crate) fn token(&self) -> &Token {
     match self {
       Self::EnvKey(name)
       | Self::Function(name)
       | Self::Setting(name)
       | Self::TimestampAttribute(name)
-      | Self::WorkingDirectoryAttribute(name) => name.token,
+      | Self::WorkingDirectoryAttribute(name) => &name.token,
     }
   }
 }
 
-impl Display for StringContext<'_> {
+impl Display for StringContext {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     match self {
       Self::EnvKey(_) => write!(f, "used as `env` attribute name"),

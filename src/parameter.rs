@@ -1,8 +1,8 @@
 use super::*;
 
 #[derive(PartialEq, Debug, Clone, Serialize)]
-pub(crate) struct Parameter<'src> {
-  pub(crate) default: Option<Expression<'src>>,
+pub(crate) struct Parameter {
+  pub(crate) default: Option<Expression>,
   pub(crate) export: bool,
   pub(crate) flag: bool,
   pub(crate) help: Option<String>,
@@ -11,15 +11,15 @@ pub(crate) struct Parameter<'src> {
   pub(crate) max: Option<u64>,
   pub(crate) min: Option<u64>,
   pub(crate) multiple: bool,
-  pub(crate) name: Name<'src>,
+  pub(crate) name: Name,
   #[serde(skip)]
   pub(crate) number: Number,
   pub(crate) pattern: Option<Pattern>,
   pub(crate) short: Option<char>,
-  pub(crate) value: Option<Expression<'src>>,
+  pub(crate) value: Option<Expression>,
 }
 
-impl<'src> Parameter<'src> {
+impl Parameter {
   pub(crate) fn is_option(&self) -> bool {
     self.long.is_some() || self.short.is_some()
   }
@@ -30,19 +30,15 @@ impl<'src> Parameter<'src> {
       && (self.kind != ParameterKind::Star || self.min.is_some_and(|min| min > 0))
   }
 
-  pub(crate) fn check_value_count(
-    &self,
-    recipe: &Recipe<'src>,
-    value: &Value,
-  ) -> Result<(), Error<'src>> {
+  pub(crate) fn check_value_count(&self, recipe: &Recipe, value: &Value) -> Result<(), Error> {
     let found = value.elements().len();
 
     if let Some(min) = self.min
       && u64::try_from(found).unwrap() < min
     {
       return Err(Error::ArgumentTooFewValues {
-        recipe: recipe.name(),
-        parameter: self.name.lexeme(),
+        recipe: recipe.name().into(),
+        parameter: self.name.lexeme().into(),
         found,
         min,
       });
@@ -52,8 +48,8 @@ impl<'src> Parameter<'src> {
       && u64::try_from(found).unwrap() > max
     {
       return Err(Error::ArgumentTooManyValues {
-        recipe: recipe.name(),
-        parameter: self.name.lexeme(),
+        recipe: recipe.name().into(),
+        parameter: self.name.lexeme().into(),
         found,
         max,
       });
@@ -62,11 +58,7 @@ impl<'src> Parameter<'src> {
     Ok(())
   }
 
-  pub(crate) fn check_pattern_match(
-    &self,
-    recipe: &Recipe<'src>,
-    value: &str,
-  ) -> Result<(), Error<'src>> {
+  pub(crate) fn check_pattern_match(&self, recipe: &Recipe, value: &str) -> Result<(), Error> {
     let Some(pattern) = &self.pattern else {
       return Ok(());
     };
@@ -77,14 +69,14 @@ impl<'src> Parameter<'src> {
 
     Err(Error::ArgumentPatternMismatch {
       argument: value.into(),
-      parameter: self.name.lexeme(),
+      parameter: self.name.lexeme().into(),
       pattern: Box::new(pattern.clone()),
-      recipe: recipe.name(),
+      recipe: recipe.name().into(),
     })
   }
 }
 
-impl ColorDisplay for Parameter<'_> {
+impl ColorDisplay for Parameter {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     if let Some(prefix) = self.kind.prefix() {
       write!(f, "{}", color.annotation().paint(prefix))?;

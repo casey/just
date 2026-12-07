@@ -23,34 +23,34 @@ use {super::*, TokenKind::*};
 /// does not find it, it adds that token to the set. When the parser accepts a
 /// token, the set is cleared. If the parser finds a token which is unexpected,
 /// the elements of the set are printed in the resultant error message.
-pub(crate) struct Parser<'run, 'src> {
-  dropped_comment: Option<Token<'src>>,
+pub(crate) struct Parser<'run> {
+  dropped_comment: Option<Token>,
   expected_tokens: BTreeSet<TokenKind>,
   file_depth: u32,
   import_offsets: Vec<usize>,
-  items: Vec<Item<'src>>,
-  list_features: Vec<(ListFeature, Token<'src>)>,
-  module_namepath: Option<&'run Namepath<'src>>,
+  items: Vec<Item>,
+  list_features: Vec<(ListFeature, Token)>,
+  module_namepath: Option<&'run Namepath>,
   next_token: usize,
   numerator: &'run mut Numerator,
   recursion_depth: usize,
-  tokens: &'run [Token<'src>],
+  tokens: &'run [Token],
   unstable_features: BTreeSet<UnstableFeature>,
   working_directory: &'run Utf8Path,
 }
 
-impl<'run, 'src> Parser<'run, 'src> {
+impl<'run> Parser<'run> {
   /// Parse `lex` into an `Ast`
   pub(crate) fn parse(
     file_depth: u32,
     import_offsets: &[usize],
-    lex: &'run Lex<'src>,
-    module_namepath: Option<&'run Namepath<'src>>,
+    lex: &'run Lex,
+    module_namepath: Option<&'run Namepath>,
     numerator: &'run mut Numerator,
     working_directory: &'run Utf8Path,
-  ) -> CompileResult<'src, Ast<'src>> {
+  ) -> CompileResult<Ast> {
     Self {
-      dropped_comment: lex.dropped_comment,
+      dropped_comment: lex.dropped_comment.clone(),
       expected_tokens: BTreeSet::new(),
       file_depth,
       import_offsets: import_offsets.to_vec(),
@@ -69,11 +69,10 @@ impl<'run, 'src> Parser<'run, 'src> {
 
   pub(crate) fn parse_source(
     numerator: &mut Numerator,
-    path: &'src Utf8Path,
-    source: &Source<'src>,
-    src: &'src str,
-  ) -> CompileResult<'src, Ast<'src>> {
-    let lex = Lexer::lex(path, src)?;
+    source: &Source,
+    source_file: &Arc<SourceFile>,
+  ) -> CompileResult<Ast> {
+    let lex = Lexer::lex(source_file)?;
 
     Parser::parse(
       source.file_depth,
@@ -86,24 +85,21 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   #[cfg(test)]
-  pub(crate) fn parse_lex(
-    lex: &'run Lex<'src>,
-    numerator: &'run mut Numerator,
-  ) -> CompileResult<'src, Ast<'src>> {
+  pub(crate) fn parse_lex(lex: &'run Lex, numerator: &'run mut Numerator) -> CompileResult<Ast> {
     Self::parse(0, &[], lex, None, numerator, "".as_ref())
   }
 
-  fn error(&self, kind: CompileErrorKind<'src>) -> CompileResult<'src, CompileError<'src>> {
+  fn error(&self, kind: CompileErrorKind) -> CompileResult<CompileError> {
     Ok(self.next()?.error(kind))
   }
 
-  fn list_feature(&mut self, feature: ListFeature, token: Token<'src>) {
-    self.list_features.push((feature, token));
+  fn list_feature(&mut self, feature: ListFeature, token: &Token) {
+    self.list_features.push((feature, token.clone()));
   }
 
   /// Construct an unexpected token error with the token returned by
   /// `Parser::next`
-  fn unexpected_token(&self) -> CompileResult<'src, CompileError<'src>> {
+  fn unexpected_token(&self) -> CompileResult<CompileError> {
     self.error(CompileErrorKind::UnexpectedToken {
       expected: self
         .expected_tokens
@@ -115,22 +111,21 @@ impl<'run, 'src> Parser<'run, 'src> {
     })
   }
 
-  fn internal_error(&self, message: impl Into<String>) -> CompileResult<'src, CompileError<'src>> {
+  fn internal_error(&self, message: impl Into<String>) -> CompileResult<CompileError> {
     self.error(CompileErrorKind::Internal {
       message: message.into(),
     })
   }
 
   /// An iterator over the remaining significant tokens
-  fn rest(&self) -> impl Iterator<Item = Token<'src>> + 'run {
+  fn rest(&self) -> impl Iterator<Item = &'run Token> + 'run {
     self.tokens[self.next_token..]
       .iter()
-      .copied()
       .filter(|token| token.kind != Whitespace)
   }
 
   /// The next significant token
-  fn next(&self) -> CompileResult<'src, Token<'src>> {
+  fn next(&self) -> CompileResult<&'run Token> {
     if let Some(token) = self.rest().next() {
       Ok(token)
     } else {
@@ -204,14 +199,14 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Advance past one significant token, clearing the expected token set.
-  fn advance(&mut self) -> CompileResult<'src, Token<'src>> {
+  fn advance(&mut self) -> CompileResult<&'run Token> {
     self.expected_tokens.clear();
 
     for skipped in &self.tokens[self.next_token..] {
       self.next_token += 1;
 
       if skipped.kind != Whitespace {
-        return Ok(*skipped);
+        return Ok(skipped);
       }
     }
 
@@ -220,7 +215,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
   /// Return next token if it is of kind `expected`, otherwise, return an
   /// unexpected token error
-  fn expect(&mut self, expected: TokenKind) -> CompileResult<'src, Token<'src>> {
+  fn expect(&mut self, expected: TokenKind) -> CompileResult<&'run Token> {
     if let Some(token) = self.accept(expected)? {
       Ok(token)
     } else {
@@ -230,7 +225,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
   /// Return the next token if it is any of kinds in `expected`, otherwise,
   /// return an unexpected token error
-  fn expect_any(&mut self, expected: &[TokenKind]) -> CompileResult<'src, Token<'src>> {
+  fn expect_any(&mut self, expected: &[TokenKind]) -> CompileResult<&'run Token> {
     for &kind in expected {
       if let Some(token) = self.accept(kind)? {
         return Ok(token);
@@ -241,7 +236,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Return an unexpected token error if the next token is not an EOL
-  fn expect_eol(&mut self) -> CompileResult<'src> {
+  fn expect_eol(&mut self) -> CompileResult {
     self.accept(Comment)?;
 
     if self.next_is(Eof) {
@@ -251,7 +246,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     self.expect(Eol).map(|_| ())
   }
 
-  fn expect_keyword(&mut self, expected: Keyword) -> CompileResult<'src> {
+  fn expect_keyword(&mut self, expected: Keyword) -> CompileResult {
     let found = self.advance()?;
 
     if found.kind == Identifier && expected == found.lexeme() {
@@ -259,14 +254,14 @@ impl<'run, 'src> Parser<'run, 'src> {
     } else {
       Err(found.error(CompileErrorKind::ExpectedKeyword {
         expected: vec![expected],
-        found,
+        found: found.clone(),
       }))
     }
   }
 
   /// Return an internal error if the next token is not of kind `Identifier`
   /// with lexeme `keyword`.
-  fn presume_keyword(&mut self, keyword: Keyword) -> CompileResult<'src, Token<'src>> {
+  fn presume_keyword(&mut self, keyword: Keyword) -> CompileResult<&'run Token> {
     let next = self.advance()?;
 
     if next.kind != Identifier {
@@ -285,7 +280,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Return an internal error if the next token is not of kind `kind`.
-  fn presume(&mut self, kind: TokenKind) -> CompileResult<'src, Token<'src>> {
+  fn presume(&mut self, kind: TokenKind) -> CompileResult<&'run Token> {
     let next = self.advance()?;
 
     if next.kind == kind {
@@ -299,7 +294,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Return an internal error if the next token is not one of kinds `kinds`.
-  fn presume_any(&mut self, kinds: &[TokenKind]) -> CompileResult<'src, Token<'src>> {
+  fn presume_any(&mut self, kinds: &[TokenKind]) -> CompileResult<&'run Token> {
     let next = self.advance()?;
     if kinds.contains(&next.kind) {
       Ok(next)
@@ -313,7 +308,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Accept and return a token of kind `kind`
-  fn accept(&mut self, kind: TokenKind) -> CompileResult<'src, Option<Token<'src>>> {
+  fn accept(&mut self, kind: TokenKind) -> CompileResult<Option<&'run Token>> {
     if self.next_is(kind) {
       Ok(Some(self.advance()?))
     } else {
@@ -322,9 +317,9 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Return an error if the next token is of kind `forbidden`
-  fn forbid<F>(&self, forbidden: TokenKind, error: F) -> CompileResult<'src>
+  fn forbid<F>(&self, forbidden: TokenKind, error: F) -> CompileResult
   where
-    F: FnOnce(Token) -> CompileError,
+    F: FnOnce(&Token) -> CompileError,
   {
     let next = self.next()?;
 
@@ -336,7 +331,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Accept a double-colon separated sequence of identifiers
-  fn accept_namepath(&mut self) -> CompileResult<'src, Option<Namepath<'src>>> {
+  fn accept_namepath(&mut self) -> CompileResult<Option<Namepath>> {
     if self.next_is(Identifier) {
       Ok(Some(self.parse_namepath()?))
     } else {
@@ -344,23 +339,23 @@ impl<'run, 'src> Parser<'run, 'src> {
     }
   }
 
-  fn accept_keyword(&mut self, keyword: Keyword) -> CompileResult<'src, Option<Name<'src>>> {
+  fn accept_keyword(&mut self, keyword: Keyword) -> CompileResult<Option<Name>> {
     let next = self.next()?;
 
     if next.kind == Identifier && next.lexeme() == keyword.lexeme() {
       self.advance()?;
-      Ok(Some(Name::from_identifier(next)))
+      Ok(Some(Name::from_identifier(next.clone())))
     } else {
       Ok(None)
     }
   }
 
-  fn accepted_keyword(&mut self, keyword: Keyword) -> CompileResult<'src, bool> {
+  fn accepted_keyword(&mut self, keyword: Keyword) -> CompileResult<bool> {
     Ok(self.accept_keyword(keyword)?.is_some())
   }
 
   /// Accept a dependency
-  fn accept_dependency(&mut self) -> CompileResult<'src, Option<UnresolvedDependency<'src>>> {
+  fn accept_dependency(&mut self) -> CompileResult<Option<UnresolvedDependency>> {
     if let Some(recipe) = self.accept_namepath()? {
       Ok(Some(UnresolvedDependency {
         arguments: Vec::new(),
@@ -415,19 +410,19 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Accept and return `true` if next token is of kind `kind`
-  fn accepted(&mut self, kind: TokenKind) -> CompileResult<'src, bool> {
+  fn accepted(&mut self, kind: TokenKind) -> CompileResult<bool> {
     Ok(self.accept(kind)?.is_some())
   }
 
-  fn accept_comment(&mut self) -> CompileResult<'src, Option<&'src str>> {
+  fn accept_comment(&mut self) -> CompileResult<Option<String>> {
     Ok(
       self
         .accept(Comment)?
-        .map(|comment| comment.lexeme().trim_end()),
+        .map(|comment| comment.lexeme().trim_end().into()),
     )
   }
 
-  fn take_doc_comment(&mut self, attributes: &AttributeSet<'src>) -> Option<String> {
+  fn take_doc_comment(&mut self, attributes: &AttributeSet) -> Option<String> {
     if attributes.contains(AttributeKind::Doc) {
       return None;
     }
@@ -465,7 +460,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a justfile, consumes self
-  fn parse_ast(mut self) -> CompileResult<'src, Ast<'src>> {
+  fn parse_ast(mut self) -> CompileResult<Ast> {
     self.accept(ByteOrderMark)?;
 
     while !self.accepted(Eof)? {
@@ -523,10 +518,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     })
   }
 
-  fn parse_item(
-    &mut self,
-    attributes: &mut Option<(Token<'src>, AttributeSet<'src>)>,
-  ) -> CompileResult<'src, Item<'src>> {
+  fn parse_item(&mut self, attributes: &mut Option<(Token, AttributeSet)>) -> CompileResult<Item> {
     let mut take_attributes = || {
       attributes
         .take()
@@ -556,7 +548,7 @@ impl<'run, 'src> Parser<'run, 'src> {
           self.presume_keyword(Keyword::Unexport)?;
           let name = self.parse_name()?;
           let attributes = take_attributes();
-          attributes.ensure_valid_attributes(ItemKind::Unexport, *name)?;
+          attributes.ensure_valid_attributes(ItemKind::Unexport, &name)?;
           Item::Unexport { attributes, name }
         }
         Some(Keyword::Import)
@@ -568,7 +560,7 @@ impl<'run, 'src> Parser<'run, 'src> {
           let optional = self.accepted(QuestionMark)?;
           let relative = self.parse_string_literal()?;
           let attributes = take_attributes();
-          attributes.ensure_valid_attributes(ItemKind::Import, relative.token)?;
+          attributes.ensure_valid_attributes(ItemKind::Import, &relative.token)?;
           Item::Import {
             absolute: None,
             attributes,
@@ -596,7 +588,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
           let attributes = take_attributes();
 
-          attributes.ensure_valid_attributes(ItemKind::Module, *name)?;
+          attributes.ensure_valid_attributes(ItemKind::Module, &name)?;
 
           let doc = self.take_doc_comment(&attributes);
 
@@ -635,13 +627,13 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse an alias, e.g `alias name := target`
-  fn parse_alias(&mut self, attributes: AttributeSet<'src>) -> CompileResult<'src, Alias<'src>> {
+  fn parse_alias(&mut self, attributes: AttributeSet) -> CompileResult<Alias> {
     self.presume_keyword(Keyword::Alias)?;
     let name = self.parse_name()?;
     self.presume_any(&[Equals, ColonEquals])?;
     let target = self.parse_namepath()?;
 
-    attributes.ensure_valid_attributes(ItemKind::Alias, *name)?;
+    attributes.ensure_valid_attributes(ItemKind::Alias, &name)?;
 
     Ok(Alias {
       attributes,
@@ -652,15 +644,15 @@ impl<'run, 'src> Parser<'run, 'src> {
 
   fn parse_function_definition(
     &mut self,
-    attributes: AttributeSet<'src>,
-  ) -> CompileResult<'src, FunctionDefinition<'src>> {
+    attributes: AttributeSet,
+  ) -> CompileResult<FunctionDefinition> {
     self
       .unstable_features
       .insert(UnstableFeature::UserDefinedFunctions);
 
     let name = self.parse_name()?;
 
-    attributes.ensure_valid_attributes(ItemKind::Function, *name)?;
+    attributes.ensure_valid_attributes(ItemKind::Function, &name)?;
 
     self.presume(ParenL)?;
 
@@ -689,17 +681,17 @@ impl<'run, 'src> Parser<'run, 'src> {
   /// Parse an assignment, e.g. `foo := bar`
   fn parse_assignment(
     &mut self,
-    attributes: AttributeSet<'src>,
+    attributes: AttributeSet,
     eager: bool,
     export: bool,
-  ) -> CompileResult<'src, Assignment<'src>> {
+  ) -> CompileResult<Assignment> {
     let name = self.parse_name()?;
     self.presume(ColonEquals)?;
     let value = self.parse_expression()?;
 
-    attributes.ensure_valid_attributes(ItemKind::Assignment, *name)?;
+    attributes.ensure_valid_attributes(ItemKind::Assignment, &name)?;
 
-    let private = attributes.private();
+    let private = attributes.private() || name.lexeme().starts_with('_');
 
     Ok(Assignment {
       attributes,
@@ -709,24 +701,21 @@ impl<'run, 'src> Parser<'run, 'src> {
       name,
       number: self.numerator.next_binding(),
       prelude: false,
-      private: private || name.lexeme().starts_with('_'),
+      private,
       value,
     })
   }
 
   /// Parse an expression, e.g. `1 + 2`
-  fn parse_expression(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_expression(&mut self) -> CompileResult<Expression> {
     self.parse_expression_with_condition(false)
   }
 
-  fn parse_expression_with_condition(
-    &mut self,
-    condition: bool,
-  ) -> CompileResult<'src, Expression<'src>> {
+  fn parse_expression_with_condition(&mut self, condition: bool) -> CompileResult<Expression> {
     if self.recursion_depth == RECURSION_LIMIT {
       let token = self.next()?;
       return Err(CompileError::new(
-        token,
+        token.clone(),
         CompileErrorKind::ParsingRecursionDepthExceeded,
       ));
     }
@@ -749,7 +738,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     Ok(expression)
   }
 
-  fn parse_disjunct(&mut self, condition: bool) -> CompileResult<'src, Expression<'src>> {
+  fn parse_disjunct(&mut self, condition: bool) -> CompileResult<Expression> {
     let conjunct = self.parse_comparison(condition)?;
 
     let expression = if let Some(token) = self.accept(AmpersandAmpersand)? {
@@ -764,7 +753,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     Ok(expression)
   }
 
-  fn parse_comparison(&mut self, condition: bool) -> CompileResult<'src, Expression<'src>> {
+  fn parse_comparison(&mut self, condition: bool) -> CompileResult<Expression> {
     let lhs = self.parse_conjunct()?;
 
     let (token, operator) = if let Some(token) = self.accept(BangEquals)? {
@@ -789,15 +778,16 @@ impl<'run, 'src> Parser<'run, 'src> {
       lhs: lhs.into(),
       operator,
       rhs: rhs.into(),
-      token,
+      token: token.clone(),
     })
   }
 
-  fn parse_conjunct(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_conjunct(&mut self) -> CompileResult<Expression> {
     if self.next_is_keyword(Keyword::If) {
       self.parse_conditional()
     } else if let Some(operator) = self.accept(Slash)? {
       let lhs = None;
+      let operator = operator.clone();
       let rhs = self.parse_conjunct()?.into();
       Ok(Expression::Join { lhs, operator, rhs })
     } else {
@@ -805,15 +795,18 @@ impl<'run, 'src> Parser<'run, 'src> {
 
       if let Some(operator) = self.accept(Slash)? {
         let lhs = Some(Box::new(value));
+        let operator = operator.clone();
         let rhs = self.parse_conjunct()?.into();
         Ok(Expression::Join { lhs, operator, rhs })
       } else if let Some(operator) = self.accept(PlusPlus)? {
         self.list_feature(ListFeature::ListConcatenationOperator, operator);
         let lhs = value.into();
+        let operator = operator.clone();
         let rhs = self.parse_conjunct()?.into();
         Ok(Expression::ListConcatenation { lhs, operator, rhs })
       } else if let Some(operator) = self.accept(Plus)? {
         let lhs = value.into();
+        let operator = operator.clone();
         let rhs = self.parse_conjunct()?.into();
         Ok(Expression::Concatenation { lhs, operator, rhs })
       } else {
@@ -823,7 +816,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a conditional, e.g. `if a == b { "foo" } else { "bar" }`
-  fn parse_conditional(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_conditional(&mut self) -> CompileResult<Expression> {
     let if_token = self.presume_keyword(Keyword::If)?;
 
     let condition = self.parse_condition()?;
@@ -856,7 +849,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse the condition of an `if` or `assert`
-  fn parse_condition(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_condition(&mut self) -> CompileResult<Expression> {
     let token = self.next()?;
     let condition = self.parse_expression_with_condition(true)?;
     if !matches!(condition, Expression::Comparison { .. }) {
@@ -865,12 +858,12 @@ impl<'run, 'src> Parser<'run, 'src> {
     Ok(condition)
   }
 
-  fn parse_format_string(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_format_string(&mut self) -> CompileResult<Expression> {
     self.presume_keyword(Keyword::F)?;
 
     let start = self.parse_string_literal_in_state(StringState::FormatStart)?;
 
-    let kind = StringKind::from_string_or_backtick(start.token)?;
+    let kind = StringKind::from_string_or_backtick(&start.token)?;
 
     let mut more = start.token.kind == FormatStringStart;
 
@@ -927,7 +920,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a value, e.g. `(bar)`
-  fn parse_value(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_value(&mut self) -> CompileResult<Expression> {
     if let Some(token) = self.accept(Bang)? {
       self.list_feature(ListFeature::NegationOperator, token);
       Ok(Expression::Not {
@@ -954,7 +947,10 @@ impl<'run, 'src> Parser<'run, 'src> {
       if contents.starts_with("#!") {
         return Err(next.error(CompileErrorKind::BacktickShebang));
       }
-      Ok(Expression::Backtick { contents, token })
+      Ok(Expression::Backtick {
+        contents,
+        token: token.clone(),
+      })
     } else if self.next_is(Identifier) {
       if let Some(name) = self.accept_keyword(Keyword::Assert)? {
         self.expect(ParenL)?;
@@ -977,22 +973,22 @@ impl<'run, 'src> Parser<'run, 'src> {
           let arguments = self.parse_sequence()?;
           match name.lexeme() {
             "bool" => {
-              self.list_feature(ListFeature::BoolFunction, *name);
+              self.list_feature(ListFeature::BoolFunction, &name);
             }
             "join_list" => {
-              self.list_feature(ListFeature::JoinListFunction, *name);
+              self.list_feature(ListFeature::JoinListFunction, &name);
             }
             "num_jobs" => {
-              self.list_feature(ListFeature::NumJobsFunction, *name);
+              self.list_feature(ListFeature::NumJobsFunction, &name);
             }
             "show" => {
-              self.list_feature(ListFeature::ShowFunction, *name);
+              self.list_feature(ListFeature::ShowFunction, &name);
             }
             "split" => {
-              self.list_feature(ListFeature::SplitFunction, *name);
+              self.list_feature(ListFeature::SplitFunction, &name);
             }
             "which" => {
-              self.list_feature(ListFeature::WhichFunction, *name);
+              self.list_feature(ListFeature::WhichFunction, &name);
             }
             _ => {}
           }
@@ -1014,7 +1010,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a list literal, e.g. `[a, b, c]`
-  fn parse_list(&mut self) -> CompileResult<'src, Expression<'src>> {
+  fn parse_list(&mut self) -> CompileResult<Expression> {
     let bracket = self.presume(BracketL)?;
 
     self.list_feature(ListFeature::ListLiteral, bracket);
@@ -1033,20 +1029,17 @@ impl<'run, 'src> Parser<'run, 'src> {
 
     Ok(Expression::List {
       elements,
-      open: bracket,
+      open: bracket.clone(),
     })
   }
 
   /// Parse a string literal, e.g. `"FOO"`
-  fn parse_string_literal(&mut self) -> CompileResult<'src, StringLiteral<'src>> {
+  fn parse_string_literal(&mut self) -> CompileResult<StringLiteral> {
     self.parse_string_literal_in_state(StringState::Normal)
   }
 
   /// Parse a string literal, e.g. `"FOO"`
-  fn parse_string_literal_in_state(
-    &mut self,
-    state: StringState,
-  ) -> CompileResult<'src, StringLiteral<'src>> {
+  fn parse_string_literal_in_state(&mut self, state: StringState) -> CompileResult<StringLiteral> {
     let expand = if matches!(state, StringState::Normal) && self.next_is(Identifier) {
       self.expect_keyword(Keyword::X)?;
       true
@@ -1108,7 +1101,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     };
 
     Ok(StringLiteral {
-      token,
+      token: token.clone(),
       cooked,
       expand,
       kind,
@@ -1133,7 +1126,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   // Transform escape sequences in from string literal `token` with content `text`
-  fn cook_string(token: Token<'src>, text: &str) -> CompileResult<'src, String> {
+  fn cook_string(token: &Token, text: &str) -> CompileResult<String> {
     #[derive(PartialEq, Eq)]
     enum State {
       Backslash,
@@ -1225,12 +1218,14 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a name from an identifier token
-  fn parse_name(&mut self) -> CompileResult<'src, Name<'src>> {
-    self.expect(Identifier).map(Name::from_identifier)
+  fn parse_name(&mut self) -> CompileResult<Name> {
+    self
+      .expect(Identifier)
+      .map(|token| Name::from_identifier(token.clone()))
   }
 
   /// Parse a path of `::` separated names
-  fn parse_namepath(&mut self) -> CompileResult<'src, Namepath<'src>> {
+  fn parse_namepath(&mut self) -> CompileResult<Namepath> {
     let first = self.parse_name()?;
     let mut path = Namepath::from(first);
 
@@ -1243,7 +1238,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse sequence of comma-separated expressions
-  fn parse_sequence(&mut self) -> CompileResult<'src, Vec<Expression<'src>>> {
+  fn parse_sequence(&mut self) -> CompileResult<Vec<Expression>> {
     self.presume(ParenL)?;
 
     let mut elements = Vec::new();
@@ -1264,12 +1259,12 @@ impl<'run, 'src> Parser<'run, 'src> {
   /// Parse a recipe
   fn parse_recipe(
     &mut self,
-    attributes: AttributeSet<'src>,
+    attributes: AttributeSet,
     quiet: bool,
-  ) -> CompileResult<'src, UnresolvedRecipe<'src>> {
+  ) -> CompileResult<UnresolvedRecipe> {
     let name = self.parse_name()?;
 
-    attributes.ensure_valid_attributes(ItemKind::Recipe, *name)?;
+    attributes.ensure_valid_attributes(ItemKind::Recipe, &name)?;
 
     let mut positional = Vec::new();
 
@@ -1302,52 +1297,58 @@ impl<'run, 'src> Parser<'run, 'src> {
       };
 
       if let Some(token) = flag {
-        self.list_feature(ListFeature::Flag, *token);
+        self.list_feature(ListFeature::Flag, token);
       }
 
       if let Some(token) = multiple {
-        self.list_feature(ListFeature::Multiple, *token);
+        self.list_feature(ListFeature::Multiple, token);
       }
 
       if let Some(token) = max_key {
-        self.list_feature(ListFeature::ArgMax, **token);
+        self.list_feature(ListFeature::ArgMax, token);
       }
 
       if let Some(token) = min_key {
-        self.list_feature(ListFeature::ArgMin, **token);
+        self.list_feature(ListFeature::ArgMin, token);
       }
 
       if let Some(option) = long
         && !longs.insert(&option.cooked)
       {
-        return Err(long_key.map_or(option.token, |name| *name).error(
-          CompileErrorKind::DuplicateOption {
-            option: Switch::Long(option.cooked.clone()),
-            recipe: name.lexeme(),
-          },
-        ));
+        return Err(
+          long_key
+            .as_ref()
+            .map_or(&option.token, |name| &name.token)
+            .error(CompileErrorKind::DuplicateOption {
+              option: Switch::Long(option.cooked.clone()),
+              recipe: name.lexeme().into(),
+            }),
+        );
       }
 
       if let Some(option) = short
         && let Some(short) = option.cooked.chars().next()
         && !shorts.insert(short)
       {
-        return Err(short_key.map_or(option.token, |name| *name).error(
-          CompileErrorKind::DuplicateOption {
-            option: Switch::Short(short),
-            recipe: name.lexeme(),
-          },
-        ));
+        return Err(
+          short_key
+            .as_ref()
+            .map_or(&option.token, |name| &name.token)
+            .error(CompileErrorKind::DuplicateOption {
+              option: Switch::Short(short),
+              recipe: name.lexeme().into(),
+            }),
+        );
       }
 
       arg_attributes.insert(
         arg.cooked.clone(),
         ArgAttribute {
           flag: flag.is_some(),
-          name: arg.token,
+          name: arg.token.clone(),
           long: long.as_ref().map(|long| long.cooked.clone()),
-          max: max_key.map(|key| (key, max.unwrap())),
-          min: min_key.map(|key| (key, min.unwrap())),
+          max: max_key.clone().map(|key| (key, max.unwrap())),
+          min: min_key.clone().map(|key| (key, min.unwrap())),
           multiple: multiple.is_some(),
           short: short.as_ref().and_then(|short| short.cooked.chars().next()),
           value: value.clone(),
@@ -1372,7 +1373,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
       self.forbid(Identifier, |token| {
         token.error(CompileErrorKind::ParameterFollowsVariadicParameter {
-          parameter: token.lexeme(),
+          parameter: token.lexeme().into(),
         })
       })?;
 
@@ -1430,7 +1431,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     {
       return Err(
         name.error(CompileErrorKind::NoCdAndWorkingDirectoryAttribute {
-          recipe: name.lexeme(),
+          recipe: name.lexeme().into(),
         }),
       );
     }
@@ -1440,14 +1441,14 @@ impl<'run, 'src> Parser<'run, 'src> {
     {
       return Err(
         name.error(CompileErrorKind::ExitMessageAndNoExitMessageAttribute {
-          recipe: name.lexeme(),
+          recipe: name.lexeme().into(),
         }),
       );
     }
 
     if attributes.contains(AttributeKind::Script) && attributes.contains(AttributeKind::Shell) {
       return Err(name.error(CompileErrorKind::ScriptAndShellAttribute {
-        recipe: name.lexeme(),
+        recipe: name.lexeme().into(),
       }));
     }
 
@@ -1479,9 +1480,9 @@ impl<'run, 'src> Parser<'run, 'src> {
   /// Parse a recipe parameter
   fn parse_parameter(
     &mut self,
-    arg_attributes: &mut BTreeMap<String, ArgAttribute<'src>>,
+    arg_attributes: &mut BTreeMap<String, ArgAttribute>,
     kind: ParameterKind,
-  ) -> CompileResult<'src, Parameter<'src>> {
+  ) -> CompileResult<Parameter> {
     let export = self.accepted(Dollar)?;
 
     let name = self.parse_name()?;
@@ -1518,11 +1519,13 @@ impl<'run, 'src> Parser<'run, 'src> {
       }));
     }
 
-    if let Some((key, _)) = max.or(min)
+    if let Some((key, _)) = max.as_ref().or(min.as_ref())
       && !multiple
       && !kind.is_variadic()
     {
-      return Err(key.error(CompileErrorKind::ArgAttributeRequiresMultipleOrVariadic { key }));
+      return Err(
+        key.error(CompileErrorKind::ArgAttributeRequiresMultipleOrVariadic { key: key.clone() }),
+      );
     }
 
     Ok(Parameter {
@@ -1544,7 +1547,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse the body of a recipe
-  fn parse_body(&mut self) -> CompileResult<'src, Vec<Line<'src>>> {
+  fn parse_body(&mut self) -> CompileResult<Vec<Line>> {
     let mut lines = Vec::new();
 
     if self.accepted(Indent)? {
@@ -1559,7 +1562,9 @@ impl<'run, 'src> Parser<'run, 'src> {
         if !self.accepted(Eol)? {
           while !(self.accepted(Eol)? || self.next_is(Dedent)) {
             if let Some(token) = self.accept(Text)? {
-              fragments.push(Fragment::Text { token });
+              fragments.push(Fragment::Text {
+                token: token.clone(),
+              });
             } else if self.accepted(InterpolationStart)? {
               fragments.push(Fragment::Interpolation {
                 expression: self.parse_expression()?,
@@ -1583,7 +1588,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a boolean setting value
-  fn parse_set_bool(&mut self) -> CompileResult<'src, bool> {
+  fn parse_set_bool(&mut self) -> CompileResult<bool> {
     if !self.accepted(ColonEquals)? {
       return Ok(true);
     }
@@ -1597,7 +1602,7 @@ impl<'run, 'src> Parser<'run, 'src> {
     } else {
       return Err(identifier.error(CompileErrorKind::ExpectedKeyword {
         expected: vec![Keyword::True, Keyword::False],
-        found: identifier,
+        found: identifier.clone(),
       }));
     };
 
@@ -1605,17 +1610,17 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse a setting
-  fn parse_set(&mut self, attributes: AttributeSet<'src>) -> CompileResult<'src, Set<'src>> {
+  fn parse_set(&mut self, attributes: AttributeSet) -> CompileResult<Set> {
     self.presume_keyword(Keyword::Set)?;
-    let name = Name::from_identifier(self.presume(Identifier)?);
+    let name = Name::from_identifier(self.presume(Identifier)?.clone());
     let lexeme = name.lexeme();
     let Some(keyword) = Keyword::from_lexeme(lexeme) else {
       return Err(name.error(CompileErrorKind::UnknownSetting {
-        setting: name.lexeme(),
+        setting: name.lexeme().into(),
       }));
     };
 
-    attributes.ensure_valid_attributes(ItemKind::Setting, *name)?;
+    attributes.ensure_valid_attributes(ItemKind::Setting, &name)?;
 
     let set_bool = match keyword {
       Keyword::AllowDuplicateRecipes => {
@@ -1662,7 +1667,7 @@ impl<'run, 'src> Parser<'run, 'src> {
       Keyword::DotenvFilename => Some(Setting::DotenvFilename(self.parse_expression()?)),
       Keyword::DotenvPath => Some(Setting::DotenvPath(self.parse_expression()?)),
       Keyword::DryRun => {
-        let string_literal = self.parse_set_string_literal(name, keyword)?;
+        let string_literal = self.parse_set_string_literal(&name, keyword)?;
 
         let dry_run = string_literal.cooked.parse::<DryRun>().map_err(|_| {
           string_literal.token.error(CompileErrorKind::InvalidDryRun {
@@ -1673,7 +1678,7 @@ impl<'run, 'src> Parser<'run, 'src> {
         Some(Setting::DryRun(string_literal, dry_run))
       }
       Keyword::Indentation => {
-        let string_literal = self.parse_set_string_literal(name, keyword)?;
+        let string_literal = self.parse_set_string_literal(&name, keyword)?;
 
         let indentation = string_literal
           .cooked
@@ -1687,7 +1692,7 @@ impl<'run, 'src> Parser<'run, 'src> {
         Some(Setting::Indentation(string_literal, indentation))
       }
       Keyword::MinimumVersion => {
-        let string_literal = self.parse_set_string_literal(name, keyword)?;
+        let string_literal = self.parse_set_string_literal(&name, keyword)?;
 
         let minimum = string_literal.cooked.parse::<Version>().map_err(|source| {
           string_literal
@@ -1726,16 +1731,16 @@ impl<'run, 'src> Parser<'run, 'src> {
     }
 
     Err(name.error(CompileErrorKind::UnknownSetting {
-      setting: name.lexeme(),
+      setting: name.lexeme().into(),
     }))
   }
 
   // Parse string literal setting value
   fn parse_set_string_literal(
     &mut self,
-    name: Name<'src>,
+    name: &Name,
     keyword: Keyword,
-  ) -> CompileResult<'src, StringLiteral<'src>> {
+  ) -> CompileResult<StringLiteral> {
     let expression = self.parse_expression()?;
 
     let Expression::StringLiteral { string_literal } = expression else {
@@ -1750,7 +1755,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Parse interpreter setting value, i.e., `['sh', '-eu']`
-  fn parse_interpreter(&mut self) -> CompileResult<'src, Interpreter<Expression<'src>>> {
+  fn parse_interpreter(&mut self) -> CompileResult<Interpreter<Expression>> {
     self.expect(BracketL)?;
 
     let command = self.parse_expression()?;
@@ -1773,7 +1778,7 @@ impl<'run, 'src> Parser<'run, 'src> {
   }
 
   /// Item attributes, i.e., `[macos]` or `[confirm: "warning!"]`
-  fn parse_attributes(&mut self) -> CompileResult<'src, Option<(Token<'src>, AttributeSet<'src>)>> {
+  fn parse_attributes(&mut self) -> CompileResult<Option<(Token, AttributeSet)>> {
     let mut arg_attributes = BTreeMap::new();
     let mut group_attributes = BTreeMap::new();
     let mut attributes = Vec::new();
@@ -1789,7 +1794,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
         let kind = name.lexeme().parse::<AttributeKind>().map_err(|_| {
           name.error(CompileErrorKind::UnknownAttribute {
-            attribute: name.lexeme(),
+            attribute: name.lexeme().into(),
           })
         })?;
 
@@ -1805,7 +1810,7 @@ impl<'run, 'src> Parser<'run, 'src> {
         if self.accepted(Colon)? {
           let token = self.next()?;
           let expression = self.parse_expression()?;
-          arguments.push((token, expression));
+          arguments.push((token.clone(), expression));
         } else if self.accepted(ParenL)? {
           if !self.next_is(ParenR) {
             loop {
@@ -1821,12 +1826,12 @@ impl<'run, 'src> Parser<'run, 'src> {
                   .transpose()?;
 
                 if keyword_arguments
-                  .insert(key.lexeme(), (key, value))
+                  .insert(key.lexeme().into(), (key.clone(), value))
                   .is_some()
                 {
                   return Err(key.error(CompileErrorKind::DuplicateAttributeKey {
-                    attribute: name.lexeme(),
-                    key: key.lexeme(),
+                    attribute: name.lexeme().into(),
+                    key: key.lexeme().into(),
                   }));
                 }
               } else {
@@ -1837,7 +1842,7 @@ impl<'run, 'src> Parser<'run, 'src> {
                   return Err(token.error(CompileErrorKind::AttributePositionalFollowsKeyword));
                 }
 
-                arguments.push((token, expression));
+                arguments.push((token.clone(), expression));
               }
 
               if !self.accepted(Comma)? || self.next_is(ParenR) {
@@ -1849,7 +1854,7 @@ impl<'run, 'src> Parser<'run, 'src> {
           self.expect(ParenR)?;
         }
 
-        let attribute = Attribute::new(name, kind, arguments, keyword_arguments)?;
+        let attribute = Attribute::new(&name, kind, arguments, keyword_arguments)?;
 
         let first = if attribute.repeatable() {
           None
@@ -1859,7 +1864,7 @@ impl<'run, 'src> Parser<'run, 'src> {
 
         if let Some(&first) = first {
           return Err(name.error(CompileErrorKind::DuplicateAttribute {
-            attribute: name,
+            attribute: name.clone(),
             first,
           }));
         }
@@ -1908,7 +1913,10 @@ impl<'run, 'src> Parser<'run, 'src> {
     if attributes.is_empty() {
       Ok(None)
     } else {
-      Ok(Some((token.unwrap(), attributes.into_iter().collect())))
+      Ok(Some((
+        token.unwrap().clone(),
+        attributes.into_iter().collect(),
+      )))
     }
   }
 }
@@ -1935,9 +1943,8 @@ mod tests {
   fn test(text: &str, want: Tree) {
     let unindented = unindent(text);
     let lex = Lexer::test_lex(&unindented).expect("lexing failed");
-    let have = Parser::parse_lex(&lex, &mut Numerator::new())
-      .expect("parsing failed")
-      .tree();
+    let ast = Parser::parse_lex(&lex, &mut Numerator::new()).expect("parsing failed");
+    let have = ast.tree();
     if have != want {
       eprintln!("parsed text: {unindented}");
       eprintln!("expected:    {want}");
@@ -1995,12 +2002,11 @@ mod tests {
         let want = CompileError {
           token: Token {
             kind: have.token.kind,
-            src,
+            source: SourceFile::test(src),
             offset,
             line,
             column,
             length,
-            path: "justfile".as_ref(),
           },
           kind: kind.into(),
         };
@@ -2027,12 +2033,11 @@ mod tests {
           have.token,
           Token {
             kind: have.token.kind,
-            src,
+            source: SourceFile::test(src),
             offset,
             line,
             column,
             length,
-            path: "justfile".as_ref(),
           },
         );
         match *have.kind {
@@ -3390,7 +3395,7 @@ mod tests {
     line:   0,
     column: 7,
     width:  1,
-    kind:   ParameterFollowsVariadicParameter{parameter: "b"},
+    kind:   ParameterFollowsVariadicParameter{parameter: "b".into()},
   }
 
   error! {
@@ -3400,7 +3405,7 @@ mod tests {
     line:   0,
     column: 7,
     width:  3,
-    kind:   ParameterFollowsVariadicParameter{parameter: "bbb"},
+    kind:   ParameterFollowsVariadicParameter{parameter: "bbb".into()},
   }
 
   error! {
@@ -3410,7 +3415,7 @@ mod tests {
     line:   0,
     column: 10,
     width:  1,
-    kind:   ParameterFollowsVariadicParameter{parameter: "e"},
+    kind:   ParameterFollowsVariadicParameter{parameter: "e".into()},
   }
 
   error! {
@@ -3460,7 +3465,7 @@ mod tests {
     line:   0,
     column: 1,
     width:  7,
-    kind:   UnknownAttribute { attribute: "unknown" },
+    kind:   UnknownAttribute { attribute: "unknown".into() },
   }
 
   error! {
@@ -3471,7 +3476,7 @@ mod tests {
     column: 4,
     width:  5,
     kind:   UnknownSetting {
-      setting: "shall",
+      setting: "shall".into(),
     },
   }
 }

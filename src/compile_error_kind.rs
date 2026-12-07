@@ -1,57 +1,57 @@
 use super::*;
 
 #[derive(Debug, PartialEq)]
-pub(crate) enum CompileErrorKind<'src> {
+pub(crate) enum CompileErrorKind {
   ArgAttributeMinExceedsMax {
     min: u64,
     max: u64,
   },
   ArgAttributeRequiresMultipleOrVariadic {
-    key: Name<'src>,
+    key: Name,
   },
   ArgAttributeRequiresOption {
-    key: Name<'src>,
+    key: Name,
   },
   ArgumentCountParse {
-    key: Name<'src>,
+    key: Name,
     value: String,
     source: ParseIntError,
   },
   ArgumentCountValue {
-    key: Name<'src>,
+    key: Name,
     value: String,
   },
   ArgumentPatternRegex {
     source: regex::Error,
   },
   AttributeArgumentCountMismatch {
-    attribute: Name<'src>,
+    attribute: Name,
     found: usize,
     min: usize,
     max: usize,
   },
   AttributeArgumentExpression {
-    attribute: Name<'src>,
+    attribute: Name,
   },
   AttributeKeyMissingValue {
-    key: Name<'src>,
+    key: Name,
   },
   AttributeKeyTakesNoValue {
-    key: Name<'src>,
+    key: Name,
   },
   AttributePositionalFollowsKeyword,
   BacktickShebang,
   CircularRecipeDependency {
-    recipe: &'src str,
-    circle: Vec<&'src str>,
+    recipe: String,
+    circle: Vec<String>,
   },
   CircularVariableDependency {
-    variable: &'src str,
-    circle: Vec<&'src str>,
+    variable: String,
+    circle: Vec<String>,
   },
-  ConstEval(ConstEvalError<'src>),
+  ConstEval(ConstEvalError),
   DependencyArgumentCountMismatch {
-    dependency: Namepath<'src>,
+    dependency: Namepath,
     found: usize,
     min: usize,
     max: usize,
@@ -61,52 +61,52 @@ pub(crate) enum CompileErrorKind<'src> {
     first: usize,
   },
   DuplicateAttribute {
-    attribute: Name<'src>,
+    attribute: Name,
     first: usize,
   },
   DuplicateAttributeKey {
-    attribute: &'src str,
-    key: &'src str,
+    attribute: String,
+    key: String,
   },
   DuplicateDefault {
-    recipe: &'src str,
+    recipe: String,
   },
   DuplicateFunctionParameter {
-    function: &'src str,
-    parameter: &'src str,
+    function: String,
+    parameter: String,
   },
   DuplicateGroupAttribute {
     first: usize,
-    group: StringLiteral<'src>,
+    group: StringLiteral,
   },
   DuplicateOption {
-    recipe: &'src str,
+    recipe: String,
     option: Switch,
   },
   DuplicateParameter {
-    recipe: &'src str,
-    parameter: &'src str,
+    recipe: String,
+    parameter: String,
   },
   DuplicateSet {
-    setting: &'src str,
+    setting: String,
     first: usize,
   },
   DuplicateUnexport {
-    variable: &'src str,
+    variable: String,
   },
   DuplicateVariable {
-    variable: &'src str,
+    variable: String,
   },
   EscapeEndOfFile,
   ExitMessageAndNoExitMessageAttribute {
-    recipe: &'src str,
+    recipe: String,
   },
   ExpectedKeyword {
     expected: Vec<Keyword>,
-    found: Token<'src>,
+    found: Token,
   },
   ExportUnexported {
-    variable: &'src str,
+    variable: String,
   },
   ExtraLeadingWhitespace,
   ExtraneousAttributes {
@@ -127,7 +127,7 @@ pub(crate) enum CompileErrorKind<'src> {
   FunctionArgumentCountMismatch {
     arguments: usize,
     expected: RangeInclusive<usize>,
-    function: &'src str,
+    function: String,
   },
   GuardAndInfallibleSigil,
   IncompatibleSettings {
@@ -136,16 +136,16 @@ pub(crate) enum CompileErrorKind<'src> {
     second: Keyword,
   },
   InconsistentLeadingWhitespace {
-    expected: &'src str,
-    found: &'src str,
+    expected: String,
+    found: String,
   },
   Internal {
     message: String,
   },
   InvalidAttribute {
     item_kind: ItemKind,
-    item_name: &'src str,
-    attribute: Box<Attribute<'src>>,
+    item_name: String,
+    attribute: Box<Attribute>,
   },
   InvalidDryRun {
     value: String,
@@ -161,8 +161,8 @@ pub(crate) enum CompileErrorKind<'src> {
     version: String,
   },
   InvalidShellRecipeAttribute {
-    attribute: Box<Attribute<'src>>,
-    recipe: &'src str,
+    attribute: Box<Attribute>,
+    recipe: String,
   },
   InvalidSignal {
     signal: String,
@@ -181,10 +181,10 @@ pub(crate) enum CompileErrorKind<'src> {
     open_line: usize,
   },
   MixedLeadingWhitespace {
-    whitespace: &'src str,
+    whitespace: String,
   },
   NoCdAndWorkingDirectoryAttribute {
-    recipe: &'src str,
+    recipe: String,
   },
   OptionNameContainsEqualSign {
     parameter: String,
@@ -196,20 +196,20 @@ pub(crate) enum CompileErrorKind<'src> {
     parameter: String,
   },
   ParameterFollowsVariadicParameter {
-    parameter: &'src str,
+    parameter: String,
   },
   ParsingRecursionDepthExceeded,
   Redefinition {
     first: usize,
     first_type: ItemKind,
-    name: &'src str,
+    name: String,
     second_type: ItemKind,
   },
   RequiredParameterFollowsDefaultParameter {
-    parameter: &'src str,
+    parameter: String,
   },
   ScriptAndShellAttribute {
-    recipe: &'src str,
+    recipe: String,
   },
   SettingExpression {
     setting: Keyword,
@@ -225,10 +225,10 @@ pub(crate) enum CompileErrorKind<'src> {
     argument: String,
   },
   UndefinedFunction {
-    function: &'src str,
+    function: String,
   },
   UndefinedVariable {
-    variable: &'src str,
+    variable: String,
   },
   UnexpectedCharacter {
     expected: Vec<char>,
@@ -258,22 +258,22 @@ pub(crate) enum CompileErrorKind<'src> {
   },
   UnicodeEscapeUnterminated,
   UnknownAliasTarget {
-    alias: &'src str,
-    target: Namepath<'src>,
+    alias: String,
+    target: Namepath,
   },
   UnknownAttribute {
-    attribute: &'src str,
+    attribute: String,
   },
   UnknownAttributeKey {
-    attribute: &'src str,
-    key: &'src str,
+    attribute: String,
+    key: String,
   },
   UnknownDependency {
-    recipe: &'src str,
-    unknown: Namepath<'src>,
+    recipe: String,
+    unknown: Namepath,
   },
   UnknownSetting {
-    setting: &'src str,
+    setting: String,
   },
   UnknownStartOfToken {
     start: char,

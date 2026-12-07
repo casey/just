@@ -1,17 +1,17 @@
 use super::*;
 
 #[derive(Copy, Clone)]
-pub(crate) struct ExecutionContext<'src: 'run, 'run> {
+pub(crate) struct ExecutionContext<'run> {
   pub(crate) config: &'run Config,
   pub(crate) dotenv: &'run BTreeMap<String, String>,
-  pub(crate) module: &'run Justfile<'src>,
+  pub(crate) module: &'run Justfile,
   pub(crate) overrides: &'run HashMap<Number, String>,
-  pub(crate) scope: &'run Scope<'src, 'run>,
+  pub(crate) scope: &'run Scope<'run>,
   pub(crate) search: &'run Search,
 }
 
-impl<'src: 'run, 'run> ExecutionContext<'src, 'run> {
-  pub(crate) fn tempdir<D>(&self, recipe: &Recipe<'src, D>) -> RunResult<'src, TempDir> {
+impl ExecutionContext<'_> {
+  pub(crate) fn tempdir<D>(&self, recipe: &Recipe<D>) -> RunResult<TempDir> {
     let mut builder = tempfile::Builder::new();
 
     builder.prefix(TEMPDIR_PREFIX);
@@ -36,7 +36,7 @@ impl<'src: 'run, 'run> ExecutionContext<'src, 'run> {
       }
     }
     .map_err(|error| Error::TempdirIo {
-      recipe: recipe.name(),
+      recipe: recipe.name().into(),
       io_error: error,
     })
   }

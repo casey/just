@@ -27,12 +27,12 @@ impl Value {
     self.elements.join(" ")
   }
 
-  pub(crate) fn apply<'src>(
+  pub(crate) fn apply(
     &self,
     other: &Self,
     operator: ListOperator,
-    token: Token<'src>,
-  ) -> RunResult<'src, Self> {
+    token: &Token,
+  ) -> RunResult<Self> {
     let separator = operator.separator();
     let (a, b) = (&self.elements, &other.elements);
     match (a.len(), b.len()) {
@@ -56,7 +56,7 @@ impl Value {
         lhs: self.clone(),
         operator,
         rhs: other.clone(),
-        token: Box::new(token),
+        token: Box::new(token.clone()),
       }),
     }
   }
@@ -242,14 +242,13 @@ mod tests {
         a.apply(
           &b,
           operator,
-          Token {
+          &Token {
             column: 0,
             kind: TokenKind::Plus,
             length: 0,
             line: 0,
             offset: 0,
-            path: Utf8Path::new(""),
-            src: "",
+            source: SourceFile::test(""),
           }
         )
         .ok(),

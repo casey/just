@@ -1,15 +1,15 @@
 use super::*;
 
 #[derive(PartialEq, Debug, Clone, Ord, Eq, PartialOrd)]
-pub(crate) struct StringLiteral<'src> {
+pub(crate) struct StringLiteral {
   pub(crate) cooked: String,
   pub(crate) expand: bool,
   pub(crate) kind: StringKind,
   pub(crate) part: Option<FormatStringPart>,
-  pub(crate) token: Token<'src>,
+  pub(crate) token: Token,
 }
 
-impl Display for StringLiteral<'_> {
+impl Display for StringLiteral {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.expand {
       write!(f, "x")?;
@@ -23,7 +23,7 @@ impl Display for StringLiteral<'_> {
   }
 }
 
-impl Serialize for StringLiteral<'_> {
+impl Serialize for StringLiteral {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,

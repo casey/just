@@ -1,31 +1,31 @@
 use {super::*, CompileErrorKind::*};
 
 #[derive(Default)]
-pub(crate) struct Analyzer<'run, 'src> {
-  aliases: Table<'src, Alias<'src>>,
-  assignments: Vec<&'run Binding<'src, Expression<'src>>>,
-  functions: Vec<&'run FunctionDefinition<'src>>,
-  modules: Table<'src, Justfile<'src>>,
-  recipes: Vec<&'run Recipe<'src, UnresolvedDependency<'src>>>,
-  sets: Table<'src, Set<'src>>,
+pub(crate) struct Analyzer<'run> {
+  aliases: Table<Alias>,
+  assignments: Vec<&'run Binding<Expression>>,
+  functions: Vec<&'run FunctionDefinition>,
+  modules: Table<Justfile>,
+  recipes: Vec<&'run Recipe<UnresolvedDependency>>,
+  sets: Table<Set>,
   unexports: BTreeSet<String>,
   warnings: Vec<Warning>,
 }
 
-impl<'run, 'src> Analyzer<'run, 'src> {
+impl<'run> Analyzer<'run> {
   pub(crate) fn analyze(
-    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast<'src>>,
+    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast>,
     config: &Config,
     doc: Option<String>,
-    groups: &[StringLiteral<'src>],
+    groups: &[StringLiteral],
     loaded: &[Utf8PathBuf],
     module_path: &Modulepath,
-    name: Option<Name<'src>>,
+    name: Option<Name>,
     overrides: &mut HashMap<Number, String>,
     paths: &HashMap<Utf8PathBuf, Utf8PathBuf>,
     private: bool,
     root: &Utf8Path,
-  ) -> CompileResult<'src, Justfile<'src>> {
+  ) -> CompileResult<Justfile> {
     Self::default().justfile(
       asts,
       config,
@@ -43,18 +43,18 @@ impl<'run, 'src> Analyzer<'run, 'src> {
 
   fn justfile(
     mut self,
-    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast<'src>>,
+    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast>,
     config: &Config,
     doc: Option<String>,
-    groups: &[StringLiteral<'src>],
+    groups: &[StringLiteral],
     loaded: &[Utf8PathBuf],
     module_path: &Modulepath,
-    name: Option<Name<'src>>,
+    name: Option<Name>,
     overrides: &mut HashMap<Number, String>,
     paths: &HashMap<Utf8PathBuf, Utf8PathBuf>,
     private: bool,
     root: &Utf8Path,
-  ) -> CompileResult<'src, Justfile<'src>> {
+  ) -> CompileResult<Justfile> {
     let mut absent_modules = BTreeSet::new();
     let mut definitions = HashMap::new();
     let mut imports = HashSet::new();
@@ -78,7 +78,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
 
         match item {
           Item::Alias(alias) => {
-            Self::define(&mut definitions, alias.name, ItemKind::Alias, false)?;
+            Self::define(&mut definitions, &alias.name, ItemKind::Alias, false)?;
             self.aliases.insert(alias.clone());
           }
           Item::Assignment(assignment) => {
@@ -104,7 +104,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
             ..
           } => {
             if let Some(absolute) = absolute {
-              Self::define(&mut definitions, *name, ItemKind::Module, false)?;
+              Self::define(&mut definitions, name, ItemKind::Module, false)?;
               self.modules.insert(Self::analyze(
                 asts,
                 config,
@@ -112,7 +112,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
                 &attributes.groups(),
                 loaded,
                 &module_path.join(name.lexeme()),
-                Some(*name),
+                Some(name.clone()),
                 overrides,
                 paths,
                 attributes.private(),
@@ -137,7 +137,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
           Item::Unexport { name, .. } => {
             if !self.unexports.insert(name.lexeme().to_string()) {
               return Err(name.error(DuplicateUnexport {
-                variable: name.lexeme(),
+                variable: name.lexeme().into(),
               }));
             }
           }
@@ -152,12 +152,14 @@ impl<'run, 'src> Analyzer<'run, 'src> {
       .values()
       .any(|set| matches!(set.value, Setting::AllowDuplicateVariables(true)));
 
-    let mut assignments: Table<'src, Assignment<'src>> = Table::default();
+    let mut assignments: Table<Assignment> = Table::default();
     for assignment in self.assignments {
       let variable = assignment.name.lexeme();
 
       if !allow_duplicate_variables && assignments.contains_key(variable) {
-        return Err(assignment.name.error(DuplicateVariable { variable }));
+        return Err(assignment.name.error(DuplicateVariable {
+          variable: variable.into(),
+        }));
       }
 
       if assignments
@@ -168,7 +170,9 @@ impl<'run, 'src> Analyzer<'run, 'src> {
       }
 
       if self.unexports.contains(variable) {
-        return Err(assignment.name.error(ExportUnexported { variable }));
+        return Err(assignment.name.error(ExportUnexported {
+          variable: variable.into(),
+        }));
       }
     }
 
@@ -179,7 +183,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
         return Err(function.name.error(Redefinition {
           first_type: ItemKind::Function,
           second_type: ItemKind::Function,
-          name,
+          name: name.into(),
           first: first.name.line,
         }));
       }
@@ -188,8 +192,8 @@ impl<'run, 'src> Analyzer<'run, 'src> {
       for (parameter, _) in &function.parameters {
         if !parameters.insert(parameter.lexeme()) {
           return Err(parameter.error(DuplicateFunctionParameter {
-            function: name,
-            parameter: parameter.lexeme(),
+            function: name.into(),
+            parameter: parameter.lexeme().into(),
           }));
         }
       }
@@ -282,7 +286,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
           continue;
         }
 
-        return Err(token.error(CompileErrorKind::ListFeature(feature)));
+        return Err(token.error(CompileErrorKind::ListFeature(*feature)));
       }
     }
 
@@ -300,11 +304,11 @@ impl<'run, 'src> Analyzer<'run, 'src> {
       };
     }
 
-    let mut deduplicated_recipes = Table::<'src, UnresolvedRecipe<'src>>::default();
+    let mut deduplicated_recipes = Table::<UnresolvedRecipe>::default();
     for recipe in self.recipes {
       Self::define(
         &mut definitions,
-        recipe.name,
+        &recipe.name,
         ItemKind::Recipe,
         settings.allow_duplicate_recipes,
       )?;
@@ -347,7 +351,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
           if let Some(attribute) = recipe.attributes.get(attribute) {
             return Err(recipe.name.error(InvalidShellRecipeAttribute {
               attribute: Box::new(attribute.clone()),
-              recipe: recipe.name.lexeme(),
+              recipe: recipe.name.lexeme().into(),
             }));
           }
         }
@@ -406,7 +410,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
         }
       } else {
         return Err(alias.name.error(UnknownAliasTarget {
-          alias: alias.name.lexeme(),
+          alias: alias.name.lexeme().into(),
           target: alias.target,
         }));
       }
@@ -439,7 +443,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
             recipe
           };
           return Err(recipe.name.error(CompileErrorKind::DuplicateDefault {
-            recipe: recipe.name.lexeme(),
+            recipe: recipe.name.lexeme().into(),
           }));
         }
 
@@ -450,7 +454,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
     let default = default.or_else(|| {
       recipes
         .values()
-        .filter(|recipe| recipe.name.path == root)
+        .filter(|recipe| recipe.name.source.path == *root)
         .fold(None, |accumulator, next| match accumulator {
           None => Some(Arc::clone(next)),
           Some(previous) => Some(if previous.line_number() < next.line_number() {
@@ -490,11 +494,11 @@ impl<'run, 'src> Analyzer<'run, 'src> {
   }
 
   fn define(
-    definitions: &mut HashMap<&'src str, (ItemKind, Name<'src>)>,
-    name: Name<'src>,
+    definitions: &mut HashMap<&'run str, (ItemKind, &'run Name)>,
+    name: &'run Name,
     second_type: ItemKind,
     duplicates_allowed: bool,
-  ) -> CompileResult<'src> {
+  ) -> CompileResult {
     if let Some((first_type, original)) = definitions.get(name.lexeme())
       && !(*first_type == second_type && duplicates_allowed)
     {
@@ -507,7 +511,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
       return Err(redefinition.token.error(Redefinition {
         first_type,
         second_type,
-        name: name.lexeme(),
+        name: name.lexeme().into(),
         first: original.line,
       }));
     }
@@ -517,15 +521,15 @@ impl<'run, 'src> Analyzer<'run, 'src> {
     Ok(())
   }
 
-  fn analyze_recipe(recipe: &UnresolvedRecipe<'src>) -> CompileResult<'src> {
+  fn analyze_recipe(recipe: &UnresolvedRecipe) -> CompileResult {
     let mut parameters = BTreeSet::new();
     let mut passed_default = false;
 
     for parameter in &recipe.parameters {
       if parameters.contains(parameter.name.lexeme()) {
         return Err(parameter.name.error(DuplicateParameter {
-          recipe: recipe.name.lexeme(),
-          parameter: parameter.name.lexeme(),
+          recipe: recipe.name.lexeme().into(),
+          parameter: parameter.name.lexeme().into(),
         }));
       }
 
@@ -539,7 +543,7 @@ impl<'run, 'src> Analyzer<'run, 'src> {
             .name
             .token
             .error(RequiredParameterFollowsDefaultParameter {
-              parameter: parameter.name.lexeme(),
+              parameter: parameter.name.lexeme().into(),
             }),
         );
       }
@@ -548,10 +552,10 @@ impl<'run, 'src> Analyzer<'run, 'src> {
     Ok(())
   }
 
-  fn analyze_set(&self, set: &Set<'src>) -> CompileResult<'src> {
+  fn analyze_set(&self, set: &Set) -> CompileResult {
     if let Some(original) = self.sets.get(set.name.lexeme()) {
       return Err(set.name.error(DuplicateSet {
-        setting: original.name.lexeme(),
+        setting: original.name.lexeme().into(),
         first: original.name.line,
       }));
     }
@@ -588,7 +592,7 @@ mod tests {
     kind: Redefinition {
       first_type: ItemKind::Alias,
       second_type: ItemKind::Alias,
-      name: "foo",
+      name: "foo".into(),
       first: 0,
     },
   }
@@ -601,7 +605,7 @@ mod tests {
     column: 6,
     width: 3,
     kind: UnknownAliasTarget {
-      alias: "foo",
+      alias: "foo".into(),
       target: Namepath::from(Name::from_identifier(
         Token{
           column: 13,
@@ -609,8 +613,7 @@ mod tests {
           length: 3,
           line: 0,
           offset: 13,
-          path: Utf8Path::new("justfile"),
-          src: "alias foo := bar\n",
+          source: SourceFile::test("alias foo := bar\n"),
         }
       ))
     },
@@ -626,7 +629,7 @@ mod tests {
     kind: Redefinition {
       first_type: ItemKind::Alias,
       second_type: ItemKind::Recipe,
-      name: "foo",
+      name: "foo".into(),
       first: 2,
     },
   }
@@ -641,7 +644,7 @@ mod tests {
     kind: Redefinition {
       first_type: ItemKind::Recipe,
       second_type: ItemKind::Alias,
-      name: "foo",
+      name: "foo".into(),
       first: 0,
     },
   }
@@ -653,7 +656,7 @@ mod tests {
     line:   0,
     column: 16,
     width:  3,
-    kind:   RequiredParameterFollowsDefaultParameter { parameter: "bar" },
+    kind:   RequiredParameterFollowsDefaultParameter { parameter: "bar".into() },
   }
 
   analysis_error! {
@@ -663,7 +666,7 @@ mod tests {
     line:   0,
     column: 4,
     width:  1,
-    kind:   DuplicateParameter { recipe: "a", parameter: "b" },
+    kind:   DuplicateParameter { recipe: "a".into(), parameter: "b".into() },
   }
 
   analysis_error! {
@@ -673,7 +676,7 @@ mod tests {
     line:   0,
     column: 5,
     width:  1,
-    kind:   DuplicateParameter { recipe: "a", parameter: "b" },
+    kind:   DuplicateParameter { recipe: "a".into(), parameter: "b".into() },
   }
 
   analysis_error! {
@@ -686,7 +689,7 @@ mod tests {
     kind:   Redefinition {
       first: 0,
       first_type: ItemKind::Recipe,
-      name: "a",
+      name: "a".into(),
       second_type: ItemKind::Recipe,
     },
   }
@@ -698,7 +701,7 @@ mod tests {
     line:   1,
     column: 0,
     width:  1,
-    kind:   DuplicateVariable { variable: "a" },
+    kind:   DuplicateVariable { variable: "a".into() },
   }
 
   analysis_error! {
@@ -718,7 +721,7 @@ mod tests {
     line:   0,
     column: 5,
     width:  3,
-    kind:   UndefinedFunction { function: "foo" },
+    kind:   UndefinedFunction { function: "foo".into() },
   }
 
   analysis_error! {
@@ -728,7 +731,7 @@ mod tests {
     line:   1,
     column: 8,
     width:  3,
-    kind:   UndefinedFunction { function: "bar" },
+    kind:   UndefinedFunction { function: "bar".into() },
   }
 
   analysis_error! {
@@ -738,7 +741,7 @@ mod tests {
     line:   0,
     column: 4,
     width:  3,
-    kind:   UndefinedFunction { function: "baz" },
+    kind:   UndefinedFunction { function: "baz".into() },
   }
 
   analysis_error! {
@@ -749,7 +752,7 @@ mod tests {
     column: 5,
     width: 4,
     kind: FunctionArgumentCountMismatch {
-      function: "arch",
+      function: "arch".into(),
       arguments: 1,
       expected: 0..=0,
     },
@@ -763,7 +766,7 @@ mod tests {
     column: 5,
     width: 7,
     kind: FunctionArgumentCountMismatch {
-      function: "env_var",
+      function: "env_var".into(),
       arguments: 0,
       expected: 1..=1,
     },
@@ -777,7 +780,7 @@ mod tests {
     column: 5,
     width: 3,
     kind: FunctionArgumentCountMismatch {
-      function: "env",
+      function: "env".into(),
       arguments: 3,
       expected: 1..=2,
     },
@@ -791,7 +794,7 @@ mod tests {
     column: 5,
     width: 3,
     kind: FunctionArgumentCountMismatch {
-      function: "env",
+      function: "env".into(),
       arguments: 0,
       expected: 1..=2,
     },
@@ -805,7 +808,7 @@ mod tests {
     column: 5,
     width: 18,
     kind: FunctionArgumentCountMismatch {
-      function: "env_var_or_default",
+      function: "env_var_or_default".into(),
       arguments: 1,
       expected: 2..=2,
     },
@@ -819,7 +822,7 @@ mod tests {
     column: 5,
     width: 4,
     kind: FunctionArgumentCountMismatch {
-      function: "join",
+      function: "join".into(),
       arguments: 1,
       expected: 2..=usize::MAX,
     },
@@ -833,7 +836,7 @@ mod tests {
     column: 5,
     width: 7,
     kind: FunctionArgumentCountMismatch {
-      function: "replace",
+      function: "replace".into(),
       arguments: 1,
       expected: 3..=3,
     },
