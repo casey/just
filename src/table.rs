@@ -49,8 +49,8 @@ impl<V: Keyed> Table<V> {
     self.map.contains_key(key)
   }
 
-  pub(crate) fn keys(&self) -> impl Iterator<Item = &str> {
-    self.map.keys().map(String::as_str)
+  pub(crate) fn keys(&self) -> btree_map::Keys<String, V> {
+    self.map.keys()
   }
 
   pub(crate) fn iter(&self) -> btree_map::Iter<String, V> {
