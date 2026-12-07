@@ -504,8 +504,24 @@ impl Subcommand {
     files: &[Utf8PathBuf],
     loader: &'src Loader,
   ) -> RunResult<'src> {
+    let mut count = 0;
+
     for file in files {
-      Self::format_file(config, file, loader, false)?;
+      if let Err(error) = Self::format_file(config, file, loader, false) {
+        if files.len() == 1 {
+          return Err(error);
+        }
+
+        if !config.verbosity.quiet() {
+          eprintln!("{}", error.color_display(config.color.stderr()));
+        }
+
+        count += 1;
+      }
+    }
+
+    if count > 0 {
+      return Err(Error::FormatFiles { count });
     }
 
     Ok(())
@@ -559,7 +575,9 @@ impl Subcommand {
         }
       }
 
-      return Err(Error::FormatCheckFoundDiff);
+      return Err(Error::FormatDiff {
+        file: if tempdir { None } else { Some(file.into()) },
+      });
     } else if tempdir {
       print!("{formatted}");
     } else if formatted != src {
