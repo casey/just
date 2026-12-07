@@ -855,7 +855,7 @@ mod tests {
 
   run_error! {
     name: backtick_code,
-    src: "
+    text: "
       a:
        echo {{`f() { return 100; }; f`}}
     ",
@@ -872,7 +872,7 @@ mod tests {
 
   run_error! {
     name: export_assignment_backtick,
-    src: "
+    text: "
       export exported_variable := 'A'
       b := `echo $exported_variable`
 

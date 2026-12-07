@@ -180,7 +180,7 @@ mod tests {
           length: 1,
           line: 0,
           offset: 3,
-          source: SourceFile::test("a: b") }))
+          source: Source::test("a: b") }))
     },
   }
 

@@ -613,7 +613,7 @@ mod tests {
           length: 3,
           line: 0,
           offset: 13,
-          source: SourceFile::test("alias foo := bar\n"),
+          source: Source::test("alias foo := bar\n"),
         }
       ))
     },

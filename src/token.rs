@@ -7,12 +7,12 @@ pub(crate) struct Token {
   pub(crate) length: usize,
   pub(crate) line: usize,
   pub(crate) offset: usize,
-  pub(crate) source: Arc<SourceFile>,
+  pub(crate) source: Arc<Source>,
 }
 
 impl Token {
   pub(crate) fn lexeme(&self) -> &str {
-    &self.source.src[self.offset..self.offset + self.length]
+    &self.source.text[self.offset..self.offset + self.length]
   }
 
   pub(crate) fn error(&self, kind: CompileErrorKind) -> CompileError {
@@ -25,7 +25,7 @@ impl ColorDisplay for Token {
     let width = if self.length == 0 { 1 } else { self.length };
 
     let line_number = self.line.ordinal();
-    let line = self.source.src.lines().nth(self.line).unwrap();
+    let line = self.source.text.lines().nth(self.line).unwrap();
     let mut i = 0;
     let mut space_column = 0;
     let mut space_line = String::new();

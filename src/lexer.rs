@@ -30,9 +30,9 @@ pub(crate) struct Lexer<'a> {
   /// Next indent will start a recipe body
   recipe_body_pending: bool,
   /// Source file
-  source: &'a Arc<SourceFile>,
+  source: &'a Arc<Source>,
   /// Source text
-  src: &'a str,
+  text: &'a str,
   /// Current token end
   token_end: Position,
   /// Current token start
@@ -47,19 +47,19 @@ impl<'a> Lexer<'a> {
   pub(crate) const INTERPOLATION_START: &'static str = "{{";
 
   /// Lex `src`
-  pub(crate) fn lex(source: &'a Arc<SourceFile>) -> CompileResult<Lex> {
+  pub(crate) fn lex(source: &'a Arc<Source>) -> CompileResult<Lex> {
     Self::new(source).tokenize()
   }
 
   #[cfg(test)]
-  pub(crate) fn test_lex(src: &str) -> CompileResult<Lex> {
-    Lexer::new(&SourceFile::test(src)).tokenize()
+  pub(crate) fn test_lex(text: &str) -> CompileResult<Lex> {
+    Lexer::new(&Source::test(text)).tokenize()
   }
 
   /// Create a new Lexer to lex `src`
-  fn new(source: &'a Arc<SourceFile>) -> Self {
-    let src = source.src.as_str();
-    let mut chars = src.chars();
+  fn new(source: &'a Arc<Source>) -> Self {
+    let text = source.text.as_str();
+    let mut chars = text.chars();
     let next = chars.next();
 
     let start = Position {
@@ -73,13 +73,13 @@ impl<'a> Lexer<'a> {
       dropped_comment: None,
       indentation: vec![""],
       interpolation_stack: Vec::new(),
-      lines: src.lines().count(),
+      lines: text.lines().count(),
       next,
       open_delimiters: Vec::new(),
       recipe_body: false,
       recipe_body_pending: false,
       source,
-      src,
+      text,
       token_end: start,
       token_start: start,
       tokens: Vec::new(),
@@ -111,7 +111,7 @@ impl<'a> Lexer<'a> {
 
   /// Lexeme of in-progress token
   fn lexeme(&self) -> &'a str {
-    &self.src[self.token_start.offset..self.token_end.offset]
+    &self.text[self.token_start.offset..self.token_end.offset]
   }
 
   /// Length of current token
@@ -158,7 +158,7 @@ impl<'a> Lexer<'a> {
 
   /// Un-lexed text
   fn rest(&self) -> &'a str {
-    &self.src[self.token_end.offset..]
+    &self.text[self.token_end.offset..]
   }
 
   /// Check if unlexed text begins with prefix
@@ -308,7 +308,7 @@ impl<'a> Lexer<'a> {
     self.token(Eof);
 
     assert_eq!(self.token_start.offset, self.token_end.offset);
-    assert_eq!(self.token_start.offset, self.src.len());
+    assert_eq!(self.token_start.offset, self.text.len());
     assert_eq!(self.indentation.len(), 1);
 
     Ok(Lex {
@@ -1077,20 +1077,20 @@ mod tests {
 
   #[track_caller]
   fn error(
-    src: &str,
+    text: &str,
     offset: usize,
     line: usize,
     column: usize,
     length: usize,
     kind: CompileErrorKind,
   ) {
-    match Lexer::test_lex(src) {
+    match Lexer::test_lex(text) {
       Ok(_) => panic!("Lexing succeeded but expected"),
       Err(have) => {
         let want = CompileError {
           token: Token {
             kind: have.token.kind,
-            source: SourceFile::test(src),
+            source: Source::test(text),
             offset,
             line,
             column,
@@ -2517,7 +2517,7 @@ mod tests {
 
   #[test]
   fn presume_error() {
-    let compile_error = Lexer::new(&SourceFile::test("!")).presume('-').unwrap_err();
+    let compile_error = Lexer::new(&Source::test("!")).presume('-').unwrap_err();
     assert_eq!(
       compile_error.token,
       Token {
@@ -2525,7 +2525,7 @@ mod tests {
         line: 0,
         column: 0,
         length: 0,
-        source: SourceFile::test("!"),
+        source: Source::test("!"),
         kind: Unspecified,
       }
     );

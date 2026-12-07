@@ -248,7 +248,7 @@ mod tests {
             length: 0,
             line: 0,
             offset: 0,
-            source: SourceFile::test(""),
+            source: Source::test(""),
           }
         )
         .ok(),

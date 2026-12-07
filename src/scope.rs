@@ -15,13 +15,13 @@ impl<'a> Scope<'a> {
   }
 
   pub(crate) fn root() -> Self {
-    static PRELUDE: LazyLock<Vec<Arc<SourceFile>>> = LazyLock::new(|| {
+    static PRELUDE: LazyLock<Vec<Arc<Source>>> = LazyLock::new(|| {
       constants()
         .keys()
         .map(|key| {
-          Arc::new(SourceFile {
+          Arc::new(Source {
             path: "PRELUDE".into(),
-            src: (*key).into(),
+            text: (*key).into(),
           })
         })
         .collect()

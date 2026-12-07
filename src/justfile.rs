@@ -862,7 +862,7 @@ mod tests {
 
   run_error! {
     name: unknown_recipe_no_suggestion,
-    src: "a:\nb:\nc:",
+    text: "a:\nb:\nc:",
     args: ["a", "xyz", "y", "z"],
     error: UnknownRecipe {
       recipe,
@@ -876,7 +876,7 @@ mod tests {
 
   run_error! {
     name: unknown_recipe_with_suggestion,
-    src: "a:\nb:\nc:",
+    text: "a:\nb:\nc:",
     args: ["a", "x", "y", "z"],
     error: UnknownRecipe {
       recipe,
@@ -893,7 +893,7 @@ mod tests {
 
   run_error! {
     name: unknown_recipe_show_alias_suggestion,
-    src: "
+    text: "
       foo:
         echo foo
 
@@ -916,7 +916,7 @@ mod tests {
 
   run_error! {
     name: code_error,
-    src: "
+    text: "
       fail:
         @exit 100
     ",
@@ -937,7 +937,7 @@ mod tests {
 
   run_error! {
     name: run_args,
-    src: "
+    text: "
       a return code:
         @x() { {{return}} {{code + '0'}}; }; x
     ",
@@ -958,7 +958,7 @@ mod tests {
 
   run_error! {
     name: missing_some_arguments,
-    src: "a b c d:",
+    text: "a b c d:",
     args: ["a", "b", "c"],
     error: PositionalArgumentCountMismatch {
       recipe,
@@ -976,7 +976,7 @@ mod tests {
 
   run_error! {
     name: missing_some_arguments_variadic,
-    src: "a b c +d:",
+    text: "a b c +d:",
     args: ["a", "B", "C"],
     error: PositionalArgumentCountMismatch {
       recipe,
@@ -994,7 +994,7 @@ mod tests {
 
   run_error! {
     name: missing_all_arguments,
-    src: "a b c d:\n echo {{b}}{{c}}{{d}}",
+    text: "a b c d:\n echo {{b}}{{c}}{{d}}",
     args: ["a"],
     error: PositionalArgumentCountMismatch {
       recipe,
@@ -1012,7 +1012,7 @@ mod tests {
 
   run_error! {
     name: missing_some_defaults,
-    src: "a b c d='hello':",
+    text: "a b c d='hello':",
     args: ["a", "b"],
     error: PositionalArgumentCountMismatch {
       recipe,
@@ -1030,7 +1030,7 @@ mod tests {
 
   run_error! {
     name: missing_all_defaults,
-    src: "a b c='r' d='h':",
+    text: "a b c='r' d='h':",
     args: ["a"],
     error: PositionalArgumentCountMismatch {
       recipe,
@@ -1048,7 +1048,7 @@ mod tests {
 
   run_error! {
     name: export_failure,
-    src: "
+    text: "
       export foo := 'a'
       baz := 'c'
       export bar := 'b'

@@ -69,18 +69,18 @@ impl<'a> Parser<'a> {
 
   pub(crate) fn parse_source(
     numerator: &mut Numerator,
-    source: &Source,
-    source_file: &Arc<SourceFile>,
+    origin: &Origin,
+    source: &Arc<Source>,
   ) -> CompileResult<Ast> {
-    let lex = Lexer::lex(source_file)?;
+    let lex = Lexer::lex(source)?;
 
     Parser::parse(
-      source.file_depth,
-      &source.import_offsets,
+      origin.file_depth,
+      &origin.import_offsets,
       &lex,
-      source.namepath.as_ref(),
+      origin.namepath.as_ref(),
       numerator,
-      &source.working_directory,
+      &origin.working_directory,
     )
   }
 
@@ -1987,14 +1987,14 @@ mod tests {
 
   #[track_caller]
   fn error(
-    src: &str,
+    text: &str,
     offset: usize,
     line: usize,
     column: usize,
     length: usize,
     kind: CompileErrorKind,
   ) {
-    let lex = Lexer::test_lex(src).expect("Lexing failed in parse test...");
+    let lex = Lexer::test_lex(text).expect("Lexing failed in parse test...");
 
     match Parser::parse_lex(&lex, &mut Numerator::new()) {
       Ok(_) => panic!("Parsing unexpectedly succeeded"),
@@ -2002,7 +2002,7 @@ mod tests {
         let want = CompileError {
           token: Token {
             kind: have.token.kind,
-            source: SourceFile::test(src),
+            source: Source::test(text),
             offset,
             line,
             column,
@@ -2017,14 +2017,14 @@ mod tests {
 
   #[track_caller]
   fn unexpected_token(
-    src: &str,
+    text: &str,
     offset: usize,
     line: usize,
     column: usize,
     length: usize,
     found: TokenKind,
   ) {
-    let lex = Lexer::test_lex(src).expect("Lexing failed in parse test...");
+    let lex = Lexer::test_lex(text).expect("Lexing failed in parse test...");
 
     match Parser::parse_lex(&lex, &mut Numerator::new()) {
       Ok(_) => panic!("Parsing unexpectedly succeeded"),
@@ -2033,7 +2033,7 @@ mod tests {
           have.token,
           Token {
             kind: have.token.kind,
-            source: SourceFile::test(src),
+            source: Source::test(text),
             offset,
             line,
             column,

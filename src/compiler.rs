@@ -9,7 +9,7 @@ impl Compiler {
     let mut numerator = Numerator::new();
     let mut paths = HashMap::<Utf8PathBuf, Utf8PathBuf>::new();
     let mut stack = Vec::new();
-    stack.push(Source::root(root));
+    stack.push(Origin::root(root));
 
     while let Some(current) = stack.pop() {
       let key = (
@@ -25,16 +25,16 @@ impl Compiler {
         continue;
       }
 
-      let source_file = SourceFile::load(root, &current.path)?;
+      let source = Source::load(root, &current.path)?;
 
       if paths
-        .insert(current.path.clone(), source_file.path.clone())
+        .insert(current.path.clone(), source.path.clone())
         .is_none()
       {
-        loaded.push(source_file.path.clone());
+        loaded.push(source.path.clone());
       }
 
-      let mut ast = Parser::parse_source(&mut numerator, &current, &source_file)?;
+      let mut ast = Parser::parse_source(&mut numerator, &current, &source)?;
 
       for item in &mut ast.items {
         if !item.is_enabled() {
@@ -260,8 +260,8 @@ impl Compiler {
   }
 
   #[cfg(test)]
-  pub(crate) fn test_compile(src: &str) -> CompileResult<Justfile> {
-    let lex = Lexer::test_lex(src)?;
+  pub(crate) fn test_compile(text: &str) -> CompileResult<Justfile> {
+    let lex = Lexer::test_lex(text)?;
     let ast = Parser::parse_lex(&lex, &mut Numerator::new())?;
     let root = Utf8PathBuf::from("justfile");
     let mut asts: HashMap<(Modulepath, Utf8PathBuf), Ast> = HashMap::new();
@@ -316,9 +316,9 @@ mod tests {
           length: 3,
           line: 0,
           offset: 0,
-          source: Arc::new(SourceFile {
+          source: Arc::new(Source {
             path: "".into(),
-            src: "foo".into(),
+            text: "foo".into(),
           }),
         },
       };

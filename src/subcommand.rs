@@ -519,11 +519,11 @@ impl Subcommand {
   }
 
   fn format_file(config: &Config, file: &Utf8Path, tempdir: bool) -> RunResult {
-    let source_file = SourceFile::load(file, file)?;
+    let source = Source::load(file, file)?;
 
-    let src = source_file.src.as_str();
+    let text = source.text.as_str();
 
-    let ast = Parser::parse_source(&mut Numerator::new(), &Source::root(file), &source_file)?;
+    let ast = Parser::parse_source(&mut Numerator::new(), &Origin::root(file), &source)?;
 
     if let Some(token) = &ast.dropped_comment {
       return Err(Error::FormatDroppedComment {
@@ -541,7 +541,7 @@ impl Subcommand {
       .to_string();
 
     if config.check {
-      if formatted == src {
+      if formatted == text {
         return Ok(());
       }
 
@@ -550,7 +550,7 @@ impl Subcommand {
 
         let diff = TextDiff::configure()
           .algorithm(similar::Algorithm::Patience)
-          .diff_lines(src, &formatted);
+          .diff_lines(text, &formatted);
 
         for op in diff.ops() {
           for change in diff.iter_changes(op) {
@@ -570,7 +570,7 @@ impl Subcommand {
       });
     } else if tempdir {
       print!("{formatted}");
-    } else if formatted != src {
+    } else if formatted != text {
       fs::write(file, formatted).map_err(|io_error| Error::WriteJustfile {
         justfile: file.to_owned(),
         io_error,

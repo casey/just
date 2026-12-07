@@ -87,6 +87,7 @@ pub(crate) use {
     number::Number,
     numerator::Numerator,
     ordinal::Ordinal,
+    origin::Origin,
     output_error::OutputError,
     parameter::Parameter,
     parameter_kind::ParameterKind,
@@ -123,7 +124,6 @@ pub(crate) use {
     signal::Signal,
     signal_handler::SignalHandler,
     source::Source,
-    source_file::SourceFile,
     string_context::StringContext,
     string_delimiter::StringDelimiter,
     string_kind::StringKind,
@@ -328,6 +328,7 @@ mod namepath;
 mod number;
 mod numerator;
 mod ordinal;
+mod origin;
 mod output_error;
 mod parameter;
 mod parameter_kind;
@@ -367,7 +368,6 @@ mod signal_handler;
 #[cfg(unix)]
 mod signals;
 mod source;
-mod source_file;
 mod string_context;
 mod string_delimiter;
 mod string_kind;
