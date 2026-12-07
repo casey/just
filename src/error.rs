@@ -1,39 +1,39 @@
 use super::*;
 
 #[derive(Debug)]
-pub(crate) enum Error<'src> {
+pub(crate) enum Error {
   AliasDisabled {
     alias: Modulepath,
     modules: BTreeSet<Modulepath>,
   },
   AmbiguousModuleFile {
-    module: Name<'src>,
+    module: Name,
     found: Vec<Utf8PathBuf>,
   },
   ArgumentPatternMismatch {
     argument: String,
-    parameter: &'src str,
+    parameter: String,
     pattern: Box<Pattern>,
-    recipe: &'src str,
+    recipe: String,
   },
   ArgumentTooFewValues {
-    recipe: &'src str,
-    parameter: &'src str,
+    recipe: String,
+    parameter: String,
     found: usize,
     min: u64,
   },
   ArgumentTooManyValues {
-    recipe: &'src str,
-    parameter: &'src str,
+    recipe: String,
+    parameter: String,
     found: usize,
     max: u64,
   },
   Assert {
     message: String,
-    name: Name<'src>,
+    name: Name,
   },
   Backtick {
-    token: Token<'src>,
+    token: Token,
     output_error: OutputError,
   },
   CacheEntryRead {
@@ -54,7 +54,7 @@ pub(crate) enum Error<'src> {
     source: serde_json::Error,
   },
   CacheOutputMissing {
-    recipe: &'src str,
+    recipe: String,
     output: String,
   },
   ChooserInvoke {
@@ -80,7 +80,7 @@ pub(crate) enum Error<'src> {
     import: Utf8PathBuf,
   },
   Code {
-    recipe: &'src str,
+    recipe: String,
     line_number: Option<usize>,
     code: i32,
     print_message: bool,
@@ -96,21 +96,21 @@ pub(crate) enum Error<'src> {
     status: ExitStatus,
   },
   Compile {
-    compile_error: CompileError<'src>,
+    compile_error: CompileError,
   },
   Config {
     config_error: ConfigError,
   },
   Const {
-    const_error: ConstError<'src>,
+    const_error: ConstError,
   },
   Cygpath {
-    recipe: &'src str,
+    recipe: String,
     output_error: OutputError,
   },
   DatetimeFormat(DatetimeFormatError),
   DefaultRecipeRequiresArguments {
-    recipe: &'src str,
+    recipe: String,
     min_arguments: usize,
   },
   Dotenv {
@@ -127,7 +127,7 @@ pub(crate) enum Error<'src> {
     source: serde_json::Error,
   },
   DuplicateOption {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   EditorInvoke {
@@ -139,8 +139,8 @@ pub(crate) enum Error<'src> {
     status: ExitStatus,
   },
   EmptyListArgument {
-    parameter: &'src str,
-    recipe: &'src str,
+    parameter: String,
+    recipe: String,
   },
   EnvVarUnicode {
     name: String,
@@ -148,11 +148,11 @@ pub(crate) enum Error<'src> {
   },
   EvalUnknownSubmodule {
     component: String,
-    suggestion: Option<Suggestion<'src>>,
+    suggestion: Option<Suggestion>,
   },
   EvalUnknownSubmoduleOrVariable {
     component: String,
-    suggestion: Option<Suggestion<'src>>,
+    suggestion: Option<Suggestion>,
   },
   ExcessInvocations {
     invocations: usize,
@@ -165,32 +165,32 @@ pub(crate) enum Error<'src> {
     path: Utf8PathBuf,
   },
   FlagWithValue {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   FormatDiff {
     file: Option<Utf8PathBuf>,
   },
   FormatDroppedComment {
-    token: Token<'src>,
+    token: Token,
   },
   FormatFiles {
     count: usize,
   },
   FunctionCall {
-    function: Name<'src>,
+    function: Name,
     message: String,
   },
   GetConfirmation {
     io_error: io::Error,
   },
   GuardCode {
-    recipe: &'src str,
+    recipe: String,
     line_number: usize,
     code: i32,
   },
   Help {
-    recipe: Box<Recipe<'src>>,
+    recipe: Box<Recipe>,
   },
   InitExists {
     justfile: Utf8PathBuf,
@@ -205,31 +205,31 @@ pub(crate) enum Error<'src> {
     argument: String,
   },
   InvalidShebang {
-    recipe: Name<'src>,
+    recipe: Name,
     shebang: String,
   },
   ListInStringContext {
-    context: StringContext<'src>,
+    context: StringContext,
     value: Value,
   },
   ListOperation {
     lhs: Value,
     operator: ListOperator,
     rhs: Value,
-    token: Box<Token<'src>>,
+    token: Box<Token>,
   },
   Load {
     path: Utf8PathBuf,
     io_error: io::Error,
   },
   MissingImportFile {
-    path: Token<'src>,
+    path: Token,
   },
   MissingModuleFile {
-    module: Name<'src>,
+    module: Name,
   },
   MissingOption {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   ModuleAbsent {
@@ -239,21 +239,21 @@ pub(crate) enum Error<'src> {
   NoDefaultRecipe,
   NoRecipes,
   NonFinalOptionWithValue {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   NotConfirmed {
-    recipe: &'src str,
+    recipe: String,
   },
   OptionMissingValue {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   Path {
     source: PathError,
   },
   PositionalArgumentCountMismatch {
-    recipe: Box<Recipe<'src>>,
+    recipe: Box<Recipe>,
     found: usize,
     min: usize,
     max: usize,
@@ -266,11 +266,11 @@ pub(crate) enum Error<'src> {
     subcommand: &'static str,
   },
   RecursionLimit {
-    last: Name<'src>,
+    last: Name,
   },
   RegexCompile {
     source: regex::Error,
-    token: Token<'src>,
+    token: Token,
   },
   RuntimeDirIo {
     io_error: io::Error,
@@ -279,7 +279,7 @@ pub(crate) enum Error<'src> {
   Script {
     command: String,
     io_error: io::Error,
-    recipe: &'src str,
+    recipe: String,
   },
   Search {
     search_error: SearchError,
@@ -288,17 +288,17 @@ pub(crate) enum Error<'src> {
     argument: Option<String>,
     command: String,
     io_error: io::Error,
-    recipe: &'src str,
+    recipe: String,
   },
   ShellIo {
     io_error: io::Error,
-    recipe: &'src str,
+    recipe: String,
     shell: String,
   },
   Signal {
     line_number: Option<usize>,
     print_message: bool,
-    recipe: &'src str,
+    recipe: String,
     signal: i32,
   },
   #[cfg(windows)]
@@ -326,19 +326,19 @@ pub(crate) enum Error<'src> {
     io_error: io::Error,
   },
   TempdirIo {
-    recipe: &'src str,
+    recipe: String,
     io_error: io::Error,
   },
   Unknown {
     line_number: Option<usize>,
     print_message: bool,
-    recipe: &'src str,
+    recipe: String,
   },
   UnknownGroup {
     group: String,
   },
   UnknownOption {
-    recipe: &'src str,
+    recipe: String,
     switch: Switch,
   },
   UnknownOverrides {
@@ -346,11 +346,11 @@ pub(crate) enum Error<'src> {
   },
   UnknownRecipe {
     recipe: String,
-    suggestion: Option<Suggestion<'src>>,
+    suggestion: Option<Suggestion>,
   },
   UnknownSubmodule {
     path: String,
-    suggestion: Option<Suggestion<'src>>,
+    suggestion: Option<Suggestion>,
   },
   UnstableFeature {
     unstable_feature: UnstableFeature,
@@ -361,7 +361,7 @@ pub(crate) enum Error<'src> {
   },
 }
 
-impl<'src> Error<'src> {
+impl Error {
   pub(crate) fn code(&self) -> Option<i32> {
     match self {
       Self::Backtick {
@@ -397,21 +397,21 @@ impl<'src> Error<'src> {
     }
   }
 
-  fn context(&self) -> Option<Token<'src>> {
+  fn context(&self) -> Option<&Token> {
     match self {
       Self::AmbiguousModuleFile { module, .. } | Self::MissingModuleFile { module, .. } => {
-        Some(module.token)
+        Some(&module.token)
       }
-      Self::Assert { name, .. } => Some(**name),
+      Self::Assert { name, .. } => Some(name),
       Self::Backtick { token, .. }
       | Self::FormatDroppedComment { token }
-      | Self::RegexCompile { token, .. } => Some(*token),
+      | Self::RegexCompile { token, .. } => Some(token),
       Self::Compile { compile_error } => Some(compile_error.context()),
       Self::Const { const_error } => Some(const_error.context()),
-      Self::FunctionCall { function, .. } => Some(function.token),
+      Self::FunctionCall { function, .. } => Some(&function.token),
       Self::ListInStringContext { context, .. } => Some(context.token()),
-      Self::ListOperation { token, .. } => Some(**token),
-      Self::MissingImportFile { path } => Some(*path),
+      Self::ListOperation { token, .. } => Some(token),
+      Self::MissingImportFile { path } => Some(path),
       _ => None,
     }
   }
@@ -422,8 +422,9 @@ impl<'src> Error<'src> {
     exit_status: ExitStatus,
     line_number: Option<usize>,
     print_message: bool,
-    recipe: &'src str,
+    recipe: &str,
   ) -> Self {
+    let recipe = recipe.into();
     match Platform::signal_from_exit_status(exit_status) {
       Some(signal) => Self::Signal {
         line_number,
@@ -475,7 +476,7 @@ impl<'src> Error<'src> {
     }
   }
 
-  pub(crate) fn unwrap_const(self) -> ConstEvalError<'src> {
+  pub(crate) fn unwrap_const(self) -> ConstEvalError {
     match self {
       Self::Assert { message, name } => ConstEvalError::Assert { message, name },
       Self::Const { const_error } => ConstEvalError::Const(const_error),
@@ -502,31 +503,31 @@ impl<'src> Error<'src> {
   }
 }
 
-impl<'src> From<CompileError<'src>> for Error<'src> {
-  fn from(compile_error: CompileError<'src>) -> Self {
+impl From<CompileError> for Error {
+  fn from(compile_error: CompileError) -> Self {
     Self::Compile { compile_error }
   }
 }
 
-impl From<ConfigError> for Error<'_> {
+impl From<ConfigError> for Error {
   fn from(config_error: ConfigError) -> Self {
     Self::Config { config_error }
   }
 }
 
-impl<'src> From<ConstError<'src>> for Error<'src> {
-  fn from(const_error: ConstError<'src>) -> Self {
+impl From<ConstError> for Error {
+  fn from(const_error: ConstError) -> Self {
     Self::Const { const_error }
   }
 }
 
-impl From<SearchError> for Error<'_> {
+impl From<SearchError> for Error {
   fn from(search_error: SearchError) -> Self {
     Self::Search { search_error }
   }
 }
 
-impl ColorDisplay for Error<'_> {
+impl ColorDisplay for Error {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     use Error::*;
 
@@ -887,7 +888,7 @@ impl ColorDisplay for Error<'_> {
       ListInStringContext { context, value, .. } => {
         write!(f, "list value {} {context}", value.color_display(color))?;
 
-        if matches!(context, StringContext::Function { .. }) {
+        if context.kind == StringContextKind::Function {
           write!(
             f,
             "\nthe behavior of lists with many built-in functions is undecided\n\
@@ -1161,7 +1162,7 @@ impl ColorDisplay for Error<'_> {
 
     if let Some(token) = self.context() {
       writeln!(f)?;
-      write!(f, "{}", token.color_display(color.error()))?;
+      token.fmt_context(f, color.error())?;
     }
 
     if let Some(source) = self.source() {
@@ -1181,7 +1182,7 @@ fn format_cmd(binary: &String, arguments: &Vec<String>) -> String {
     .join(" ")
 }
 
-impl From<PathError> for Error<'_> {
+impl From<PathError> for Error {
   fn from(source: PathError) -> Self {
     Self::Path { source }
   }

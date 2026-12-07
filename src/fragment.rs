@@ -2,14 +2,14 @@ use super::*;
 
 /// A line fragment consisting either of…
 #[derive(PartialEq, Debug, Clone)]
-pub(crate) enum Fragment<'src> {
+pub(crate) enum Fragment {
   /// …an interpolation containing `expression`.
-  Interpolation { expression: Expression<'src> },
+  Interpolation { expression: Expression },
   /// …raw text…
-  Text { token: Token<'src> },
+  Text { token: Token },
 }
 
-impl Serialize for Fragment<'_> {
+impl Serialize for Fragment {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,

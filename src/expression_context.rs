@@ -1,8 +1,8 @@
 use super::*;
 
 #[derive(Default)]
-pub(crate) struct ExpressionContext<'src> {
-  bindings: HashMap<&'src str, Number>,
+pub(crate) struct ExpressionContext<'a> {
+  bindings: HashMap<&'a str, Number>,
 }
 
 impl ExpressionContext<'_> {
@@ -15,8 +15,8 @@ impl ExpressionContext<'_> {
   }
 }
 
-impl<'src> From<&[(Name<'src>, Number)]> for ExpressionContext<'src> {
-  fn from(parameters: &[(Name<'src>, Number)]) -> Self {
+impl<'a> From<&'a [(Name, Number)]> for ExpressionContext<'a> {
+  fn from(parameters: &'a [(Name, Number)]) -> Self {
     Self {
       bindings: parameters
         .iter()
@@ -26,8 +26,8 @@ impl<'src> From<&[(Name<'src>, Number)]> for ExpressionContext<'src> {
   }
 }
 
-impl<'src> From<&[Parameter<'src>]> for ExpressionContext<'src> {
-  fn from(parameters: &[Parameter<'src>]) -> Self {
+impl<'a> From<&'a [Parameter]> for ExpressionContext<'a> {
+  fn from(parameters: &'a [Parameter]) -> Self {
     Self {
       bindings: parameters
         .iter()

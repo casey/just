@@ -1,7 +1,7 @@
 use super::*;
 
 #[derive(Debug, PartialEq)]
-pub(crate) struct Invocation<'src, 'run> {
+pub(crate) struct Invocation<'a> {
   pub(crate) arguments: Vec<Value>,
-  pub(crate) recipe: &'run Recipe<'src>,
+  pub(crate) recipe: &'a Recipe,
 }

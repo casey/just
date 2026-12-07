@@ -15,7 +15,7 @@ macro_rules! println {
   };
 }
 
-pub(crate) fn print(args: fmt::Arguments) -> RunResult<'static> {
+pub(crate) fn print(args: fmt::Arguments) -> RunResult {
   if let Err(io_error) = io::stdout().write_fmt(args)
     && io_error.kind() != io::ErrorKind::BrokenPipe
   {

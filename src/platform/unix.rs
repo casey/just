@@ -44,7 +44,7 @@ impl PlatformInterface for Platform {
     path.as_str().into()
   }
 
-  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult<'static> {
+  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult {
     let signals = crate::signals::Signals::new()?;
 
     std::thread::Builder::new()

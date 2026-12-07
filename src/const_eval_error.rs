@@ -1,48 +1,48 @@
 use super::*;
 
 #[derive(Debug, PartialEq)]
-pub(crate) enum ConstEvalError<'src> {
+pub(crate) enum ConstEvalError {
   Assert {
     message: String,
-    name: Name<'src>,
+    name: Name,
   },
-  Const(ConstError<'src>),
+  Const(ConstError),
   EmptyInterpreter {
-    setting: Name<'src>,
+    setting: Name,
   },
   ListInStringContext {
-    context: StringContext<'src>,
+    context: StringContext,
     value: Value,
   },
   ListOperation {
     lhs: Value,
     operator: ListOperator,
     rhs: Value,
-    token: Token<'src>,
+    token: Token,
   },
   RegexCompile {
     source: regex::Error,
-    token: Token<'src>,
+    token: Token,
   },
 }
 
-impl<'src> ConstEvalError<'src> {
-  pub(crate) fn context(&self) -> Token<'src> {
+impl ConstEvalError {
+  pub(crate) fn context(&self) -> &Token {
     match self {
-      Self::Assert { name, .. } => name.token,
+      Self::Assert { name, .. } => &name.token,
       Self::Const(const_error) => const_error.context(),
-      Self::EmptyInterpreter { setting } => setting.token,
+      Self::EmptyInterpreter { setting } => &setting.token,
       Self::ListInStringContext { context, .. } => context.token(),
-      Self::ListOperation { token, .. } | Self::RegexCompile { token, .. } => *token,
+      Self::ListOperation { token, .. } | Self::RegexCompile { token, .. } => token,
     }
   }
 
-  pub(crate) fn into_compile_error(self) -> CompileError<'src> {
-    self.context().error(CompileErrorKind::ConstEval(self))
+  pub(crate) fn into_compile_error(self) -> CompileError {
+    CompileError::new(self.context().clone(), CompileErrorKind::ConstEval(self))
   }
 }
 
-impl Display for ConstEvalError<'_> {
+impl Display for ConstEvalError {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     match self {
       Self::Assert { message, .. } => write!(f, "assert failed: {message}"),
@@ -58,7 +58,7 @@ impl Display for ConstEvalError<'_> {
           value.color_display(Color::never())
         )?;
 
-        if matches!(context, StringContext::Function { .. }) {
+        if context.kind == StringContextKind::Function {
           write!(
             f,
             "\nthe behavior of lists with many built-in functions is undecided\n\

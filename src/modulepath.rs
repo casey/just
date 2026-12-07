@@ -48,10 +48,10 @@ impl<'de> Deserialize<'de> for Modulepath {
   }
 }
 
-impl From<&Namepath<'_>> for Modulepath {
+impl From<&Namepath> for Modulepath {
   fn from(namepath: &Namepath) -> Self {
     Self {
-      components: namepath.iter().map(|name| name.lexeme().into()).collect(),
+      components: namepath.iter().map(ToString::to_string).collect(),
       spaced: false,
     }
   }

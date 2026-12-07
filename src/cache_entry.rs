@@ -8,7 +8,7 @@ pub(crate) struct CacheEntry {
 }
 
 impl CacheEntry {
-  pub(crate) fn load(file: &File, path: &Utf8Path) -> RunResult<'static, Option<Self>> {
+  pub(crate) fn load(file: &File, path: &Utf8Path) -> RunResult<Option<Self>> {
     let json = io::read_to_string(file).map_err(|source| Error::FilesystemIo {
       source,
       path: path.into(),

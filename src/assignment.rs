@@ -1,9 +1,9 @@
 use super::*;
 
 /// An assignment, e.g `foo := bar`
-pub(crate) type Assignment<'src> = Binding<'src, Expression<'src>>;
+pub(crate) type Assignment = Binding<Expression>;
 
-impl Display for Assignment<'_> {
+impl Display for Assignment {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.eager {
       write!(f, "eager ")?;

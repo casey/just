@@ -1,26 +1,26 @@
 use super::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Ord, PartialOrd)]
-pub(crate) struct Namepath<'src>(Vec<Name<'src>>);
+pub(crate) struct Namepath(Vec<Name>);
 
-impl<'src> Namepath<'src> {
-  pub(crate) fn join(&self, name: Name<'src>) -> Self {
-    Self(self.0.iter().copied().chain(iter::once(name)).collect())
+impl Namepath {
+  pub(crate) fn join(&self, name: Name) -> Self {
+    Self(self.0.iter().cloned().chain(iter::once(name)).collect())
   }
 
-  pub(crate) fn push(&mut self, name: Name<'src>) {
+  pub(crate) fn push(&mut self, name: Name) {
     self.0.push(name);
   }
 
-  pub(crate) fn last(&self) -> &Name<'src> {
+  pub(crate) fn last(&self) -> &Name {
     self.0.last().unwrap()
   }
 
-  pub(crate) fn split_last(&self) -> (&Name<'src>, &[Name<'src>]) {
+  pub(crate) fn split_last(&self) -> (&Name, &[Name]) {
     self.0.split_last().unwrap()
   }
 
-  pub(crate) fn iter(&self) -> slice::Iter<'_, Name<'src>> {
+  pub(crate) fn iter(&self) -> slice::Iter<'_, Name> {
     self.0.iter()
   }
 
@@ -29,7 +29,7 @@ impl<'src> Namepath<'src> {
   }
 }
 
-impl Display for Namepath<'_> {
+impl Display for Namepath {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     for (i, name) in self.0.iter().enumerate() {
       if i > 0 {
@@ -41,13 +41,13 @@ impl Display for Namepath<'_> {
   }
 }
 
-impl<'src> From<Name<'src>> for Namepath<'src> {
-  fn from(name: Name<'src>) -> Self {
+impl From<Name> for Namepath {
+  fn from(name: Name) -> Self {
     Self(vec![name])
   }
 }
 
-impl Serialize for Namepath<'_> {
+impl Serialize for Namepath {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,

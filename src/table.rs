@@ -2,11 +2,11 @@ use {super::*, std::collections::btree_map};
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(transparent)]
-pub(crate) struct Table<'key, V: Keyed<'key>> {
-  map: BTreeMap<&'key str, V>,
+pub(crate) struct Table<V: Keyed> {
+  map: BTreeMap<String, V>,
 }
 
-impl<'key, V: Keyed<'key>> Table<'key, V> {
+impl<V: Keyed> Table<V> {
   pub(crate) fn new() -> Self {
     Self {
       map: BTreeMap::new(),
@@ -14,7 +14,7 @@ impl<'key, V: Keyed<'key>> Table<'key, V> {
   }
 
   pub(crate) fn insert(&mut self, value: V) {
-    self.map.insert(value.key(), value);
+    self.map.insert(value.key().into(), value);
   }
 
   pub(crate) fn len(&self) -> usize {
@@ -29,7 +29,7 @@ impl<'key, V: Keyed<'key>> Table<'key, V> {
     self.map.get_mut(key)
   }
 
-  pub(crate) fn into_values(self) -> btree_map::IntoValues<&'key str, V> {
+  pub(crate) fn into_values(self) -> btree_map::IntoValues<String, V> {
     self.map.into_values()
   }
 
@@ -37,11 +37,11 @@ impl<'key, V: Keyed<'key>> Table<'key, V> {
     self.map.is_empty()
   }
 
-  pub(crate) fn values(&self) -> btree_map::Values<&'key str, V> {
+  pub(crate) fn values(&self) -> btree_map::Values<String, V> {
     self.map.values()
   }
 
-  pub(crate) fn values_mut(&mut self) -> btree_map::ValuesMut<&'key str, V> {
+  pub(crate) fn values_mut(&mut self) -> btree_map::ValuesMut<String, V> {
     self.map.values_mut()
   }
 
@@ -49,11 +49,11 @@ impl<'key, V: Keyed<'key>> Table<'key, V> {
     self.map.contains_key(key)
   }
 
-  pub(crate) fn keys(&self) -> btree_map::Keys<&'key str, V> {
+  pub(crate) fn keys(&self) -> btree_map::Keys<String, V> {
     self.map.keys()
   }
 
-  pub(crate) fn iter(&self) -> btree_map::Iter<&'key str, V> {
+  pub(crate) fn iter(&self) -> btree_map::Iter<String, V> {
     self.map.iter()
   }
 
@@ -66,21 +66,24 @@ impl<'key, V: Keyed<'key>> Table<'key, V> {
   }
 }
 
-impl<'key, V: Keyed<'key>> Default for Table<'key, V> {
+impl<V: Keyed> Default for Table<V> {
   fn default() -> Self {
     Self::new()
   }
 }
 
-impl<'key, V: Keyed<'key>> FromIterator<V> for Table<'key, V> {
+impl<V: Keyed> FromIterator<V> for Table<V> {
   fn from_iter<I: IntoIterator<Item = V>>(iter: I) -> Self {
     Self {
-      map: iter.into_iter().map(|value| (value.key(), value)).collect(),
+      map: iter
+        .into_iter()
+        .map(|value| (value.key().into(), value))
+        .collect(),
     }
   }
 }
 
-impl<'key, V: Keyed<'key>> Index<&'key str> for Table<'key, V> {
+impl<V: Keyed> Index<&str> for Table<V> {
   type Output = V;
 
   #[inline]
@@ -89,20 +92,20 @@ impl<'key, V: Keyed<'key>> Index<&'key str> for Table<'key, V> {
   }
 }
 
-impl<'key, V: Keyed<'key>> IntoIterator for Table<'key, V> {
-  type IntoIter = btree_map::IntoIter<&'key str, V>;
-  type Item = (&'key str, V);
+impl<V: Keyed> IntoIterator for Table<V> {
+  type IntoIter = btree_map::IntoIter<String, V>;
+  type Item = (String, V);
 
-  fn into_iter(self) -> btree_map::IntoIter<&'key str, V> {
+  fn into_iter(self) -> btree_map::IntoIter<String, V> {
     self.map.into_iter()
   }
 }
 
-impl<'table, V: Keyed<'table> + 'table> IntoIterator for &'table Table<'table, V> {
-  type IntoIter = btree_map::Iter<'table, &'table str, V>;
-  type Item = (&'table &'table str, &'table V);
+impl<'a, V: Keyed> IntoIterator for &'a Table<V> {
+  type IntoIter = btree_map::Iter<'a, String, V>;
+  type Item = (&'a String, &'a V);
 
-  fn into_iter(self) -> btree_map::Iter<'table, &'table str, V> {
+  fn into_iter(self) -> btree_map::Iter<'a, String, V> {
     self.map.iter()
   }
 }

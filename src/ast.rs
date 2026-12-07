@@ -4,17 +4,17 @@ use super::*;
 /// in valid justfiles, so additional consistency checks and name resolution
 /// are performed by the `Analyzer`, which produces a `Justfile` from an `Ast`.
 #[derive(Debug, Clone)]
-pub(crate) struct Ast<'src> {
-  pub(crate) dropped_comment: Option<Token<'src>>,
-  pub(crate) items: Vec<Item<'src>>,
-  pub(crate) list_features: Vec<(ListFeature, Token<'src>)>,
+pub(crate) struct Ast {
+  pub(crate) dropped_comment: Option<Token>,
+  pub(crate) items: Vec<Item>,
+  pub(crate) list_features: Vec<(ListFeature, Token)>,
   pub(crate) module_path: Modulepath,
   pub(crate) unstable_features: BTreeSet<UnstableFeature>,
   pub(crate) warnings: Vec<Warning>,
   pub(crate) working_directory: Utf8PathBuf,
 }
 
-impl Ast<'_> {
+impl Ast {
   pub(crate) fn indentation(&self) -> Option<Indentation> {
     self.items.iter().find_map(|item| {
       if let Item::Setting(set) = item
@@ -29,7 +29,7 @@ impl Ast<'_> {
   }
 }
 
-impl ColorDisplay for Ast<'_> {
+impl ColorDisplay for Ast {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let mut newlines = 0;
     for (i, item) in self.items.iter().enumerate() {

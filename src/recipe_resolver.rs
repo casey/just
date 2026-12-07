@@ -1,27 +1,27 @@
 use {super::*, CompileErrorKind::*};
 
-pub(crate) struct RecipeResolver<'src: 'run, 'run> {
-  absent_modules: &'run BTreeSet<String>,
-  disabled_recipes: Table<'src, Disabled<'src>>,
-  evaluator: &'run mut Evaluator<'src, 'run>,
-  modulepath: &'run Modulepath,
-  modules: &'run Table<'src, Justfile<'src>>,
-  resolved_recipes: Table<'src, Arc<Recipe<'src>>>,
-  settings: &'run Settings,
-  unresolved_recipes: Table<'src, UnresolvedRecipe<'src>>,
-  variable_resolver: &'run VariableResolver<'src, 'run>,
+pub(crate) struct RecipeResolver<'a> {
+  absent_modules: &'a BTreeSet<String>,
+  disabled_recipes: Table<Disabled>,
+  evaluator: &'a mut Evaluator<'a>,
+  modulepath: &'a Modulepath,
+  modules: &'a Table<Justfile>,
+  resolved_recipes: Table<Arc<Recipe>>,
+  settings: &'a Settings,
+  unresolved_recipes: Table<UnresolvedRecipe>,
+  variable_resolver: &'a VariableResolver<'a>,
 }
 
-impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
+impl<'a> RecipeResolver<'a> {
   pub(crate) fn resolve_recipes(
-    absent_modules: &'run BTreeSet<String>,
-    evaluator: &'run mut Evaluator<'src, 'run>,
-    modulepath: &'run Modulepath,
-    modules: &'run Table<'src, Justfile<'src>>,
-    settings: &'run Settings,
-    unresolved_recipes: Table<'src, UnresolvedRecipe<'src>>,
-    variable_resolver: &'run VariableResolver<'src, 'run>,
-  ) -> CompileResult<'src, (Table<'src, Arc<Recipe<'src>>>, Table<'src, Disabled<'src>>)> {
+    absent_modules: &'a BTreeSet<String>,
+    evaluator: &'a mut Evaluator<'a>,
+    modulepath: &'a Modulepath,
+    modules: &'a Table<Justfile>,
+    settings: &'a Settings,
+    unresolved_recipes: Table<UnresolvedRecipe>,
+    variable_resolver: &'a VariableResolver<'a>,
+  ) -> CompileResult<(Table<Arc<Recipe>>, Table<Disabled>)> {
     let mut resolver = Self {
       absent_modules,
       disabled_recipes: Table::new(),
@@ -43,9 +43,9 @@ impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
 
   fn resolve_recipe(
     &mut self,
-    stack: &mut Vec<&'src str>,
-    recipe: UnresolvedRecipe<'src>,
-  ) -> CompileResult<'src, Resolution<Arc<Recipe<'src>>>> {
+    stack: &mut Vec<String>,
+    recipe: UnresolvedRecipe,
+  ) -> CompileResult<Resolution<Arc<Recipe>>> {
     if let Some(resolved) = self.resolved_recipes.get(recipe.name()) {
       return Ok(Resolution::Resolved(Arc::clone(resolved)));
     }
@@ -54,7 +54,7 @@ impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
       return Ok(Resolution::Disabled(disabled.modules.clone()));
     }
 
-    stack.push(recipe.name());
+    stack.push(recipe.name().into());
 
     let mut dependencies = Vec::new();
     let mut disabled_by = BTreeSet::new();
@@ -64,7 +64,7 @@ impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
         .resolve_dependency(dependency, &recipe, stack)?
         .ok_or_else(|| {
           dependency.recipe.last().error(UnknownDependency {
-            recipe: recipe.name(),
+            recipe: recipe.name().into(),
             unknown: dependency.recipe.clone(),
           })
         })? {
@@ -96,10 +96,10 @@ impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
 
   fn resolve_dependency(
     &mut self,
-    dependency: &UnresolvedDependency<'src>,
-    recipe: &UnresolvedRecipe<'src>,
-    stack: &mut Vec<&'src str>,
-  ) -> CompileResult<'src, Option<Resolution<Arc<Recipe<'src>>>>> {
+    dependency: &UnresolvedDependency,
+    recipe: &UnresolvedRecipe,
+    stack: &mut Vec<String>,
+  ) -> CompileResult<Option<Resolution<Arc<Recipe>>>> {
     let name = dependency.recipe.last().lexeme();
 
     if dependency.recipe.components() > 1 {
@@ -117,16 +117,16 @@ impl<'src: 'run, 'run> RecipeResolver<'src, 'run> {
     } else if let Some(disabled) = self.disabled_recipes.get(name) {
       // recipe is in the current module and has already been disabled
       Ok(Some(Resolution::Disabled(disabled.modules.clone())))
-    } else if stack.contains(&name) {
+    } else if stack.iter().any(|entry| entry == name) {
       // recipe depends on itself
-      stack.push(name);
+      stack.push(name.into());
       Err(
         dependency.recipe.last().error(CircularRecipeDependency {
-          recipe: recipe.name(),
+          recipe: recipe.name().into(),
           circle: stack
             .iter()
-            .skip_while(|name| **name != dependency.recipe.last().lexeme())
-            .copied()
+            .skip_while(|name| *name != dependency.recipe.last().lexeme())
+            .cloned()
             .collect(),
         }),
       )
@@ -151,7 +151,7 @@ mod tests {
     line:   1,
     column: 3,
     width:  1,
-    kind:   CircularRecipeDependency{recipe: "b", circle: vec!["a", "b", "a"]},
+    kind:   CircularRecipeDependency{recipe: "b".into(), circle: vec!["a".into(), "b".into(), "a".into()]},
   }
 
   analysis_error! {
@@ -161,7 +161,7 @@ mod tests {
     line:   0,
     column: 3,
     width:  1,
-    kind:   CircularRecipeDependency{recipe: "a", circle: vec!["a", "a"]},
+    kind:   CircularRecipeDependency{recipe: "a".into(), circle: vec!["a".into(), "a".into()]},
   }
 
   analysis_error! {
@@ -172,7 +172,7 @@ mod tests {
     column: 3,
     width:  1,
     kind:   UnknownDependency{
-      recipe: "a",
+      recipe: "a".into(),
       unknown: Namepath::from(Name::from_identifier(
         Token{
           column: 3,
@@ -180,8 +180,7 @@ mod tests {
           length: 1,
           line: 0,
           offset: 3,
-          path: Utf8Path::new("justfile"),
-          src: "a: b" }))
+          source: Source::test("a: b") }))
     },
   }
 
@@ -192,7 +191,7 @@ mod tests {
     line:   1,
     column: 6,
     width:  5,
-    kind:   UndefinedVariable{variable: "hello"},
+    kind:   UndefinedVariable{variable: "hello".into()},
   }
 
   analysis_error! {
@@ -202,7 +201,7 @@ mod tests {
     line:   3,
     column: 16,
     width:  3,
-    kind:   UndefinedVariable{variable: "lol"},
+    kind:   UndefinedVariable{variable: "lol".into()},
   }
 
   analysis_error! {
@@ -212,7 +211,7 @@ mod tests {
     line:   0,
     column: 4,
     width:  3,
-    kind:   UndefinedVariable{variable: "foo"},
+    kind:   UndefinedVariable{variable: "foo".into()},
   }
 
   analysis_error! {
@@ -222,6 +221,6 @@ mod tests {
     line:   1,
     column: 10,
     width:  3,
-    kind:   UndefinedVariable{variable: "baz"},
+    kind:   UndefinedVariable{variable: "baz".into()},
   }
 }

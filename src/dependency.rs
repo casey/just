@@ -1,13 +1,13 @@
 use super::*;
 
 #[derive(Clone, PartialEq, Debug)]
-pub(crate) struct Dependency<'src> {
-  pub(crate) arguments: Vec<Vec<DependencyArgument<'src>>>,
-  pub(crate) path: Namepath<'src>,
-  pub(crate) recipe: Arc<Recipe<'src>>,
+pub(crate) struct Dependency {
+  pub(crate) arguments: Vec<Vec<DependencyArgument>>,
+  pub(crate) path: Namepath,
+  pub(crate) recipe: Arc<Recipe>,
 }
 
-impl Dependency<'_> {
+impl Dependency {
   pub(crate) fn star(&self) -> Option<usize> {
     self
       .arguments
@@ -16,7 +16,7 @@ impl Dependency<'_> {
   }
 }
 
-impl Serialize for Dependency<'_> {
+impl Serialize for Dependency {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,
@@ -42,7 +42,7 @@ impl Serialize for Dependency<'_> {
   }
 }
 
-impl Display for Dependency<'_> {
+impl Display for Dependency {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.arguments.iter().all(Vec::is_empty) {
       write!(f, "{}", self.path)

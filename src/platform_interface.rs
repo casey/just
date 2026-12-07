@@ -5,7 +5,7 @@ pub(crate) trait PlatformInterface {
   fn convert_native_path(config: &Config, working_directory: &Utf8Path, path: &Utf8Path) -> String;
 
   /// install handler, may only be called once
-  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult<'static>;
+  fn install_signal_handler<T: Fn(Signal) + Send + 'static>(handler: T) -> RunResult;
 
   /// construct command equivalent to running script at `path` with shebang
   /// line `shebang`

@@ -8,13 +8,13 @@ pub(crate) enum Executor<'a> {
 }
 
 impl Executor<'_> {
-  pub(crate) fn command<'src>(
+  pub(crate) fn command(
     &self,
     config: &Config,
     path: &Utf8Path,
-    recipe: &'src str,
+    recipe: &str,
     working_directory: Option<&Utf8Path>,
-  ) -> RunResult<'src, Command> {
+  ) -> RunResult<Command> {
     match self {
       Self::Command(interpreter) => {
         let mut command = Command::resolve(&interpreter.command);
@@ -34,14 +34,14 @@ impl Executor<'_> {
       Self::Shebang(shebang) => {
         // make script executable
         Platform::set_execute_permission(path).map_err(|error| Error::TempdirIo {
-          recipe,
+          recipe: recipe.into(),
           io_error: error,
         })?;
 
         // create command to run script
         Platform::make_shebang_command(config, path, *shebang, working_directory).map_err(
           |output_error| Error::Cygpath {
-            recipe,
+            recipe: recipe.into(),
             output_error,
           },
         )
@@ -75,7 +75,7 @@ impl Executor<'_> {
     )
   }
 
-  pub(crate) fn error<'src>(&self, io_error: io::Error, recipe: &'src str) -> Error<'src> {
+  pub(crate) fn error(&self, io_error: io::Error, recipe: &str) -> Error {
     match self {
       Self::Command(Interpreter { command, arguments }) => {
         let mut command = command.clone();
@@ -88,14 +88,14 @@ impl Executor<'_> {
         Error::Script {
           command,
           io_error,
-          recipe,
+          recipe: recipe.into(),
         }
       }
       Self::Shebang(shebang) => Error::Shebang {
         argument: shebang.argument.map(String::from),
         command: shebang.interpreter.to_owned(),
         io_error,
-        recipe,
+        recipe: recipe.into(),
       },
     }
   }

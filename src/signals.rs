@@ -62,13 +62,13 @@ extern "C" fn handler(signal: libc::c_int) {
   errno.set();
 }
 
-fn fcntl(fd: &OwnedFd, arg: FcntlArg) -> RunResult<'static, libc::c_int> {
+fn fcntl(fd: &OwnedFd, arg: FcntlArg) -> RunResult<libc::c_int> {
   nix::fcntl::fcntl(fd, arg).map_err(|errno| Error::SignalHandlerPipeCloexec {
     io_error: errno.into(),
   })
 }
 
-fn set_cloexec(fd: &OwnedFd) -> RunResult<'static> {
+fn set_cloexec(fd: &OwnedFd) -> RunResult {
   // It would be better to use pipe2(O_CLOEXEC) rather than pipe-then-fcntl,
   // but it isn't supported on all platforms (most notably, not macos) and in
   // the atomicity guarantees that pipe2 provides aren't needed.
@@ -81,7 +81,7 @@ fn set_cloexec(fd: &OwnedFd) -> RunResult<'static> {
 pub(crate) struct Signals(File);
 
 impl Signals {
-  pub(crate) fn new() -> RunResult<'static, Self> {
+  pub(crate) fn new() -> RunResult<Self> {
     let (read, write) = nix::unistd::pipe().map_err(|errno| Error::SignalHandlerPipeOpen {
       io_error: errno.into(),
     })?;

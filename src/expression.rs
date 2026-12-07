@@ -7,36 +7,33 @@ use super::*;
 ///
 /// The parser parses both values and expressions into `Expression`s.
 #[derive(PartialEq, Eq, Debug, Clone, Ord, PartialOrd)]
-pub(crate) enum Expression<'src> {
+pub(crate) enum Expression {
   /// `lhs && rhs`
   And { lhs: Box<Self>, rhs: Box<Self> },
   /// `assert(condition, error)`
   Assert {
     condition: Box<Self>,
     message: Option<Box<Self>>,
-    name: Name<'src>,
+    name: Name,
   },
   /// `contents`
-  Backtick {
-    contents: String,
-    token: Token<'src>,
-  },
+  Backtick { contents: String, token: Token },
   /// `name(arguments)`
   Call {
-    name: Name<'src>,
-    arguments: Vec<Expression<'src>>,
+    name: Name,
+    arguments: Vec<Expression>,
   },
   /// `lhs == rhs`
   Comparison {
     lhs: Box<Self>,
     operator: ConditionalOperator,
     rhs: Box<Self>,
-    token: Token<'src>,
+    token: Token,
   },
   /// `lhs + rhs`
   Concatenation {
     lhs: Box<Self>,
-    operator: Token<'src>,
+    operator: Token,
     rhs: Box<Self>,
   },
   /// `if condition { then } else { otherwise }`
@@ -47,26 +44,26 @@ pub(crate) enum Expression<'src> {
   },
   // `f"format string"`
   FormatString {
-    start: StringLiteral<'src>,
-    expressions: Vec<(Self, StringLiteral<'src>)>,
+    start: StringLiteral,
+    expressions: Vec<(Self, StringLiteral)>,
   },
   /// `(contents)`
   Group { contents: Box<Self> },
   /// `lhs / rhs`
   Join {
     lhs: Option<Box<Self>>,
-    operator: Token<'src>,
+    operator: Token,
     rhs: Box<Self>,
   },
   /// `[a, b, c]`
   List {
-    elements: Vec<Expression<'src>>,
-    open: Token<'src>,
+    elements: Vec<Expression>,
+    open: Token,
   },
   /// `lhs ++ rhs`
   ListConcatenation {
     lhs: Box<Self>,
-    operator: Token<'src>,
+    operator: Token,
     rhs: Box<Self>,
   },
   /// `!operand`
@@ -74,23 +71,20 @@ pub(crate) enum Expression<'src> {
   /// `lhs || rhs`
   Or { lhs: Box<Self>, rhs: Box<Self> },
   /// `"string_literal"` or `'string_literal'`
-  StringLiteral { string_literal: StringLiteral<'src> },
+  StringLiteral { string_literal: StringLiteral },
   /// `variable`
-  Variable {
-    name: Name<'src>,
-    number: Option<Number>,
-  },
+  Variable { name: Name, number: Option<Number> },
 }
 
-impl<'src> Expression<'src> {
-  pub(crate) fn references<'a>(&'a self) -> References<'a, 'src> {
+impl Expression {
+  pub(crate) fn references(&self) -> References<'_> {
     References::new(self)
   }
 
   pub(crate) fn resolve_variables(
     &mut self,
-    context: Option<&ExpressionContext<'src>>,
-    bindings: &HashMap<&'src str, Number>,
+    context: Option<&ExpressionContext>,
+    bindings: &HashMap<String, Number>,
   ) {
     match self {
       Self::And { lhs, rhs }
@@ -154,7 +148,7 @@ impl<'src> Expression<'src> {
   }
 }
 
-impl Display for Expression<'_> {
+impl Display for Expression {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     match self {
       Self::And { lhs, rhs } => write!(f, "{lhs} && {rhs}"),
@@ -232,7 +226,7 @@ impl Display for Expression<'_> {
   }
 }
 
-impl Serialize for Expression<'_> {
+impl Serialize for Expression {
   fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   where
     S: Serializer,

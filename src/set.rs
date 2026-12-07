@@ -1,19 +1,19 @@
 use super::*;
 
 #[derive(Debug, Clone)]
-pub(crate) struct Set<'src> {
-  pub(crate) attributes: AttributeSet<'src>,
-  pub(crate) name: Name<'src>,
-  pub(crate) value: Setting<'src>,
+pub(crate) struct Set {
+  pub(crate) attributes: AttributeSet,
+  pub(crate) name: Name,
+  pub(crate) value: Setting,
 }
 
-impl<'src> Keyed<'src> for Set<'src> {
-  fn key(&self) -> &'src str {
+impl Keyed for Set {
+  fn key(&self) -> &str {
     self.name.lexeme()
   }
 }
 
-impl Display for Set<'_> {
+impl Display for Set {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.value.is_default() {
       write!(f, "set {}", self.name)

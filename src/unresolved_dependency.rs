@@ -1,18 +1,18 @@
 use super::*;
 
 #[derive(PartialEq, Debug, Clone)]
-pub(crate) struct UnresolvedDependency<'src> {
-  pub(crate) arguments: Vec<DependencyArgument<'src>>,
-  pub(crate) recipe: Namepath<'src>,
+pub(crate) struct UnresolvedDependency {
+  pub(crate) arguments: Vec<DependencyArgument>,
+  pub(crate) recipe: Namepath,
 }
 
-impl UnresolvedDependency<'_> {
+impl UnresolvedDependency {
   pub(crate) fn starred(&self) -> bool {
     self.arguments.iter().any(|argument| argument.starred)
   }
 }
 
-impl Display for UnresolvedDependency<'_> {
+impl Display for UnresolvedDependency {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
     if self.arguments.is_empty() {
       write!(f, "{}", self.recipe)

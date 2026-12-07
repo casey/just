@@ -385,7 +385,7 @@ impl Config {
     &self,
     justfile: &Justfile,
     unstable_feature: UnstableFeature,
-  ) -> RunResult<'static> {
+  ) -> RunResult {
     if self.unstable || justfile.settings.unstable {
       Ok(())
     } else {

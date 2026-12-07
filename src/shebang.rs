@@ -1,13 +1,13 @@
 use super::*;
 
 #[derive(Copy, Clone, Serialize)]
-pub(crate) struct Shebang<'line> {
-  pub(crate) argument: Option<&'line str>,
-  pub(crate) interpreter: &'line str,
+pub(crate) struct Shebang<'a> {
+  pub(crate) argument: Option<&'a str>,
+  pub(crate) interpreter: &'a str,
 }
 
-impl<'line> Shebang<'line> {
-  pub(crate) fn new(line: &'line str) -> Option<Self> {
+impl<'a> Shebang<'a> {
+  pub(crate) fn new(line: &'a str) -> Option<Self> {
     let mut pieces = line
       .strip_prefix("#!")?
       .lines()

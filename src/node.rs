@@ -1,14 +1,14 @@
 use super::*;
 
 /// Methods common to all AST nodes. Currently only used in parser unit tests.
-pub(crate) trait Node<'src> {
+pub(crate) trait Node {
   /// Construct an untyped tree of atoms representing this Node. This function,
   /// and `Tree` type, are only used in parser unit tests.
-  fn tree(&self) -> Tree<'src>;
+  fn tree(&self) -> Tree;
 }
 
-impl<'src> Node<'src> for Ast<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Ast {
+  fn tree(&self) -> Tree {
     Tree::atom("justfile")
       .extend(
         self
@@ -21,8 +21,8 @@ impl<'src> Node<'src> for Ast<'src> {
   }
 }
 
-impl<'src> Node<'src> for Item<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Item {
+  fn tree(&self) -> Tree {
     match self {
       Self::Alias(alias) => alias.tree(),
       Self::Assignment(assignment) => assignment.tree(),
@@ -79,8 +79,8 @@ impl<'src> Node<'src> for Item<'src> {
   }
 }
 
-impl<'src> Node<'src> for Namepath<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Namepath {
+  fn tree(&self) -> Tree {
     match self.components() {
       1 => Tree::atom(self.last().lexeme()),
       _ => Tree::list(
@@ -92,8 +92,8 @@ impl<'src> Node<'src> for Namepath<'src> {
   }
 }
 
-impl<'src> Node<'src> for Alias<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Alias {
+  fn tree(&self) -> Tree {
     let target = self.target.tree();
 
     Tree::atom(Keyword::Alias.lexeme())
@@ -102,8 +102,8 @@ impl<'src> Node<'src> for Alias<'src> {
   }
 }
 
-impl<'src> Node<'src> for Assignment<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Assignment {
+  fn tree(&self) -> Tree {
     if self.export {
       Tree::atom("assignment")
         .push("#")
@@ -116,8 +116,8 @@ impl<'src> Node<'src> for Assignment<'src> {
   }
 }
 
-impl<'src> Node<'src> for Expression<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Expression {
+  fn tree(&self) -> Tree {
     match self {
       Self::And { lhs, rhs } => Tree::atom("&&").push(lhs.tree()).push(rhs.tree()),
       Self::Assert {
@@ -193,8 +193,8 @@ impl<'src> Node<'src> for Expression<'src> {
   }
 }
 
-impl<'src> Node<'src> for UnresolvedRecipe<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for UnresolvedRecipe {
+  fn tree(&self) -> Tree {
     let mut t = Tree::atom("recipe");
 
     if self.quiet {
@@ -261,8 +261,8 @@ impl<'src> Node<'src> for UnresolvedRecipe<'src> {
   }
 }
 
-impl<'src> Node<'src> for Parameter<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Parameter {
+  fn tree(&self) -> Tree {
     let mut children = vec![Tree::atom(self.name.lexeme())];
 
     if let Some(default) = &self.default {
@@ -273,14 +273,14 @@ impl<'src> Node<'src> for Parameter<'src> {
   }
 }
 
-impl<'src> Node<'src> for Line<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Line {
+  fn tree(&self) -> Tree {
     Tree::list(self.fragments.iter().map(Node::tree))
   }
 }
 
-impl<'src> Node<'src> for Fragment<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Fragment {
+  fn tree(&self) -> Tree {
     match self {
       Self::Text { token } => Tree::string(token.lexeme()),
       Self::Interpolation { expression } => Tree::List(vec![expression.tree()]),
@@ -288,8 +288,8 @@ impl<'src> Node<'src> for Fragment<'src> {
   }
 }
 
-impl<'src> Node<'src> for Set<'src> {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Set {
+  fn tree(&self) -> Tree {
     let mut set = Tree::atom(Keyword::Set.lexeme());
     set.push_mut(self.name.lexeme().replace('-', "_"));
 
@@ -341,14 +341,14 @@ impl<'src> Node<'src> for Set<'src> {
   }
 }
 
-impl<'src> Node<'src> for Warning {
-  fn tree(&self) -> Tree<'src> {
+impl Node for Warning {
+  fn tree(&self) -> Tree {
     unreachable!()
   }
 }
 
-impl<'src> Node<'src> for str {
-  fn tree(&self) -> Tree<'src> {
+impl Node for str {
+  fn tree(&self) -> Tree {
     Tree::atom("comment").push(["\"", self, "\""].concat())
   }
 }

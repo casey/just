@@ -37,7 +37,7 @@ pub(crate) struct Positional {
 }
 
 impl Positional {
-  pub(crate) fn from_values<'values>(values: impl IntoIterator<Item = &'values str>) -> Self {
+  pub(crate) fn from_values<'a>(values: impl IntoIterator<Item = &'a str>) -> Self {
     let mut overrides = Vec::new();
     let mut search_directory = None;
     let mut arguments = Vec::new();

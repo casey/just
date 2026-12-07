@@ -8,7 +8,7 @@ pub(crate) struct SignalHandler {
 }
 
 impl SignalHandler {
-  pub(crate) fn install(verbosity: Verbosity) -> RunResult<'static> {
+  pub(crate) fn install(verbosity: Verbosity) -> RunResult {
     let mut instance = Self::instance();
     instance.verbosity = verbosity;
     if !instance.initialized {

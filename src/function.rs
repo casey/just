@@ -47,13 +47,13 @@ impl Function {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) struct Context<'src: 'run, 'run> {
-  pub(crate) env: &'run BTreeMap<String, String>,
-  pub(crate) execution_context: &'run ExecutionContext<'src, 'run>,
+pub(crate) struct Context<'a> {
+  pub(crate) env: &'a BTreeMap<String, String>,
+  pub(crate) execution_context: &'a ExecutionContext<'a>,
   pub(crate) is_dependency: bool,
-  pub(crate) name: Name<'src>,
-  pub(crate) recipe: Option<Name<'src>>,
-  pub(crate) scope: &'run Scope<'src, 'run>,
+  pub(crate) name: &'a Name,
+  pub(crate) recipe: Option<&'a Name>,
+  pub(crate) scope: &'a Scope<'a>,
 }
 
 pub(crate) fn get(name: &str) -> Option<Function> {
@@ -558,7 +558,7 @@ fn read(context: Context, filename: &str) -> StringResult {
 fn recipe_name(context: Context) -> StringResult {
   context
     .recipe
-    .map(|name| name.lexeme().into())
+    .map(ToString::to_string)
     .ok_or_else(|| "`recipe_name()` can only be used within a recipe".into())
 }
 
@@ -649,7 +649,7 @@ fn source_directory(context: Context) -> StringResult {
       .justfile
       .parent()
       .unwrap()
-      .join(context.name.token.path)
+      .join(&context.name.token.source.path)
       .parent()
       .unwrap()
       .as_str()
@@ -665,7 +665,7 @@ fn source_file(context: Context) -> StringResult {
       .justfile
       .parent()
       .unwrap()
-      .join(context.name.token.path)
+      .join(&context.name.token.source.path)
       .into_string(),
   )
 }

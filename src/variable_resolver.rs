@@ -1,20 +1,20 @@
 use {super::*, CompileErrorKind::*};
 
-pub(crate) struct VariableResolver<'src: 'run, 'run> {
-  assignments: &'run Table<'src, Assignment<'src>>,
-  bindings: HashMap<&'src str, Number>,
-  evaluated: BTreeSet<&'src str>,
-  evaluation_order: Vec<Name<'src>>,
-  functions: &'run Table<'src, FunctionDefinition<'src>>,
-  overrides: &'run HashMap<Number, String>,
-  stack: Vec<&'src str>,
+pub(crate) struct VariableResolver<'a> {
+  assignments: &'a Table<Assignment>,
+  bindings: HashMap<String, Number>,
+  evaluated: BTreeSet<&'a str>,
+  evaluation_order: Vec<Name>,
+  functions: &'a Table<FunctionDefinition>,
+  overrides: &'a HashMap<Number, String>,
+  stack: Vec<&'a str>,
 }
 
-impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
+impl<'a> VariableResolver<'a> {
   pub(crate) fn resolve_assignments(
-    assignments: &mut Table<'src, Assignment<'src>>,
-    functions: &mut Table<'src, FunctionDefinition<'src>>,
-  ) -> CompileResult<'src, (HashMap<&'src str, Number>, Vec<Name<'src>>)> {
+    assignments: &mut Table<Assignment>,
+    functions: &mut Table<FunctionDefinition>,
+  ) -> CompileResult<(HashMap<String, Number>, Vec<Name>)> {
     let overrides = HashMap::new();
 
     let evaluation_order = {
@@ -45,13 +45,13 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     let bindings = constants()
       .keys()
       .enumerate()
-      .map(|(i, key)| (*key, Numerator::constant(i)))
+      .map(|(i, key)| ((*key).into(), Numerator::constant(i)))
       .chain(
         assignments
           .values()
-          .map(|assignment| (assignment.name.lexeme(), assignment.number)),
+          .map(|assignment| (assignment.name.to_string(), assignment.number)),
       )
-      .collect::<HashMap<&'src str, Number>>();
+      .collect::<HashMap<String, Number>>();
 
     for assignment in assignments.values_mut() {
       assignment.value.resolve_variables(None, &bindings);
@@ -67,10 +67,10 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
   }
 
   pub(crate) fn new(
-    assignments: &'run Table<'src, Assignment<'src>>,
-    bindings: HashMap<&'src str, Number>,
-    functions: &'run Table<'src, FunctionDefinition<'src>>,
-    overrides: &'run HashMap<Number, String>,
+    assignments: &'a Table<Assignment>,
+    bindings: HashMap<String, Number>,
+    functions: &'a Table<FunctionDefinition>,
+    overrides: &'a HashMap<Number, String>,
   ) -> Self {
     Self {
       assignments,
@@ -85,10 +85,10 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
 
   pub(crate) fn resolve_expression(
     &self,
-    expression: &mut Expression<'src>,
-    context: &ExpressionContext<'src>,
+    expression: &mut Expression,
+    context: &ExpressionContext,
     references: &mut HashSet<Number>,
-  ) -> CompileResult<'src> {
+  ) -> CompileResult {
     for reference in expression.references() {
       match reference {
         Reference::Call { name, arguments } => self.resolve_call(name, arguments)?,
@@ -98,7 +98,9 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
             && !self.assignments.contains_key(name)
             && !constants().contains_key(name)
           {
-            return Err(variable.error(UndefinedVariable { variable: name }));
+            return Err(variable.error(UndefinedVariable {
+              variable: name.into(),
+            }));
           }
         }
       }
@@ -111,12 +113,12 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     Ok(())
   }
 
-  pub(crate) fn collect_references(
-    &self,
-    expression: &Expression<'src>,
-    context: &ExpressionContext<'src>,
+  pub(crate) fn collect_references<'b>(
+    &'b self,
+    expression: &'b Expression,
+    context: &ExpressionContext,
     references: &mut HashSet<Number>,
-    visited: &mut HashSet<&'src str>,
+    visited: &mut HashSet<&'b str>,
   ) {
     for reference in expression.references() {
       match reference {
@@ -150,7 +152,7 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     }
   }
 
-  pub(crate) fn resolve_call(&self, name: Name<'src>, arguments: usize) -> CompileResult<'src> {
+  pub(crate) fn resolve_call(&self, name: &Name, arguments: usize) -> CompileResult {
     let function = name.lexeme();
 
     let expected = if let Some(function) = self.functions.get(function) {
@@ -158,21 +160,23 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     } else if let Some(function) = function::get(function) {
       function.expected_arguments()
     } else {
-      return Err(name.error(UndefinedFunction { function }));
+      return Err(name.error(UndefinedFunction {
+        function: function.into(),
+      }));
     };
 
     if !expected.contains(&arguments) {
       return Err(name.error(FunctionArgumentCountMismatch {
         arguments,
         expected,
-        function,
+        function: function.into(),
       }));
     }
 
     Ok(())
   }
 
-  fn resolve_assignment(&mut self, assignment: &Assignment<'src>) -> CompileResult<'src> {
+  fn resolve_assignment(&mut self, assignment: &'a Assignment) -> CompileResult {
     let name = assignment.name.lexeme();
 
     if self.evaluated.contains(name) {
@@ -189,7 +193,7 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
 
     self.evaluated.insert(name);
 
-    self.evaluation_order.push(assignment.name);
+    self.evaluation_order.push(assignment.name.clone());
 
     self.stack.pop();
 
@@ -198,9 +202,9 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
 
   fn resolve_reference(
     &mut self,
-    context: &ExpressionContext<'src>,
-    reference: Reference<'src>,
-  ) -> CompileResult<'src> {
+    context: &ExpressionContext,
+    reference: Reference<'a>,
+  ) -> CompileResult {
     match reference {
       Reference::Call { name, arguments } => {
         self.resolve_call(name, arguments)?;
@@ -210,7 +214,7 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     }
   }
 
-  fn resolve_function_variables(&mut self, root: &'src str) -> CompileResult<'src> {
+  fn resolve_function_variables(&mut self, root: &'a str) -> CompileResult {
     let functions = self.functions;
 
     let mut visited = BTreeSet::new();
@@ -240,11 +244,7 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
     Ok(())
   }
 
-  fn resolve_variable(
-    &mut self,
-    context: &ExpressionContext<'src>,
-    variable: Name<'src>,
-  ) -> CompileResult<'src> {
+  fn resolve_variable(&mut self, context: &ExpressionContext, variable: &'a Name) -> CompileResult {
     let name = variable.lexeme();
 
     if context.lookup(name).is_some() {
@@ -261,12 +261,12 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
         self.assignments[name]
           .name
           .error(CircularVariableDependency {
-            variable: name,
+            variable: name.into(),
             circle: self
               .stack
               .iter()
               .skip_while(|variable| **variable != name)
-              .copied()
+              .map(|variable| (*variable).into())
               .collect(),
           }),
       );
@@ -280,7 +280,9 @@ impl<'src: 'run, 'run> VariableResolver<'src, 'run> {
       return Ok(());
     }
 
-    Err(variable.error(UndefinedVariable { variable: name }))
+    Err(variable.error(UndefinedVariable {
+      variable: name.into(),
+    }))
   }
 }
 
@@ -295,7 +297,7 @@ mod tests {
     line:   0,
     column: 0,
     width:  1,
-    kind:   CircularVariableDependency { variable: "a", circle: vec!["a", "b", "a"] },
+    kind:   CircularVariableDependency { variable: "a".into(), circle: vec!["a".into(), "b".into(), "a".into()] },
   }
 
   analysis_error! {
@@ -305,7 +307,7 @@ mod tests {
     line:   0,
     column: 0,
     width:  1,
-    kind:   CircularVariableDependency { variable: "a", circle: vec!["a", "a"] },
+    kind:   CircularVariableDependency { variable: "a".into(), circle: vec!["a".into(), "a".into()] },
   }
 
   analysis_error! {
@@ -315,7 +317,7 @@ mod tests {
     line:   0,
     column: 0,
     width:  1,
-    kind:   CircularVariableDependency { variable: "a", circle: vec!["a", "a"] },
+    kind:   CircularVariableDependency { variable: "a".into(), circle: vec!["a".into(), "a".into()] },
   }
 
   analysis_error! {
@@ -325,7 +327,7 @@ mod tests {
     line:   0,
     column: 0,
     width:  1,
-    kind:   CircularVariableDependency { variable: "a", circle: vec!["a", "a"] },
+    kind:   CircularVariableDependency { variable: "a".into(), circle: vec!["a".into(), "a".into()] },
   }
 
   analysis_error! {
@@ -335,7 +337,7 @@ mod tests {
     line:   0,
     column: 0,
     width:  3,
-    kind:   CircularVariableDependency { variable: "HEX", circle: vec!["HEX", "HEX"] },
+    kind:   CircularVariableDependency { variable: "HEX".into(), circle: vec!["HEX".into(), "HEX".into()] },
   }
 
   analysis_error! {
@@ -345,7 +347,7 @@ mod tests {
     line:   1,
     column: 0,
     width:  3,
-    kind:   CircularVariableDependency { variable: "HEX", circle: vec!["HEX", "x", "HEX"] },
+    kind:   CircularVariableDependency { variable: "HEX".into(), circle: vec!["HEX".into(), "x".into(), "HEX".into()] },
   }
 
   #[test]
@@ -360,7 +362,7 @@ mod tests {
     line:   0,
     column: 5,
     width:  2,
-    kind:   UndefinedVariable { variable: "yy" },
+    kind:   UndefinedVariable { variable: "yy".into() },
   }
 
   analysis_error! {
@@ -370,7 +372,7 @@ mod tests {
     line:   0,
     column: 13,
     width:  2,
-    kind:   UndefinedVariable { variable: "yy" },
+    kind:   UndefinedVariable { variable: "yy".into() },
   }
 
   analysis_error! {
@@ -380,7 +382,7 @@ mod tests {
     line:   0,
     column: 24,
     width:  2,
-    kind:   UndefinedVariable { variable: "yy" },
+    kind:   UndefinedVariable { variable: "yy".into() },
   }
 
   analysis_error! {
@@ -390,6 +392,6 @@ mod tests {
     line:   0,
     column: 31,
     width:  2,
-    kind:   UndefinedVariable { variable: "yy" },
+    kind:   UndefinedVariable { variable: "yy".into() },
   }
 }

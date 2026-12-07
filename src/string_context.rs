@@ -1,36 +1,27 @@
 use super::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum StringContext<'src> {
-  EnvKey(Name<'src>),
-  Function(Name<'src>),
-  Setting(Name<'src>),
-  TimestampAttribute(Name<'src>),
-  WorkingDirectoryAttribute(Name<'src>),
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct StringContext {
+  pub(crate) kind: StringContextKind,
+  pub(crate) name: Name,
 }
 
-impl<'src> StringContext<'src> {
-  pub(crate) fn token(&self) -> Token<'src> {
-    match self {
-      Self::EnvKey(name)
-      | Self::Function(name)
-      | Self::Setting(name)
-      | Self::TimestampAttribute(name)
-      | Self::WorkingDirectoryAttribute(name) => name.token,
-    }
+impl StringContext {
+  pub(crate) fn token(&self) -> &Token {
+    &self.name.token
   }
 }
 
-impl Display for StringContext<'_> {
+impl Display for StringContext {
   fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-    match self {
-      Self::EnvKey(_) => write!(f, "used as `env` attribute name"),
-      Self::Function(name) => write!(f, "passed to `{name}()`"),
-      Self::Setting(name) => write!(f, "assigned to `{name}` setting"),
-      Self::TimestampAttribute(_) => {
+    match self.kind {
+      StringContextKind::EnvKey => write!(f, "used as `env` attribute name"),
+      StringContextKind::Function => write!(f, "passed to `{}()`", self.name),
+      StringContextKind::Setting => write!(f, "assigned to `{}` setting", self.name),
+      StringContextKind::TimestampAttribute => {
         write!(f, "used as a `[timestamp]` attribute")
       }
-      Self::WorkingDirectoryAttribute(_) => {
+      StringContextKind::WorkingDirectoryAttribute => {
         write!(f, "used as a `[working-directory]` attribute")
       }
     }

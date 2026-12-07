@@ -13,7 +13,7 @@ impl Cache {
     config: &Config,
     key: CacheKey,
     outputs: BTreeMap<String, Utf8PathBuf>,
-  ) -> RunResult<'static, CacheStatus> {
+  ) -> RunResult<CacheStatus> {
     let hash = Hash::json(&key).map_err(|source| Error::CacheKeySerialize { source })?;
 
     let path = self.entry(hash)?;
@@ -88,7 +88,7 @@ impl Cache {
     }
   }
 
-  fn entry(&self, key: Hash) -> RunResult<'static, Utf8PathBuf> {
+  fn entry(&self, key: Hash) -> RunResult<Utf8PathBuf> {
     let mut initialized = self.initialized.lock().unwrap();
 
     if !*initialized {
@@ -102,7 +102,7 @@ impl Cache {
   pub(crate) fn inputs(
     value: Value,
     working_directory: &Utf8Path,
-  ) -> RunResult<'static, BTreeMap<String, Hash>> {
+  ) -> RunResult<BTreeMap<String, Hash>> {
     let mut inputs = BTreeMap::new();
 
     for input in value {
@@ -124,7 +124,7 @@ impl Cache {
 
   pub(crate) fn outputs(
     paths: &BTreeMap<String, Utf8PathBuf>,
-  ) -> RunResult<'static, BTreeMap<String, Option<CacheOutput>>> {
+  ) -> RunResult<BTreeMap<String, Option<CacheOutput>>> {
     let mut outputs = BTreeMap::new();
 
     for (name, path) in paths {

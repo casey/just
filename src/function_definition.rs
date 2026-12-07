@@ -1,15 +1,15 @@
 use super::*;
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct FunctionDefinition<'src> {
-  pub(crate) attributes: AttributeSet<'src>,
-  pub(crate) body: Expression<'src>,
-  pub(crate) name: Name<'src>,
-  pub(crate) parameters: Vec<(Name<'src>, Number)>,
+pub(crate) struct FunctionDefinition {
+  pub(crate) attributes: AttributeSet,
+  pub(crate) body: Expression,
+  pub(crate) name: Name,
+  pub(crate) parameters: Vec<(Name, Number)>,
 }
 
-impl<'src> Keyed<'src> for FunctionDefinition<'src> {
-  fn key(&self) -> &'src str {
+impl Keyed for FunctionDefinition {
+  fn key(&self) -> &str {
     self.name.lexeme()
   }
 }

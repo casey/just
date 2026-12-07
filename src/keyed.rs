@@ -1,31 +1,28 @@
 use super::*;
 
-pub(crate) trait Keyed<'key> {
-  fn key(&self) -> &'key str;
+pub(crate) trait Keyed {
+  fn key(&self) -> &str;
 }
 
-impl<'key, T: Keyed<'key>> Keyed<'key> for Arc<T> {
-  fn key(&self) -> &'key str {
+impl<T: Keyed> Keyed for Arc<T> {
+  fn key(&self) -> &str {
     self.as_ref().key()
   }
 }
 
-pub(crate) fn serialize<'src, S, K>(keyed: &K, serializer: S) -> Result<S::Ok, S::Error>
+pub(crate) fn serialize<S, K>(keyed: &K, serializer: S) -> Result<S::Ok, S::Error>
 where
   S: Serializer,
-  K: Keyed<'src>,
+  K: Keyed,
 {
   serializer.serialize_str(keyed.key())
 }
 
 #[allow(clippy::ref_option)]
-pub(crate) fn serialize_option<'src, S, K>(
-  recipe: &Option<K>,
-  serializer: S,
-) -> Result<S::Ok, S::Error>
+pub(crate) fn serialize_option<S, K>(recipe: &Option<K>, serializer: S) -> Result<S::Ok, S::Error>
 where
   S: Serializer,
-  K: Keyed<'src>,
+  K: Keyed,
 {
   match recipe {
     None => serializer.serialize_none(),

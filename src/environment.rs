@@ -41,10 +41,9 @@ impl Environment {
 
     for binding in scope.bindings() {
       if (binding.export || (settings.export && !binding.prelude)) && !binding.value.is_empty() {
-        self.variables.insert(
-          binding.name.lexeme().to_string(),
-          Some(binding.value.join()),
-        );
+        self
+          .variables
+          .insert(binding.name.to_string(), Some(binding.value.join()));
       }
     }
   }
