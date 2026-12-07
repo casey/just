@@ -168,9 +168,14 @@ pub(crate) enum Error<'src> {
     recipe: &'src str,
     switch: Switch,
   },
-  FormatCheckFoundDiff,
+  FormatDiff {
+    file: Option<Utf8PathBuf>,
+  },
   FormatDroppedComment {
     token: Token<'src>,
+  },
+  FormatFiles {
+    count: usize,
   },
   FunctionCall {
     function: Name<'src>,
@@ -812,11 +817,22 @@ impl ColorDisplay for Error<'_> {
       FlagWithValue { recipe, switch } => {
         write!(f, "recipe `{recipe}` flag `{switch}` does not take value")?;
       }
-      FormatCheckFoundDiff => {
-        write!(f, "formatted justfile differs from original")?;
+      FormatDiff { file } => {
+        if let Some(file) = file {
+          write!(f, "formatted file `{file}` differs from original")?;
+        } else {
+          write!(f, "formatted justfile differs from original")?;
+        }
       }
       FormatDroppedComment { .. } => {
         write!(f, "formatting would drop comment")?;
+      }
+      FormatFiles { count } => {
+        write!(
+          f,
+          "formatting failed for {}",
+          Count::numbered("file", count)
+        )?;
       }
       FunctionCall { message, .. } => {
         write!(f, "{message}")?;

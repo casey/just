@@ -86,11 +86,7 @@ fn check_found_diff() {
         +x := ``
       ",
     )
-    .stderr(
-      "
-        error: formatted justfile differs from original
-      ",
-    )
+    .stderr_regex("error: formatted file `.*justfile` differs from original\n")
     .failure();
 }
 
@@ -137,7 +133,7 @@ fn check_diff_color() {
         .arg("--color")
         .arg("always")
         .stdout("\n    \u{1b}[31m-x:=``\n    \u{1b}[0m\u{1b}[32m+x := ``\n    \u{1b}[0m")
-        .stderr("\n    \u{1b}[1;31merror\u{1b}[0m: \u{1b}[1mformatted justfile differs from original\u{1b}[0m\n  ")
+        .stderr_regex("\u{1b}\\[1;31merror\u{1b}\\[0m: \u{1b}\\[1mformatted file `.*justfile` differs from original\u{1b}\\[0m\n")
         .failure();
 }
 
@@ -1550,11 +1546,7 @@ fn indentation_check_with_custom() {
     .args(["--fmt", "--check", "--indentation", "  "])
     .justfile("foo:\n    echo bar\n")
     .stdout(" foo:\n-    echo bar\n+  echo bar\n")
-    .stderr(
-      "
-        error: formatted justfile differs from original
-      ",
-    )
+    .stderr_regex("error: formatted file `.*justfile` differs from original\n")
     .failure();
 }
 
@@ -2068,6 +2060,56 @@ fn format_files_check() {
     .write("foo", "")
     .args(["--fmt-files", "foo", "--check"])
     .success();
+}
+
+#[test]
+fn format_files_continues_after_error() {
+  Test::new()
+    .write("foo", "x :=")
+    .write("bar", "y:=``\n")
+    .args(["--fmt-files", "foo", "bar", "--check"])
+    .stdout(
+      "
+        -y:=``
+        +y := ``
+      ",
+    )
+    .stderr(
+      "
+        error: expected backtick, '!', '[', identifier, '(', '/', or string, but found end of file
+         ——▶ foo:1:5
+          │
+        1 │ x :=
+          │     ^
+        error: formatted file `bar` differs from original
+        error: formatting failed for 2 files
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn format_files_check_quiet() {
+  Test::new()
+    .write("foo", "x:=``\n")
+    .write("bar", "y:=``\n")
+    .args(["--fmt-files", "foo", "bar", "--check", "--quiet"])
+    .failure();
+}
+
+#[test]
+fn format_files_single_file_error() {
+  Test::new()
+    .write("foo", "x:=``\n")
+    .args(["--fmt-files", "foo", "--check"])
+    .stdout(
+      "
+        -x:=``
+        +x := ``
+      ",
+    )
+    .stderr("error: formatted file `foo` differs from original\n")
+    .failure();
 }
 
 #[test]
