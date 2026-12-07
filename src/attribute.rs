@@ -182,8 +182,8 @@ impl Attribute {
     if kind.accepts_expressions() {
       if let Some((_name, (key, _literal))) = keyword_arguments.pop_first() {
         return Err(key.error(CompileErrorKind::UnknownAttributeKey {
-          attribute: name.lexeme().into(),
-          key: key.lexeme().into(),
+          attribute: name.to_string(),
+          key: key.to_string(),
         }));
       }
 
@@ -285,8 +285,8 @@ impl Attribute {
 
     if let Some((_name, (key, _literal))) = keyword_arguments.pop_first() {
       return Err(key.error(CompileErrorKind::UnknownAttributeKey {
-        attribute: name.lexeme().into(),
-        key: key.lexeme().into(),
+        attribute: name.to_string(),
+        key: key.to_string(),
       }));
     }
 

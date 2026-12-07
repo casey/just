@@ -21,7 +21,7 @@ impl ColorDisplay for Warning {
 
     if let Some(token) = self.context() {
       writeln!(f)?;
-      write!(f, "{}", token.color_display(color))?;
+      token.fmt_context(f, color)?;
     }
 
     Ok(())

@@ -122,7 +122,7 @@ impl<'a> Analyzer<'a> {
                 module_docs.push((name.lexeme(), expression.clone()));
               }
             } else if *optional {
-              absent_modules.insert(name.lexeme().to_string());
+              absent_modules.insert(name.to_string());
             }
           }
           Item::Newline => {}
@@ -135,9 +135,9 @@ impl<'a> Analyzer<'a> {
             self.sets.insert(set.clone());
           }
           Item::Unexport { name, .. } => {
-            if !self.unexports.insert(name.lexeme().to_string()) {
+            if !self.unexports.insert(name.to_string()) {
               return Err(name.error(DuplicateUnexport {
-                variable: name.lexeme().into(),
+                variable: name.to_string(),
               }));
             }
           }
@@ -193,7 +193,7 @@ impl<'a> Analyzer<'a> {
         if !parameters.insert(parameter.lexeme()) {
           return Err(parameter.error(DuplicateFunctionParameter {
             function: name.into(),
-            parameter: parameter.lexeme().into(),
+            parameter: parameter.to_string(),
           }));
         }
       }
@@ -351,7 +351,7 @@ impl<'a> Analyzer<'a> {
           if let Some(attribute) = recipe.attributes.get(attribute) {
             return Err(recipe.name.error(InvalidShellRecipeAttribute {
               attribute: Box::new(attribute.clone()),
-              recipe: recipe.name.lexeme().into(),
+              recipe: recipe.name.to_string(),
             }));
           }
         }
@@ -410,7 +410,7 @@ impl<'a> Analyzer<'a> {
         }
       } else {
         return Err(alias.name.error(UnknownAliasTarget {
-          alias: alias.name.lexeme().into(),
+          alias: alias.name.to_string(),
           target: alias.target,
         }));
       }
@@ -443,7 +443,7 @@ impl<'a> Analyzer<'a> {
             recipe
           };
           return Err(recipe.name.error(CompileErrorKind::DuplicateDefault {
-            recipe: recipe.name.lexeme().into(),
+            recipe: recipe.name.to_string(),
           }));
         }
 
@@ -511,7 +511,7 @@ impl<'a> Analyzer<'a> {
       return Err(redefinition.token.error(Redefinition {
         first_type,
         second_type,
-        name: name.lexeme().into(),
+        name: name.to_string(),
         first: original.line,
       }));
     }
@@ -528,8 +528,8 @@ impl<'a> Analyzer<'a> {
     for parameter in &recipe.parameters {
       if parameters.contains(parameter.name.lexeme()) {
         return Err(parameter.name.error(DuplicateParameter {
-          recipe: recipe.name.lexeme().into(),
-          parameter: parameter.name.lexeme().into(),
+          recipe: recipe.name.to_string(),
+          parameter: parameter.name.to_string(),
         }));
       }
 
@@ -543,7 +543,7 @@ impl<'a> Analyzer<'a> {
             .name
             .token
             .error(RequiredParameterFollowsDefaultParameter {
-              parameter: parameter.name.lexeme().into(),
+              parameter: parameter.name.to_string(),
             }),
         );
       }
@@ -555,7 +555,7 @@ impl<'a> Analyzer<'a> {
   fn analyze_set(&self, set: &Set) -> CompileResult {
     if let Some(original) = self.sets.get(set.name.lexeme()) {
       return Err(set.name.error(DuplicateSet {
-        setting: original.name.lexeme().into(),
+        setting: original.name.to_string(),
         first: original.name.line,
       }));
     }

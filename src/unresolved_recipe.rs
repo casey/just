@@ -236,7 +236,7 @@ impl UnresolvedRecipe {
 
     let mut recipe_path = modulepath.clone();
 
-    recipe_path.components.push(self.name.lexeme().into());
+    recipe_path.components.push(self.name.to_string());
 
     Ok(Recipe {
       attributes,

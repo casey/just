@@ -60,7 +60,7 @@ impl Resolution<Modulepath> {
       let module = modules.get(component.lexeme())?;
       modules = &module.modules;
       absent = &module.absent_modules;
-      walked.push(component.lexeme().to_string());
+      walked.push(component.to_string());
     }
 
     let lexeme = name.lexeme();

@@ -18,10 +18,8 @@ impl Token {
   pub(crate) fn error(&self, kind: CompileErrorKind) -> CompileError {
     CompileError::new(self.clone(), kind)
   }
-}
 
-impl ColorDisplay for Token {
-  fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
+  pub(crate) fn fmt_context(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let width = if self.length == 0 { 1 } else { self.length };
 
     let line_number = self.line.ordinal();
@@ -92,5 +90,11 @@ impl ColorDisplay for Token {
     )?;
 
     Ok(())
+  }
+}
+
+impl Display for Token {
+  fn fmt(&self, f: &mut Formatter) -> fmt::Result {
+    f.pad(self.lexeme())
   }
 }

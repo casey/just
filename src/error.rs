@@ -1162,7 +1162,7 @@ impl ColorDisplay for Error {
 
     if let Some(token) = self.context() {
       writeln!(f)?;
-      write!(f, "{}", token.color_display(color.error()))?;
+      token.fmt_context(f, color.error())?;
     }
 
     if let Some(source) = self.source() {

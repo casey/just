@@ -107,7 +107,7 @@ impl AttributeSet {
       if !kind.is_enabler() && !valid.contains(&kind) {
         return Err(item_token.error(CompileErrorKind::InvalidAttribute {
           item_kind,
-          item_name: item_token.lexeme().into(),
+          item_name: item_token.to_string(),
           attribute: Box::new(attribute.clone()),
         }));
       }

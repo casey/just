@@ -49,7 +49,7 @@ impl<'a> VariableResolver<'a> {
       .chain(
         assignments
           .values()
-          .map(|assignment| (assignment.name.lexeme().into(), assignment.number)),
+          .map(|assignment| (assignment.name.to_string(), assignment.number)),
       )
       .collect::<HashMap<String, Number>>();
 

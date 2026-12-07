@@ -122,7 +122,7 @@ impl Recipe {
     let min_arguments = self.min_arguments();
     if min_arguments > 0 {
       return Err(Error::DefaultRecipeRequiresArguments {
-        recipe: self.name.lexeme().into(),
+        recipe: self.name.to_string(),
         min_arguments,
       });
     }

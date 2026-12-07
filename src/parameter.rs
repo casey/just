@@ -38,7 +38,7 @@ impl Parameter {
     {
       return Err(Error::ArgumentTooFewValues {
         recipe: recipe.name().into(),
-        parameter: self.name.lexeme().into(),
+        parameter: self.name.to_string(),
         found,
         min,
       });
@@ -49,7 +49,7 @@ impl Parameter {
     {
       return Err(Error::ArgumentTooManyValues {
         recipe: recipe.name().into(),
-        parameter: self.name.lexeme().into(),
+        parameter: self.name.to_string(),
         found,
         max,
       });
@@ -69,7 +69,7 @@ impl Parameter {
 
     Err(Error::ArgumentPatternMismatch {
       argument: value.into(),
-      parameter: self.name.lexeme().into(),
+      parameter: self.name.to_string(),
       pattern: Box::new(pattern.clone()),
       recipe: recipe.name().into(),
     })

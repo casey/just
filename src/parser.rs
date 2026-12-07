@@ -1321,7 +1321,7 @@ impl<'a> Parser<'a> {
             .map_or(&option.token, |name| &name.token)
             .error(CompileErrorKind::DuplicateOption {
               option: Switch::Long(option.cooked.clone()),
-              recipe: name.lexeme().into(),
+              recipe: name.to_string(),
             }),
         );
       }
@@ -1336,7 +1336,7 @@ impl<'a> Parser<'a> {
             .map_or(&option.token, |name| &name.token)
             .error(CompileErrorKind::DuplicateOption {
               option: Switch::Short(short),
-              recipe: name.lexeme().into(),
+              recipe: name.to_string(),
             }),
         );
       }
@@ -1373,7 +1373,7 @@ impl<'a> Parser<'a> {
 
       self.forbid(Identifier, |token| {
         token.error(CompileErrorKind::ParameterFollowsVariadicParameter {
-          parameter: token.lexeme().into(),
+          parameter: token.to_string(),
         })
       })?;
 
@@ -1431,7 +1431,7 @@ impl<'a> Parser<'a> {
     {
       return Err(
         name.error(CompileErrorKind::NoCdAndWorkingDirectoryAttribute {
-          recipe: name.lexeme().into(),
+          recipe: name.to_string(),
         }),
       );
     }
@@ -1441,14 +1441,14 @@ impl<'a> Parser<'a> {
     {
       return Err(
         name.error(CompileErrorKind::ExitMessageAndNoExitMessageAttribute {
-          recipe: name.lexeme().into(),
+          recipe: name.to_string(),
         }),
       );
     }
 
     if attributes.contains(AttributeKind::Script) && attributes.contains(AttributeKind::Shell) {
       return Err(name.error(CompileErrorKind::ScriptAndShellAttribute {
-        recipe: name.lexeme().into(),
+        recipe: name.to_string(),
       }));
     }
 
@@ -1515,7 +1515,7 @@ impl<'a> Parser<'a> {
 
     if flag && default.is_some() {
       return Err(name.error(CompileErrorKind::FlagWithDefault {
-        parameter: name.lexeme().into(),
+        parameter: name.to_string(),
       }));
     }
 
@@ -1616,7 +1616,7 @@ impl<'a> Parser<'a> {
     let lexeme = name.lexeme();
     let Some(keyword) = Keyword::from_lexeme(lexeme) else {
       return Err(name.error(CompileErrorKind::UnknownSetting {
-        setting: name.lexeme().into(),
+        setting: name.to_string(),
       }));
     };
 
@@ -1731,7 +1731,7 @@ impl<'a> Parser<'a> {
     }
 
     Err(name.error(CompileErrorKind::UnknownSetting {
-      setting: name.lexeme().into(),
+      setting: name.to_string(),
     }))
   }
 
@@ -1794,7 +1794,7 @@ impl<'a> Parser<'a> {
 
         let kind = name.lexeme().parse::<AttributeKind>().map_err(|_| {
           name.error(CompileErrorKind::UnknownAttribute {
-            attribute: name.lexeme().into(),
+            attribute: name.to_string(),
           })
         })?;
 
@@ -1826,12 +1826,12 @@ impl<'a> Parser<'a> {
                   .transpose()?;
 
                 if keyword_arguments
-                  .insert(key.lexeme().into(), (key.clone(), value))
+                  .insert(key.to_string(), (key.clone(), value))
                   .is_some()
                 {
                   return Err(key.error(CompileErrorKind::DuplicateAttributeKey {
-                    attribute: name.lexeme().into(),
-                    key: key.lexeme().into(),
+                    attribute: name.to_string(),
+                    key: key.to_string(),
                   }));
                 }
               } else {

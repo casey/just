@@ -73,8 +73,8 @@ impl Justfile {
             .values()
             .filter(|alias| alias.is_public())
             .map(|alias| Suggestion {
-              name: alias.name.lexeme().into(),
-              target: Some(alias.target.name.lexeme().into()),
+              name: alias.name.to_string(),
+              target: Some(alias.target.name.to_string()),
             }),
         ),
     )

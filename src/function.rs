@@ -558,7 +558,7 @@ fn read(context: Context, filename: &str) -> StringResult {
 fn recipe_name(context: Context) -> StringResult {
   context
     .recipe
-    .map(|name| name.lexeme().into())
+    .map(ToString::to_string)
     .ok_or_else(|| "`recipe_name()` can only be used within a recipe".into())
 }
 

@@ -775,7 +775,7 @@ impl<'a> Evaluator<'a> {
           Value::new()
         } else {
           return Err(Error::EmptyListArgument {
-            parameter: parameter.name.lexeme().into(),
+            parameter: parameter.name.to_string(),
             recipe: recipe.name().into(),
           });
         }
