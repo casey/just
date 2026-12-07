@@ -1,16 +1,16 @@
 use {super::*, CompileErrorKind::*};
 
-pub(crate) struct VariableResolver<'run> {
-  assignments: &'run Table<Assignment>,
+pub(crate) struct VariableResolver<'a> {
+  assignments: &'a Table<Assignment>,
   bindings: HashMap<String, Number>,
-  evaluated: BTreeSet<&'run str>,
+  evaluated: BTreeSet<&'a str>,
   evaluation_order: Vec<Name>,
-  functions: &'run Table<FunctionDefinition>,
-  overrides: &'run HashMap<Number, String>,
-  stack: Vec<&'run str>,
+  functions: &'a Table<FunctionDefinition>,
+  overrides: &'a HashMap<Number, String>,
+  stack: Vec<&'a str>,
 }
 
-impl<'run> VariableResolver<'run> {
+impl<'a> VariableResolver<'a> {
   pub(crate) fn resolve_assignments(
     assignments: &mut Table<Assignment>,
     functions: &mut Table<FunctionDefinition>,
@@ -67,10 +67,10 @@ impl<'run> VariableResolver<'run> {
   }
 
   pub(crate) fn new(
-    assignments: &'run Table<Assignment>,
+    assignments: &'a Table<Assignment>,
     bindings: HashMap<String, Number>,
-    functions: &'run Table<FunctionDefinition>,
-    overrides: &'run HashMap<Number, String>,
+    functions: &'a Table<FunctionDefinition>,
+    overrides: &'a HashMap<Number, String>,
   ) -> Self {
     Self {
       assignments,
@@ -113,12 +113,12 @@ impl<'run> VariableResolver<'run> {
     Ok(())
   }
 
-  pub(crate) fn collect_references<'a>(
-    &'a self,
-    expression: &'a Expression,
+  pub(crate) fn collect_references<'b>(
+    &'b self,
+    expression: &'b Expression,
     context: &ExpressionContext,
     references: &mut HashSet<Number>,
-    visited: &mut HashSet<&'a str>,
+    visited: &mut HashSet<&'b str>,
   ) {
     for reference in expression.references() {
       match reference {
@@ -176,7 +176,7 @@ impl<'run> VariableResolver<'run> {
     Ok(())
   }
 
-  fn resolve_assignment(&mut self, assignment: &'run Assignment) -> CompileResult {
+  fn resolve_assignment(&mut self, assignment: &'a Assignment) -> CompileResult {
     let name = assignment.name.lexeme();
 
     if self.evaluated.contains(name) {
@@ -203,7 +203,7 @@ impl<'run> VariableResolver<'run> {
   fn resolve_reference(
     &mut self,
     context: &ExpressionContext,
-    reference: Reference<'run>,
+    reference: Reference<'a>,
   ) -> CompileResult {
     match reference {
       Reference::Call { name, arguments } => {
@@ -214,7 +214,7 @@ impl<'run> VariableResolver<'run> {
     }
   }
 
-  fn resolve_function_variables(&mut self, root: &'run str) -> CompileResult {
+  fn resolve_function_variables(&mut self, root: &'a str) -> CompileResult {
     let functions = self.functions;
 
     let mut visited = BTreeSet::new();
@@ -244,11 +244,7 @@ impl<'run> VariableResolver<'run> {
     Ok(())
   }
 
-  fn resolve_variable(
-    &mut self,
-    context: &ExpressionContext,
-    variable: &'run Name,
-  ) -> CompileResult {
+  fn resolve_variable(&mut self, context: &ExpressionContext, variable: &'a Name) -> CompileResult {
     let name = variable.lexeme();
 
     if context.lookup(name).is_some() {

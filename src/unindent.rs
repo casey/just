@@ -50,7 +50,7 @@ fn blank(line: &str) -> bool {
   line.chars().all(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))
 }
 
-fn common<'s>(a: &'s str, b: &'s str) -> &'s str {
+fn common<'a>(a: &'a str, b: &'a str) -> &'a str {
   let i = a
     .char_indices()
     .zip(b.chars())

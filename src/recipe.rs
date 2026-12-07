@@ -231,15 +231,15 @@ impl Recipe {
     }
   }
 
-  pub(crate) fn run<'run>(
+  pub(crate) fn run<'a>(
     &self,
     cache: &Cache,
-    context: &ExecutionContext<'run>,
+    context: &ExecutionContext<'a>,
     env: &BTreeMap<String, String>,
     is_dependency: bool,
     jobs: &Semaphore,
     positional: &[String],
-    scope: &Scope<'run>,
+    scope: &Scope<'a>,
   ) -> RunResult {
     let _guard = jobs.acquire();
 
@@ -292,13 +292,13 @@ impl Recipe {
     result
   }
 
-  fn run_shell<'run>(
+  fn run_shell<'a>(
     &self,
-    context: &ExecutionContext<'run>,
+    context: &ExecutionContext<'a>,
     env: &BTreeMap<String, String>,
-    mut evaluator: Evaluator<'run>,
+    mut evaluator: Evaluator<'a>,
     positional: &[String],
-    scope: &Scope<'run>,
+    scope: &Scope<'a>,
   ) -> RunResult {
     let config = &context.config;
     let settings = &context.module.settings;
@@ -558,14 +558,14 @@ impl Recipe {
     Ok(Some(cache.status(context.config, key, outputs)?))
   }
 
-  pub(crate) fn run_script<'run>(
+  pub(crate) fn run_script<'a>(
     &self,
     cache: &Cache,
-    context: &ExecutionContext<'run>,
+    context: &ExecutionContext<'a>,
     env: &BTreeMap<String, String>,
-    mut evaluator: Evaluator<'run>,
+    mut evaluator: Evaluator<'a>,
     positional: &[String],
-    scope: &Scope<'run>,
+    scope: &Scope<'a>,
   ) -> RunResult {
     let config = &context.config;
     let settings = &context.module.settings;

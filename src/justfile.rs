@@ -1,13 +1,6 @@
 use {super::*, serde::Serialize};
 
-type Scopes<'run> = BTreeMap<
-  Modulepath,
-  (
-    &'run Justfile,
-    &'run Scope<'run>,
-    &'run BTreeMap<String, String>,
-  ),
->;
+type Scopes<'a> = BTreeMap<Modulepath, (&'a Justfile, &'a Scope<'a>, &'a BTreeMap<String, String>)>;
 
 #[derive(Debug, PartialEq, Serialize)]
 pub(crate) struct Justfile {
@@ -111,17 +104,17 @@ impl Justfile {
     )
   }
 
-  fn evaluate_scopes<'run>(
-    &'run self,
-    config: &'run Config,
-    dotenv_arena: &'run Arena<BTreeMap<String, String>>,
-    overrides: &'run HashMap<Number, String>,
-    parent_dotenv: Option<&'run BTreeMap<String, String>>,
+  fn evaluate_scopes<'a>(
+    &'a self,
+    config: &'a Config,
+    dotenv_arena: &'a Arena<BTreeMap<String, String>>,
+    overrides: &'a HashMap<Number, String>,
+    parent_dotenv: Option<&'a BTreeMap<String, String>>,
     lazy: bool,
-    root: &'run Scope<'run>,
-    scope_arena: &'run Arena<Scope<'run>>,
-    scopes: &mut Scopes<'run>,
-    search: &'run Search,
+    root: &'a Scope<'a>,
+    scope_arena: &'a Arena<Scope<'a>>,
+    scopes: &mut Scopes<'a>,
+    search: &'a Search,
     variable_references: &HashSet<Number>,
   ) -> RunResult {
     let dotenv = if config.load_dotenv {
@@ -587,13 +580,13 @@ impl Justfile {
     Ok(())
   }
 
-  fn run_dependencies<'run>(
-    context: &ExecutionContext<'run>,
+  fn run_dependencies<'a>(
+    context: &ExecutionContext<'a>,
     dependencies: &[Dependency],
     dependent: &Recipe,
-    evaluator: &mut Evaluator<'run>,
+    evaluator: &mut Evaluator<'a>,
     ran: &Ran,
-    scopes: &Scopes<'run>,
+    scopes: &Scopes<'a>,
     cache: &Cache,
     jobs: &Semaphore,
   ) -> RunResult {

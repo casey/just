@@ -47,13 +47,13 @@ impl Function {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) struct Context<'run> {
-  pub(crate) env: &'run BTreeMap<String, String>,
-  pub(crate) execution_context: &'run ExecutionContext<'run>,
+pub(crate) struct Context<'a> {
+  pub(crate) env: &'a BTreeMap<String, String>,
+  pub(crate) execution_context: &'a ExecutionContext<'a>,
   pub(crate) is_dependency: bool,
-  pub(crate) name: &'run Name,
-  pub(crate) recipe: Option<&'run Name>,
-  pub(crate) scope: &'run Scope<'run>,
+  pub(crate) name: &'a Name,
+  pub(crate) recipe: Option<&'a Name>,
+  pub(crate) scope: &'a Scope<'a>,
 }
 
 pub(crate) fn get(name: &str) -> Option<Function> {

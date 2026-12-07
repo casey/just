@@ -101,11 +101,11 @@ impl<V: Keyed> IntoIterator for Table<V> {
   }
 }
 
-impl<'table, V: Keyed> IntoIterator for &'table Table<V> {
-  type IntoIter = btree_map::Iter<'table, String, V>;
-  type Item = (&'table String, &'table V);
+impl<'a, V: Keyed> IntoIterator for &'a Table<V> {
+  type IntoIter = btree_map::Iter<'a, String, V>;
+  type Item = (&'a String, &'a V);
 
-  fn into_iter(self) -> btree_map::Iter<'table, String, V> {
+  fn into_iter(self) -> btree_map::Iter<'a, String, V> {
     self.map.iter()
   }
 }

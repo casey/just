@@ -63,16 +63,16 @@ macro_rules! tree {
 
 /// A `Tree` is either…
 #[derive(Debug, PartialEq)]
-pub(crate) enum Tree<'text> {
+pub(crate) enum Tree<'a> {
   /// …an atom containing text, or…
-  Atom(Cow<'text, str>),
+  Atom(Cow<'a, str>),
   /// …a list containing zero or more `Tree`s.
   List(Vec<Self>),
 }
 
-impl<'text> Tree<'text> {
+impl<'a> Tree<'a> {
   /// Construct an Atom from a text scalar
-  pub(crate) fn atom(text: impl Into<Cow<'text, str>>) -> Self {
+  pub(crate) fn atom(text: impl Into<Cow<'a, str>>) -> Self {
     Self::Atom(text.into())
   }
 
@@ -142,9 +142,9 @@ impl Display for Tree<'_> {
   }
 }
 
-impl<'text, T> From<T> for Tree<'text>
+impl<'a, T> From<T> for Tree<'a>
 where
-  T: Into<Cow<'text, str>>,
+  T: Into<Cow<'a, str>>,
 {
   fn from(text: T) -> Self {
     Self::Atom(text.into())

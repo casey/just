@@ -1,20 +1,20 @@
 use {super::*, CompileErrorKind::*};
 
 #[derive(Default)]
-pub(crate) struct Analyzer<'run> {
+pub(crate) struct Analyzer<'a> {
   aliases: Table<Alias>,
-  assignments: Vec<&'run Binding<Expression>>,
-  functions: Vec<&'run FunctionDefinition>,
+  assignments: Vec<&'a Binding<Expression>>,
+  functions: Vec<&'a FunctionDefinition>,
   modules: Table<Justfile>,
-  recipes: Vec<&'run Recipe<UnresolvedDependency>>,
+  recipes: Vec<&'a Recipe<UnresolvedDependency>>,
   sets: Table<Set>,
   unexports: BTreeSet<String>,
   warnings: Vec<Warning>,
 }
 
-impl<'run> Analyzer<'run> {
+impl<'a> Analyzer<'a> {
   pub(crate) fn analyze(
-    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast>,
+    asts: &'a HashMap<(Modulepath, Utf8PathBuf), Ast>,
     config: &Config,
     doc: Option<String>,
     groups: &[StringLiteral],
@@ -43,7 +43,7 @@ impl<'run> Analyzer<'run> {
 
   fn justfile(
     mut self,
-    asts: &'run HashMap<(Modulepath, Utf8PathBuf), Ast>,
+    asts: &'a HashMap<(Modulepath, Utf8PathBuf), Ast>,
     config: &Config,
     doc: Option<String>,
     groups: &[StringLiteral],
@@ -494,8 +494,8 @@ impl<'run> Analyzer<'run> {
   }
 
   fn define(
-    definitions: &mut HashMap<&'run str, (ItemKind, &'run Name)>,
-    name: &'run Name,
+    definitions: &mut HashMap<&'a str, (ItemKind, &'a Name)>,
+    name: &'a Name,
     second_type: ItemKind,
     duplicates_allowed: bool,
   ) -> CompileResult {

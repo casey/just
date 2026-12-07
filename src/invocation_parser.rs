@@ -17,17 +17,17 @@ use super::*;
 /// an example, `foo bar baz` may refer to recipe `foo::bar` with argument
 /// `baz`, but `foo::bar::baz` is an error, since `bar` is a recipe, not a
 /// module.
-pub(crate) struct InvocationParser<'run> {
-  arguments: &'run [&'run str],
+pub(crate) struct InvocationParser<'a> {
+  arguments: &'a [&'a str],
   next: usize,
-  root: &'run Justfile,
+  root: &'a Justfile,
 }
 
-impl<'run> InvocationParser<'run> {
+impl<'a> InvocationParser<'a> {
   pub(crate) fn parse_invocations(
-    root: &'run Justfile,
-    arguments: &'run [&'run str],
-  ) -> RunResult<Vec<Invocation<'run>>> {
+    root: &'a Justfile,
+    arguments: &'a [&'a str],
+  ) -> RunResult<Vec<Invocation<'a>>> {
     let mut invocations = Vec::new();
 
     let mut invocation_parser = Self {
@@ -47,7 +47,7 @@ impl<'run> InvocationParser<'run> {
     Ok(invocations)
   }
 
-  fn parse_invocation(&mut self) -> RunResult<Invocation<'run>> {
+  fn parse_invocation(&mut self) -> RunResult<Invocation<'a>> {
     let recipe = if let Some(next) = self.next() {
       if next.contains(':') {
         let modulepath = if self.next + 1 == self.arguments.len() {
@@ -234,7 +234,7 @@ impl<'run> InvocationParser<'run> {
     &self,
     modulepath: bool,
     args: &[impl AsRef<str>],
-  ) -> RunResult<(&'run Recipe, usize)> {
+  ) -> RunResult<(&'a Recipe, usize)> {
     let mut current = self.root;
     let mut path = Vec::new();
 
@@ -303,11 +303,11 @@ impl<'run> InvocationParser<'run> {
     }
   }
 
-  fn next(&self) -> Option<&'run str> {
+  fn next(&self) -> Option<&'a str> {
     self.arguments.get(self.next).copied()
   }
 
-  fn rest(&self) -> &[&'run str] {
+  fn rest(&self) -> &[&'a str] {
     &self.arguments[self.next..]
   }
 }

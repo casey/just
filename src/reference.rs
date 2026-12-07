@@ -1,9 +1,6 @@
 use super::*;
 
-pub(crate) enum Reference<'expression> {
-  Call {
-    name: &'expression Name,
-    arguments: usize,
-  },
-  Variable(&'expression Name),
+pub(crate) enum Reference<'a> {
+  Call { name: &'a Name, arguments: usize },
+  Variable(&'a Name),
 }

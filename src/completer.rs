@@ -1,12 +1,12 @@
 use super::*;
 
-pub(crate) struct Completer<'run> {
+pub(crate) struct Completer<'a> {
   config: Config,
-  current: &'run str,
+  current: &'a str,
   justfile: Justfile,
 }
 
-impl<'run> Completer<'run> {
+impl<'a> Completer<'a> {
   fn candidate(&self, name: String, doc: Option<&String>) -> Option<CompletionCandidate> {
     name
       .starts_with(self.current)
@@ -218,11 +218,11 @@ impl<'run> Completer<'run> {
     Config::from_arguments(arguments).ok()
   }
 
-  fn new(current: &'run OsStr) -> Option<Self> {
+  fn new(current: &'a OsStr) -> Option<Self> {
     Self::try_new(current.to_str()?).ok()
   }
 
-  fn try_new(current: &'run str) -> RunResult<Self> {
+  fn try_new(current: &'a str) -> RunResult<Self> {
     let config = if let Some(config) = Self::config() {
       config
     } else {

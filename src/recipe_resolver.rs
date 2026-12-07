@@ -1,26 +1,26 @@
 use {super::*, CompileErrorKind::*};
 
-pub(crate) struct RecipeResolver<'run> {
-  absent_modules: &'run BTreeSet<String>,
+pub(crate) struct RecipeResolver<'a> {
+  absent_modules: &'a BTreeSet<String>,
   disabled_recipes: Table<Disabled>,
-  evaluator: &'run mut Evaluator<'run>,
-  modulepath: &'run Modulepath,
-  modules: &'run Table<Justfile>,
+  evaluator: &'a mut Evaluator<'a>,
+  modulepath: &'a Modulepath,
+  modules: &'a Table<Justfile>,
   resolved_recipes: Table<Arc<Recipe>>,
-  settings: &'run Settings,
+  settings: &'a Settings,
   unresolved_recipes: Table<UnresolvedRecipe>,
-  variable_resolver: &'run VariableResolver<'run>,
+  variable_resolver: &'a VariableResolver<'a>,
 }
 
-impl<'run> RecipeResolver<'run> {
+impl<'a> RecipeResolver<'a> {
   pub(crate) fn resolve_recipes(
-    absent_modules: &'run BTreeSet<String>,
-    evaluator: &'run mut Evaluator<'run>,
-    modulepath: &'run Modulepath,
-    modules: &'run Table<Justfile>,
-    settings: &'run Settings,
+    absent_modules: &'a BTreeSet<String>,
+    evaluator: &'a mut Evaluator<'a>,
+    modulepath: &'a Modulepath,
+    modules: &'a Table<Justfile>,
+    settings: &'a Settings,
     unresolved_recipes: Table<UnresolvedRecipe>,
-    variable_resolver: &'run VariableResolver<'run>,
+    variable_resolver: &'a VariableResolver<'a>,
   ) -> CompileResult<(Table<Arc<Recipe>>, Table<Disabled>)> {
     let mut resolver = Self {
       absent_modules,

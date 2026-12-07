@@ -1,13 +1,13 @@
 use super::*;
 
 #[derive(Copy, Clone)]
-pub(crate) struct ExecutionContext<'run> {
-  pub(crate) config: &'run Config,
-  pub(crate) dotenv: &'run BTreeMap<String, String>,
-  pub(crate) module: &'run Justfile,
-  pub(crate) overrides: &'run HashMap<Number, String>,
-  pub(crate) scope: &'run Scope<'run>,
-  pub(crate) search: &'run Search,
+pub(crate) struct ExecutionContext<'a> {
+  pub(crate) config: &'a Config,
+  pub(crate) dotenv: &'a BTreeMap<String, String>,
+  pub(crate) module: &'a Justfile,
+  pub(crate) overrides: &'a HashMap<Number, String>,
+  pub(crate) scope: &'a Scope<'a>,
+  pub(crate) search: &'a Search,
 }
 
 impl ExecutionContext<'_> {

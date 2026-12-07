@@ -11,12 +11,12 @@ static DEDENT_RE: LazyLock<Regex> =
 /// was slower and generally godawful.  However, this should not be taken as a
 /// slight against regular expressions, the lexer was just idiosyncratically
 /// bad.
-pub(crate) struct Lexer<'src> {
+pub(crate) struct Lexer<'a> {
   /// Char iterator
-  chars: Chars<'src>,
+  chars: Chars<'a>,
   dropped_comment: Option<Token>,
   /// Indentation stack
-  indentation: Vec<&'src str>,
+  indentation: Vec<&'a str>,
   /// Interpolation token start stack
   interpolation_stack: Vec<Token>,
   /// Source text line count
@@ -30,9 +30,9 @@ pub(crate) struct Lexer<'src> {
   /// Next indent will start a recipe body
   recipe_body_pending: bool,
   /// Source file
-  source: &'src Arc<SourceFile>,
+  source: &'a Arc<SourceFile>,
   /// Source text
-  src: &'src str,
+  src: &'a str,
   /// Current token end
   token_end: Position,
   /// Current token start
@@ -41,13 +41,13 @@ pub(crate) struct Lexer<'src> {
   tokens: Vec<Token>,
 }
 
-impl<'src> Lexer<'src> {
+impl<'a> Lexer<'a> {
   pub(crate) const INTERPOLATION_END: &'static str = "}}";
   pub(crate) const INTERPOLATION_ESCAPE: &'static str = "{{{{";
   pub(crate) const INTERPOLATION_START: &'static str = "{{";
 
   /// Lex `src`
-  pub(crate) fn lex(source: &'src Arc<SourceFile>) -> CompileResult<Lex> {
+  pub(crate) fn lex(source: &'a Arc<SourceFile>) -> CompileResult<Lex> {
     Self::new(source).tokenize()
   }
 
@@ -57,7 +57,7 @@ impl<'src> Lexer<'src> {
   }
 
   /// Create a new Lexer to lex `src`
-  fn new(source: &'src Arc<SourceFile>) -> Self {
+  fn new(source: &'a Arc<SourceFile>) -> Self {
     let src = source.src.as_str();
     let mut chars = src.chars();
     let next = chars.next();
@@ -110,7 +110,7 @@ impl<'src> Lexer<'src> {
   }
 
   /// Lexeme of in-progress token
-  fn lexeme(&self) -> &'src str {
+  fn lexeme(&self) -> &'a str {
     &self.src[self.token_start.offset..self.token_end.offset]
   }
 
@@ -157,7 +157,7 @@ impl<'src> Lexer<'src> {
   }
 
   /// Un-lexed text
-  fn rest(&self) -> &'src str {
+  fn rest(&self) -> &'a str {
     &self.src[self.token_end.offset..]
   }
 
@@ -182,7 +182,7 @@ impl<'src> Lexer<'src> {
   }
 
   /// Get current indentation
-  fn indentation(&self) -> &'src str {
+  fn indentation(&self) -> &'a str {
     self.indentation.last().unwrap()
   }
 
@@ -319,7 +319,7 @@ impl<'src> Lexer<'src> {
 
   /// Handle blank lines and indentation
   fn lex_line_start(&mut self) -> CompileResult {
-    enum Indentation<'src> {
+    enum Indentation<'a> {
       // Line only contains whitespace
       Blank,
       // Indentation continues
@@ -331,7 +331,7 @@ impl<'src> Lexer<'src> {
       // Indentation increases
       Increase,
       // Indentation mixes spaces and tabs
-      Mixed { whitespace: &'src str },
+      Mixed { whitespace: &'a str },
     }
 
     use Indentation::*;

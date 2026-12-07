@@ -1,28 +1,28 @@
 use super::*;
 
-pub(crate) struct Evaluator<'run> {
-  assignments: Option<&'run Table<Assignment>>,
-  context: Option<ExecutionContext<'run>>,
+pub(crate) struct Evaluator<'a> {
+  assignments: Option<&'a Table<Assignment>>,
+  context: Option<ExecutionContext<'a>>,
   env: BTreeMap<String, String>,
   is_dependency: bool,
   lists: bool,
   non_const_assignments: HashSet<Number>,
-  overrides: &'run HashMap<Number, String>,
+  overrides: &'a HashMap<Number, String>,
   recipe: Option<Name>,
   recursion_depth: usize,
-  scope: Scope<'run>,
+  scope: Scope<'a>,
 }
 
-impl<'run> Evaluator<'run> {
-  fn context(&self, const_error: ConstError) -> Result<&ExecutionContext<'run>, ConstError> {
+impl<'a> Evaluator<'a> {
+  fn context(&self, const_error: ConstError) -> Result<&ExecutionContext<'a>, ConstError> {
     self.context.as_ref().ok_or(const_error)
   }
 
   pub(crate) fn evaluate_const_assignments(
-    assignments: &'run Table<Assignment>,
+    assignments: &'a Table<Assignment>,
     evaluation_order: &[Name],
-    overrides: &'run HashMap<Number, String>,
-    scope: &'run Scope<'run>,
+    overrides: &'a HashMap<Number, String>,
+    scope: &'a Scope<'a>,
     variable_references: &HashSet<Number>,
     lists: bool,
   ) -> CompileResult<Self> {
@@ -187,14 +187,14 @@ impl<'run> Evaluator<'run> {
   }
 
   pub(crate) fn evaluate_assignments(
-    config: &'run Config,
-    dotenv: &'run BTreeMap<String, String>,
-    module: &'run Justfile,
-    overrides: &'run HashMap<Number, String>,
-    parent: &'run Scope<'run>,
-    search: &'run Search,
+    config: &'a Config,
+    dotenv: &'a BTreeMap<String, String>,
+    module: &'a Justfile,
+    overrides: &'a HashMap<Number, String>,
+    parent: &'a Scope<'a>,
+    search: &'a Search,
     variable_references: Option<&HashSet<Number>>,
-  ) -> RunResult<Scope<'run>> {
+  ) -> RunResult<Scope<'a>> {
     let context = ExecutionContext {
       config,
       dotenv,
@@ -256,7 +256,7 @@ impl<'run> Evaluator<'run> {
     Ok(self.scope.value(assignment.number).unwrap())
   }
 
-  fn function_context<'a>(&'a self, name: &'a Name) -> RunResult<function::Context<'a>> {
+  fn function_context<'b>(&'b self, name: &'b Name) -> RunResult<function::Context<'b>> {
     Ok(function::Context {
       env: &self.env,
       execution_context: self.context(ConstError::FunctionCall(name.clone()))?,
@@ -737,11 +737,11 @@ impl<'run> Evaluator<'run> {
 
   pub(crate) fn evaluate_parameters(
     arguments: &[Value],
-    context: &ExecutionContext<'run>,
+    context: &ExecutionContext<'a>,
     is_dependency: bool,
     recipe: &Recipe,
-    scope: &'run Scope<'run>,
-  ) -> RunResult<(Scope<'run>, Vec<String>, BTreeMap<String, String>)> {
+    scope: &'a Scope<'a>,
+  ) -> RunResult<(Scope<'a>, Vec<String>, BTreeMap<String, String>)> {
     let mut evaluator = Self::new(
       context,
       BTreeMap::new(),
@@ -828,11 +828,11 @@ impl<'run> Evaluator<'run> {
   }
 
   pub(crate) fn new(
-    context: &ExecutionContext<'run>,
+    context: &ExecutionContext<'a>,
     env: BTreeMap<String, String>,
     is_dependency: bool,
     recipe: Option<Name>,
-    scope: &'run Scope<'run>,
+    scope: &'a Scope<'a>,
   ) -> Self {
     Self {
       assignments: None,

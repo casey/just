@@ -23,31 +23,31 @@ use {super::*, TokenKind::*};
 /// does not find it, it adds that token to the set. When the parser accepts a
 /// token, the set is cleared. If the parser finds a token which is unexpected,
 /// the elements of the set are printed in the resultant error message.
-pub(crate) struct Parser<'run> {
+pub(crate) struct Parser<'a> {
   dropped_comment: Option<Token>,
   expected_tokens: BTreeSet<TokenKind>,
   file_depth: u32,
   import_offsets: Vec<usize>,
   items: Vec<Item>,
   list_features: Vec<(ListFeature, Token)>,
-  module_namepath: Option<&'run Namepath>,
+  module_namepath: Option<&'a Namepath>,
   next_token: usize,
-  numerator: &'run mut Numerator,
+  numerator: &'a mut Numerator,
   recursion_depth: usize,
-  tokens: &'run [Token],
+  tokens: &'a [Token],
   unstable_features: BTreeSet<UnstableFeature>,
-  working_directory: &'run Utf8Path,
+  working_directory: &'a Utf8Path,
 }
 
-impl<'run> Parser<'run> {
+impl<'a> Parser<'a> {
   /// Parse `lex` into an `Ast`
   pub(crate) fn parse(
     file_depth: u32,
     import_offsets: &[usize],
-    lex: &'run Lex,
-    module_namepath: Option<&'run Namepath>,
-    numerator: &'run mut Numerator,
-    working_directory: &'run Utf8Path,
+    lex: &'a Lex,
+    module_namepath: Option<&'a Namepath>,
+    numerator: &'a mut Numerator,
+    working_directory: &'a Utf8Path,
   ) -> CompileResult<Ast> {
     Self {
       dropped_comment: lex.dropped_comment.clone(),
@@ -85,7 +85,7 @@ impl<'run> Parser<'run> {
   }
 
   #[cfg(test)]
-  pub(crate) fn parse_lex(lex: &'run Lex, numerator: &'run mut Numerator) -> CompileResult<Ast> {
+  pub(crate) fn parse_lex(lex: &'a Lex, numerator: &'a mut Numerator) -> CompileResult<Ast> {
     Self::parse(0, &[], lex, None, numerator, "".as_ref())
   }
 
@@ -118,14 +118,14 @@ impl<'run> Parser<'run> {
   }
 
   /// An iterator over the remaining significant tokens
-  fn rest(&self) -> impl Iterator<Item = &'run Token> + 'run {
+  fn rest(&self) -> impl Iterator<Item = &'a Token> + 'a {
     self.tokens[self.next_token..]
       .iter()
       .filter(|token| token.kind != Whitespace)
   }
 
   /// The next significant token
-  fn next(&self) -> CompileResult<&'run Token> {
+  fn next(&self) -> CompileResult<&'a Token> {
     if let Some(token) = self.rest().next() {
       Ok(token)
     } else {
@@ -199,7 +199,7 @@ impl<'run> Parser<'run> {
   }
 
   /// Advance past one significant token, clearing the expected token set.
-  fn advance(&mut self) -> CompileResult<&'run Token> {
+  fn advance(&mut self) -> CompileResult<&'a Token> {
     self.expected_tokens.clear();
 
     for skipped in &self.tokens[self.next_token..] {
@@ -215,7 +215,7 @@ impl<'run> Parser<'run> {
 
   /// Return next token if it is of kind `expected`, otherwise, return an
   /// unexpected token error
-  fn expect(&mut self, expected: TokenKind) -> CompileResult<&'run Token> {
+  fn expect(&mut self, expected: TokenKind) -> CompileResult<&'a Token> {
     if let Some(token) = self.accept(expected)? {
       Ok(token)
     } else {
@@ -225,7 +225,7 @@ impl<'run> Parser<'run> {
 
   /// Return the next token if it is any of kinds in `expected`, otherwise,
   /// return an unexpected token error
-  fn expect_any(&mut self, expected: &[TokenKind]) -> CompileResult<&'run Token> {
+  fn expect_any(&mut self, expected: &[TokenKind]) -> CompileResult<&'a Token> {
     for &kind in expected {
       if let Some(token) = self.accept(kind)? {
         return Ok(token);
@@ -261,7 +261,7 @@ impl<'run> Parser<'run> {
 
   /// Return an internal error if the next token is not of kind `Identifier`
   /// with lexeme `keyword`.
-  fn presume_keyword(&mut self, keyword: Keyword) -> CompileResult<&'run Token> {
+  fn presume_keyword(&mut self, keyword: Keyword) -> CompileResult<&'a Token> {
     let next = self.advance()?;
 
     if next.kind != Identifier {
@@ -280,7 +280,7 @@ impl<'run> Parser<'run> {
   }
 
   /// Return an internal error if the next token is not of kind `kind`.
-  fn presume(&mut self, kind: TokenKind) -> CompileResult<&'run Token> {
+  fn presume(&mut self, kind: TokenKind) -> CompileResult<&'a Token> {
     let next = self.advance()?;
 
     if next.kind == kind {
@@ -294,7 +294,7 @@ impl<'run> Parser<'run> {
   }
 
   /// Return an internal error if the next token is not one of kinds `kinds`.
-  fn presume_any(&mut self, kinds: &[TokenKind]) -> CompileResult<&'run Token> {
+  fn presume_any(&mut self, kinds: &[TokenKind]) -> CompileResult<&'a Token> {
     let next = self.advance()?;
     if kinds.contains(&next.kind) {
       Ok(next)
@@ -308,7 +308,7 @@ impl<'run> Parser<'run> {
   }
 
   /// Accept and return a token of kind `kind`
-  fn accept(&mut self, kind: TokenKind) -> CompileResult<Option<&'run Token>> {
+  fn accept(&mut self, kind: TokenKind) -> CompileResult<Option<&'a Token>> {
     if self.next_is(kind) {
       Ok(Some(self.advance()?))
     } else {

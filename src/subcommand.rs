@@ -1123,11 +1123,11 @@ impl Subcommand {
     Ok(())
   }
 
-  fn resolve_module<'run>(
-    root: &'run Justfile,
+  fn resolve_module<'a>(
+    root: &'a Justfile,
     path: &Modulepath,
     components: &[String],
-  ) -> RunResult<&'run Justfile> {
+  ) -> RunResult<&'a Justfile> {
     let mut module = root;
 
     for name in components {
@@ -1150,11 +1150,11 @@ impl Subcommand {
     Ok(module)
   }
 
-  fn resolve_path<'run>(
-    root: &'run Justfile,
+  fn resolve_path<'a>(
+    root: &'a Justfile,
     path: &Modulepath,
     subcommand: &'static str,
-  ) -> RunResult<(Option<&'run RecipeAlias>, &'run Recipe)> {
+  ) -> RunResult<(Option<&'a RecipeAlias>, &'a Recipe)> {
     let Some((name, ancestors)) = path.components.split_last() else {
       return Err(Error::RecipeRequired { subcommand });
     };

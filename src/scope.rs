@@ -1,13 +1,13 @@
 use super::*;
 
 #[derive(Debug)]
-pub(crate) struct Scope<'run> {
+pub(crate) struct Scope<'a> {
   bindings: BTreeMap<Number, Binding>,
-  parent: Option<&'run Self>,
+  parent: Option<&'a Self>,
 }
 
-impl<'run> Scope<'run> {
-  pub(crate) fn child(&'run self) -> Self {
+impl<'a> Scope<'a> {
+  pub(crate) fn child(&'a self) -> Self {
     Self {
       parent: Some(self),
       bindings: BTreeMap::new(),
@@ -78,7 +78,7 @@ impl<'run> Scope<'run> {
     self.bindings.values()
   }
 
-  pub(crate) fn parent(&self) -> Option<&'run Self> {
+  pub(crate) fn parent(&self) -> Option<&'a Self> {
     self.parent
   }
 }
