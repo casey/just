@@ -510,12 +510,13 @@ impl Subcommand {
       if let Err(error) = Self::format_file(config, file, loader, false) {
         if files.len() == 1 {
           return Err(error);
-        } else {
-          if !config.verbosity.quiet() {
-            eprintln!("{}", error.color_display(config.color.stderr()));
-          }
-          count += 1;
         }
+
+        if !config.verbosity.quiet() {
+          eprintln!("{}", error.color_display(config.color.stderr()));
+        }
+
+        count += 1;
       }
     }
 
