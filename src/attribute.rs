@@ -163,7 +163,7 @@ impl Attribute {
   pub(crate) fn new(
     name: &Name,
     kind: AttributeKind,
-    arguments: Vec<(Token, Expression)>,
+    arguments: Vec<(&Token, Expression)>,
     mut keyword_arguments: BTreeMap<String, (Name, Option<Expression>)>,
   ) -> CompileResult<Self> {
     let found = arguments.len();

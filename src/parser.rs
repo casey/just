@@ -518,7 +518,10 @@ impl<'a> Parser<'a> {
     })
   }
 
-  fn parse_item(&mut self, attributes: &mut Option<(Token, AttributeSet)>) -> CompileResult<Item> {
+  fn parse_item(
+    &mut self,
+    attributes: &mut Option<(&'a Token, AttributeSet)>,
+  ) -> CompileResult<Item> {
     let mut take_attributes = || {
       attributes
         .take()
@@ -1778,7 +1781,7 @@ impl<'a> Parser<'a> {
   }
 
   /// Item attributes, i.e., `[macos]` or `[confirm: "warning!"]`
-  fn parse_attributes(&mut self) -> CompileResult<Option<(Token, AttributeSet)>> {
+  fn parse_attributes(&mut self) -> CompileResult<Option<(&'a Token, AttributeSet)>> {
     let mut arg_attributes = BTreeMap::new();
     let mut group_attributes = BTreeMap::new();
     let mut attributes = Vec::new();
@@ -1810,7 +1813,7 @@ impl<'a> Parser<'a> {
         if self.accepted(Colon)? {
           let token = self.next()?;
           let expression = self.parse_expression()?;
-          arguments.push((token.clone(), expression));
+          arguments.push((token, expression));
         } else if self.accepted(ParenL)? {
           if !self.next_is(ParenR) {
             loop {
@@ -1842,7 +1845,7 @@ impl<'a> Parser<'a> {
                   return Err(token.error(CompileErrorKind::AttributePositionalFollowsKeyword));
                 }
 
-                arguments.push((token.clone(), expression));
+                arguments.push((token, expression));
               }
 
               if !self.accepted(Comma)? || self.next_is(ParenR) {
@@ -1913,10 +1916,7 @@ impl<'a> Parser<'a> {
     if attributes.is_empty() {
       Ok(None)
     } else {
-      Ok(Some((
-        token.unwrap().clone(),
-        attributes.into_iter().collect(),
-      )))
+      Ok(Some((token.unwrap(), attributes.into_iter().collect())))
     }
   }
 }

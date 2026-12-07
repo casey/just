@@ -147,12 +147,12 @@ impl<'a> Evaluator<'a> {
         }
         Setting::Tempdir(value) => {
           settings.tempdir =
-            Some(self.evaluate_string_const(&value, StringContext::Setting(set.name))?);
+            Some(self.evaluate_string_const(&value, StringContextKind::Setting, &set.name)?);
         }
         Setting::WorkingDirectory(value) => {
           settings.working_directory = Some(
             self
-              .evaluate_string_const(&value, StringContext::Setting(set.name))?
+              .evaluate_string_const(&value, StringContextKind::Setting, &set.name)?
               .into(),
           );
         }
@@ -334,11 +334,11 @@ impl<'a> Evaluator<'a> {
     match function {
       Function::Nullary(f) => f(context).map(Value::from),
       Function::Unary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
         f(context, &a).map(Value::from)
       }
       Function::UnaryToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
         f(context, &a)
       }
       Function::UnaryMap(f) => {
@@ -349,41 +349,41 @@ impl<'a> Evaluator<'a> {
           .collect()
       }
       Function::UnaryPlus(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
         let mut rest = Vec::new();
         for arg in &arguments[1..] {
-          rest.push(self.evaluate_string(arg, StringContext::Function(name.clone()))?);
+          rest.push(self.evaluate_string(arg, StringContextKind::Function, name)?);
         }
         f(context, &a, &rest).map(Value::from)
       }
       Function::BinaryStrValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
         let b = self.evaluate_value(&arguments[1])?;
         f(context, &a, &b)
       }
       Function::Binary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
+        let b = self.evaluate_string(&arguments[1], StringContextKind::Function, name)?;
         f(context, &a, &b).map(Value::from)
       }
       Function::BinaryToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
+        let b = self.evaluate_string(&arguments[1], StringContextKind::Function, name)?;
         f(context, &a, &b)
       }
       Function::BinaryPlus(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
+        let b = self.evaluate_string(&arguments[1], StringContextKind::Function, name)?;
         let mut rest = Vec::new();
         for arg in &arguments[2..] {
-          rest.push(self.evaluate_string(arg, StringContext::Function(name.clone()))?);
+          rest.push(self.evaluate_string(arg, StringContextKind::Function, name)?);
         }
         f(context, &a, &b, &rest).map(Value::from)
       }
       Function::Ternary(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
-        let b = self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?;
-        let c = self.evaluate_string(&arguments[2], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
+        let b = self.evaluate_string(&arguments[1], StringContextKind::Function, name)?;
+        let c = self.evaluate_string(&arguments[2], StringContextKind::Function, name)?;
         f(context, &a, &b, &c).map(Value::from)
       }
       Function::ValueNullary(f) => f(context),
@@ -406,9 +406,9 @@ impl<'a> Evaluator<'a> {
         f(context, &a, b.as_ref())
       }
       Function::BinaryOptToValue(f) => {
-        let a = self.evaluate_string(&arguments[0], StringContext::Function(name.clone()))?;
+        let a = self.evaluate_string(&arguments[0], StringContextKind::Function, name)?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
+          Some(self.evaluate_string(&arguments[1], StringContextKind::Function, name)?)
         } else {
           None
         };
@@ -417,7 +417,7 @@ impl<'a> Evaluator<'a> {
       Function::BinaryOptValueStr(f) => {
         let a = self.evaluate_value(&arguments[0])?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
+          Some(self.evaluate_string(&arguments[1], StringContextKind::Function, name)?)
         } else {
           None
         };
@@ -426,7 +426,7 @@ impl<'a> Evaluator<'a> {
       Function::BinaryOptValueStrToValue(f) => {
         let a = self.evaluate_value(&arguments[0])?;
         let b = if arguments.len() > 1 {
-          Some(self.evaluate_string(&arguments[1], StringContext::Function(name.clone()))?)
+          Some(self.evaluate_string(&arguments[1], StringContextKind::Function, name)?)
         } else {
           None
         };
@@ -442,12 +442,19 @@ impl<'a> Evaluator<'a> {
   pub(crate) fn evaluate_string(
     &self,
     expression: &Expression,
-    context: StringContext,
+    kind: StringContextKind,
+    name: &Name,
   ) -> RunResult<String> {
     let value = self.evaluate_value(expression)?;
 
     if value.elements().len() != 1 {
-      return Err(Error::ListInStringContext { context, value });
+      return Err(Error::ListInStringContext {
+        context: StringContext {
+          kind,
+          name: name.clone(),
+        },
+        value,
+      });
     }
 
     Ok(value.join())
@@ -463,11 +470,12 @@ impl<'a> Evaluator<'a> {
   pub(crate) fn evaluate_string_const(
     &self,
     expression: &Expression,
-    context: StringContext,
+    kind: StringContextKind,
+    name: &Name,
   ) -> CompileResult<String> {
     assert!(self.context.is_none());
     self
-      .evaluate_string(expression, context)
+      .evaluate_string(expression, kind, name)
       .map_err(|error| error.unwrap_const().into_compile_error())
   }
 
@@ -752,8 +760,11 @@ impl<'a> Evaluator<'a> {
 
     for attribute in &recipe.attributes {
       if let Attribute::Env(key, value) = attribute {
-        let context = StringContext::EnvKey(recipe.attributes.name(attribute).clone());
-        let key = evaluator.evaluate_string(key, context)?;
+        let key = evaluator.evaluate_string(
+          key,
+          StringContextKind::EnvKey,
+          recipe.attributes.name(attribute),
+        )?;
         let value = evaluator.evaluate_value(value)?;
         if !value.is_empty() {
           evaluator.env.insert(key, value.join());

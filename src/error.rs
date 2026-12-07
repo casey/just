@@ -888,7 +888,7 @@ impl ColorDisplay for Error {
       ListInStringContext { context, value, .. } => {
         write!(f, "list value {} {context}", value.color_display(color))?;
 
-        if matches!(context, StringContext::Function { .. }) {
+        if context.kind == StringContextKind::Function {
           write!(
             f,
             "\nthe behavior of lists with many built-in functions is undecided\n\

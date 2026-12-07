@@ -58,7 +58,7 @@ impl Display for ConstEvalError {
           value.color_display(Color::never())
         )?;
 
-        if matches!(context, StringContext::Function { .. }) {
+        if context.kind == StringContextKind::Function {
           write!(
             f,
             "\nthe behavior of lists with many built-in functions is undecided\n\

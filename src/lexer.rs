@@ -262,8 +262,8 @@ impl<'a> Lexer<'a> {
     CompileError::new(token, kind)
   }
 
-  fn unterminated_interpolation_error(interpolation_start: Token) -> CompileError {
-    CompileError::new(interpolation_start, UnterminatedInterpolation)
+  fn unterminated_interpolation_error(interpolation_start: &Token) -> CompileError {
+    CompileError::new(interpolation_start.clone(), UnterminatedInterpolation)
   }
 
   /// True if `c` can be the first character of an identifier
@@ -285,8 +285,8 @@ impl<'a> Lexer<'a> {
 
       match self.next {
         Some(first) => {
-          if let Some(interpolation_start) = self.interpolation_stack.last().cloned() {
-            self.lex_interpolation(interpolation_start, first)?;
+          if !self.interpolation_stack.is_empty() {
+            self.lex_interpolation(first)?;
           } else if self.recipe_body {
             self.lex_body()?;
           } else {
@@ -297,7 +297,7 @@ impl<'a> Lexer<'a> {
       }
     }
 
-    if let Some(interpolation_start) = self.interpolation_stack.last().cloned() {
+    if let Some(interpolation_start) = self.interpolation_stack.last() {
       return Err(Self::unterminated_interpolation_error(interpolation_start));
     }
 
@@ -532,7 +532,7 @@ impl<'a> Lexer<'a> {
   }
 
   /// Lex token beginning with `start` inside an interpolation
-  fn lex_interpolation(&mut self, interpolation_start: Token, start: char) -> CompileResult {
+  fn lex_interpolation(&mut self, start: char) -> CompileResult {
     if self.rest_starts_with(Self::INTERPOLATION_END) && self.open_delimiters.is_empty() {
       // end current interpolation
       if self.interpolation_stack.pop().is_none() {
@@ -543,10 +543,6 @@ impl<'a> Lexer<'a> {
       }
       // Emit interpolation end token
       self.lex_double(InterpolationEnd)
-    } else if self.at_eof() && self.open_delimiters.is_empty() {
-      // Return unterminated interpolation error that highlights the opening
-      // {{
-      Err(Self::unterminated_interpolation_error(interpolation_start))
     } else {
       // Otherwise lex as per normal
       self.lex_normal(start)

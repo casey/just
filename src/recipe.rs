@@ -191,7 +191,8 @@ impl Recipe {
       if let Attribute::WorkingDirectory(expression) = attribute {
         return Ok(Some(working_directory.join(&evaluator.evaluate_string(
           expression,
-          StringContext::WorkingDirectoryAttribute(self.attributes.name(attribute).clone()),
+          StringContextKind::WorkingDirectoryAttribute,
+          self.attributes.name(attribute),
         )?)));
       }
     }
@@ -218,7 +219,8 @@ impl Recipe {
           .map(|expression| {
             evaluator.evaluate_string(
               expression,
-              StringContext::TimestampAttribute(self.attributes.name(attribute).clone()),
+              StringContextKind::TimestampAttribute,
+              self.attributes.name(attribute),
             )
           })
           .transpose()?
