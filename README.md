@@ -4302,11 +4302,11 @@ By default, timestamps are formatted as `HH:MM:SS`. The format can be changed
 with `--timestamp-format`:
 
 ```
-$ just --timestamp recipe --timestamp-format '%H:%M:%S%.3f %Z'
-[07:32:11:.349 UTC] echo one
+$ just --timestamp recipe --timestamp-format '%H:%M:%S%.3f %z'
+[07:32:11.349 +0000] echo one
 one
-[07:32:11:.350 UTC] sleep 2
-[07:32:13:.352 UTC] echo two
+[07:32:11.350 +0000] sleep 2
+[07:32:13.352 +0000] echo two
 two
 ```
 
