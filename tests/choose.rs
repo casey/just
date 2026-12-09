@@ -361,6 +361,34 @@ fn skip_recipes_in_private_modules() {
 }
 
 #[test]
+fn include_private_recipes_and_modules() {
+  Test::new()
+    .args(["--choose", "--chooser", "sort", "--include-private"])
+    .justfile(
+      "
+        [private]
+        mod foo
+
+        bar:
+          @echo bar
+
+        [private]
+        qux:
+          @echo qux
+      ",
+    )
+    .write(
+      "foo.just",
+      "
+        baz:
+          @echo baz
+      ",
+    )
+    .stdout("bar\nbaz\nqux\n")
+    .success();
+}
+
+#[test]
 fn visit_modules_in_alphabetical_order() {
   Test::new()
     .justfile(

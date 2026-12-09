@@ -664,11 +664,11 @@ impl Justfile {
     Ok(())
   }
 
-  pub(crate) fn public_modules(&self, config: &Config) -> Vec<&Justfile> {
+  pub(crate) fn visible_modules(&self, config: &Config) -> Vec<&Justfile> {
     let mut modules = self
       .modules
       .values()
-      .filter(|module| !module.private)
+      .filter(|module| config.include_private || !module.private)
       .collect::<Vec<&Justfile>>();
 
     if config.unsorted {
@@ -684,12 +684,12 @@ impl Justfile {
     modules
   }
 
-  pub(crate) fn public_recipes(&self, config: &Config) -> Vec<&Recipe> {
+  pub(crate) fn visible_recipes(&self, config: &Config) -> Vec<&Recipe> {
     let mut recipes = self
       .recipes
       .values()
       .map(AsRef::as_ref)
-      .filter(|recipe| recipe.is_public())
+      .filter(|recipe| recipe.is_visible(config))
       .collect::<Vec<&Recipe>>();
 
     if config.unsorted {
@@ -699,16 +699,16 @@ impl Justfile {
     recipes
   }
 
-  pub(crate) fn public_recipes_recursive(&self, config: &Config) -> Vec<&Recipe> {
+  pub(crate) fn visible_recipes_recursive(&self, config: &Config) -> Vec<&Recipe> {
     let mut recipes = Vec::new();
 
     let mut stack = vec![self];
     while let Some(current) = stack.pop() {
-      for recipe in current.public_recipes(config) {
+      for recipe in current.visible_recipes(config) {
         recipes.push(recipe);
       }
 
-      for module in current.public_modules(config).into_iter().rev() {
+      for module in current.visible_modules(config).into_iter().rev() {
         stack.push(module);
       }
     }
@@ -716,7 +716,7 @@ impl Justfile {
     recipes
   }
 
-  pub(crate) fn public_aliases_recursive(
+  pub(crate) fn visible_aliases_recursive(
     &self,
     config: &Config,
   ) -> Vec<(&RecipeAlias, &Modulepath)> {
@@ -725,12 +725,12 @@ impl Justfile {
     let mut stack = vec![self];
     while let Some(current) = stack.pop() {
       for alias in current.recipe_aliases.values() {
-        if alias.is_public() {
+        if alias.is_visible(config) {
           aliases.push((alias, &current.module_path));
         }
       }
 
-      for module in current.public_modules(config).into_iter().rev() {
+      for module in current.visible_modules(config).into_iter().rev() {
         stack.push(module);
       }
     }
@@ -738,15 +738,15 @@ impl Justfile {
     aliases
   }
 
-  pub(crate) fn public_modules_recursive(&self, config: &Config) -> Vec<&Justfile> {
+  pub(crate) fn visible_modules_recursive(&self, config: &Config) -> Vec<&Justfile> {
     let mut modules = Vec::new();
 
-    let mut stack = self.public_modules(config);
+    let mut stack = self.visible_modules(config);
     stack.reverse();
     while let Some(current) = stack.pop() {
       modules.push(current);
 
-      for module in current.public_modules(config).into_iter().rev() {
+      for module in current.visible_modules(config).into_iter().rev() {
         stack.push(module);
       }
     }
@@ -754,7 +754,7 @@ impl Justfile {
     modules
   }
 
-  pub(crate) fn public_module_aliases_recursive(
+  pub(crate) fn visible_module_aliases_recursive(
     &self,
     config: &Config,
   ) -> Vec<(&ModuleAlias, &Modulepath)> {
@@ -763,12 +763,12 @@ impl Justfile {
     let mut stack = vec![self];
     while let Some(current) = stack.pop() {
       for alias in current.module_aliases.values() {
-        if alias.is_public() {
+        if alias.is_visible(config) {
           aliases.push((alias, &current.module_path));
         }
       }
 
-      for module in current.public_modules(config).into_iter().rev() {
+      for module in current.visible_modules(config).into_iter().rev() {
         stack.push(module);
       }
     }
@@ -784,18 +784,18 @@ impl Justfile {
       .collect()
   }
 
-  pub(crate) fn public_groups(&self, config: &Config) -> Vec<String> {
+  pub(crate) fn visible_groups(&self, config: &Config) -> Vec<String> {
     let mut groups = Vec::new();
 
     for recipe in self.recipes.values() {
-      if recipe.is_public() {
+      if recipe.is_visible(config) {
         for group in recipe.groups() {
           groups.push((recipe.import_offsets.as_slice(), recipe.name.offset, group));
         }
       }
     }
 
-    for submodule in self.public_modules(config) {
+    for submodule in self.visible_modules(config) {
       for group in submodule.groups() {
         groups.push((
           &[],

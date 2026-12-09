@@ -16,7 +16,7 @@ impl<'a> Completer<'a> {
   fn candidate_modules(&self) -> Vec<CompletionCandidate> {
     let mut candidates = Vec::new();
 
-    for module in self.justfile.public_modules_recursive(&self.config) {
+    for module in self.justfile.visible_modules_recursive(&self.config) {
       let path = module.module_path.to_string();
 
       if path.starts_with(self.current) {
@@ -25,7 +25,7 @@ impl<'a> Completer<'a> {
     }
 
     if self.config.complete_aliases {
-      for (alias, modulepath) in self.justfile.public_module_aliases_recursive(&self.config) {
+      for (alias, modulepath) in self.justfile.visible_module_aliases_recursive(&self.config) {
         let name = modulepath.join(alias.name.lexeme()).to_string();
         if name.starts_with(self.current) {
           candidates.push(
@@ -47,7 +47,7 @@ impl<'a> Completer<'a> {
   fn candidate_recipes(&self) -> Vec<CompletionCandidate> {
     let mut candidates = Vec::new();
 
-    for recipe in self.justfile.public_recipes_recursive(&self.config) {
+    for recipe in self.justfile.visible_recipes_recursive(&self.config) {
       let path = recipe.recipe_path().to_string();
 
       if path.starts_with(self.current) {
@@ -56,7 +56,7 @@ impl<'a> Completer<'a> {
     }
 
     if self.config.complete_aliases {
-      for (alias, modulepath) in self.justfile.public_aliases_recursive(&self.config) {
+      for (alias, modulepath) in self.justfile.visible_aliases_recursive(&self.config) {
         let name = modulepath.join(alias.name.lexeme()).to_string();
         if name.starts_with(self.current) {
           candidates
@@ -72,7 +72,7 @@ impl<'a> Completer<'a> {
     let mut candidates = Vec::new();
 
     for module in
-      iter::once(&self.justfile).chain(self.justfile.public_modules_recursive(&self.config))
+      iter::once(&self.justfile).chain(self.justfile.visible_modules_recursive(&self.config))
     {
       if module.name.is_some()
         && let Some(candidate) = self.candidate(module.module_path.to_string(), module.doc.as_ref())
@@ -82,7 +82,7 @@ impl<'a> Completer<'a> {
 
       candidates.extend(
         module
-          .public_recipes(&self.config)
+          .visible_recipes(&self.config)
           .into_iter()
           .filter_map(|recipe| {
             self.candidate(recipe.recipe_path().to_string(), recipe.doc.as_ref())
@@ -94,7 +94,7 @@ impl<'a> Completer<'a> {
           module
             .recipe_aliases
             .values()
-            .filter(|alias| alias.is_public())
+            .filter(|alias| alias.is_visible(&self.config))
             .filter_map(|alias| {
               self.candidate(
                 module.module_path.join(alias.name.lexeme()).to_string(),
@@ -107,7 +107,7 @@ impl<'a> Completer<'a> {
           module
             .module_aliases
             .values()
-            .filter(|alias| alias.is_public())
+            .filter(|alias| alias.is_visible(&self.config))
             .filter_map(|alias| {
               self.candidate(
                 module.module_path.join(alias.name.lexeme()).to_string(),
@@ -149,7 +149,7 @@ impl<'a> Completer<'a> {
 
     completer
       .justfile
-      .public_groups(&completer.config)
+      .visible_groups(&completer.config)
       .into_iter()
       .filter(|group| group.starts_with(completer.current))
       .map(CompletionCandidate::new)

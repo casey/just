@@ -533,18 +533,6 @@ fn unclosed_backticks() {
 }
 
 #[test]
-fn list_submodules_requires_list() {
-  Test::new()
-    .arg("--list-submodules")
-    .stderr_regex(unindent(
-      "
-        error: the following required arguments were not provided:
-          --list .*",
-    ))
-    .status(2);
-}
-
-#[test]
 fn options_are_collapsed_in_signature() {
   Test::new()
     .justfile(

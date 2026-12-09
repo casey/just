@@ -363,6 +363,69 @@ fn list_groups_private() {
 }
 
 #[test]
+fn list_groups_include_private() {
+  Test::new()
+    .justfile(
+      "
+        [private]
+        [group: 'A']
+        foo:
+
+        [group: 'B']
+        bar:
+      ",
+    )
+    .args(["--groups", "--include-private"])
+    .stdout(
+      "
+        Recipe groups:
+            A
+            B
+      ",
+    )
+    .success();
+}
+
+#[test]
+fn list_private_group_unknown() {
+  Test::new()
+    .justfile(
+      "
+        [private]
+        [group: 'A']
+        foo:
+      ",
+    )
+    .args(["--list", "--group", "A"])
+    .stderr("error: justfile does not contain group `A`\n")
+    .failure();
+}
+
+#[test]
+fn list_private_group_include_private() {
+  Test::new()
+    .justfile(
+      "
+        [private]
+        [group: 'A']
+        foo:
+
+        [group: 'B']
+        bar:
+      ",
+    )
+    .args(["--list", "--group", "A", "--include-private"])
+    .stdout(
+      "
+        Available recipes:
+            [A]
+            foo
+      ",
+    )
+    .success();
+}
+
+#[test]
 fn list_group_with_submodules() {
   Test::new()
     .justfile(
