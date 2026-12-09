@@ -106,6 +106,35 @@ fn submodule_recipes() {
 }
 
 #[test]
+fn summary_include_private() {
+  Test::new()
+    .write(
+      "foo.just",
+      "
+        bar:
+
+        _baz:
+      ",
+    )
+    .justfile(
+      "
+        [private]
+        mod foo
+
+        qux:
+
+        _quux:
+
+        [private]
+        corge:
+      ",
+    )
+    .args(["--summary", "--include-private"])
+    .stdout("_quux corge qux foo::_baz foo::bar\n")
+    .success();
+}
+
+#[test]
 fn summary_implies_unstable() {
   Test::new()
     .write("foo.just", "foo:")

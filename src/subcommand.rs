@@ -132,7 +132,7 @@ impl Subcommand {
 
   fn groups(config: &Config, justfile: &Justfile) -> RunResult {
     println!("Recipe groups:");
-    for group in justfile.public_groups(config) {
+    for group in justfile.visible_groups(config) {
       println!("{}{group}", config.list_prefix);
     }
     Ok(())
@@ -294,11 +294,11 @@ impl Subcommand {
     let mut recipes = Vec::<&Recipe>::new();
     let mut stack = vec![justfile];
     while let Some(module) = stack.pop() {
-      recipes.extend(module.public_recipes(config).iter().filter(|recipe| {
+      recipes.extend(module.visible_recipes(config).iter().filter(|recipe| {
         recipe.min_arguments() == 0
           && (groups.is_empty() || groups.intersection(&recipe.groups()).next().is_some())
       }));
-      stack.extend(module.public_modules(config).into_iter().rev());
+      stack.extend(module.visible_modules(config).into_iter().rev());
     }
 
     if recipes.is_empty() {
@@ -726,7 +726,7 @@ impl Subcommand {
       for alias in module
         .recipe_aliases
         .values()
-        .filter(|alias| alias.is_public())
+        .filter(|alias| alias.is_visible(config))
       {
         if alias.target.module_path() == &module.module_path {
           aliases
@@ -744,7 +744,7 @@ impl Subcommand {
       let mut signature_widths: BTreeMap<&str, usize> = BTreeMap::new();
 
       for (name, recipe) in &module.recipes {
-        if !recipe.is_public() {
+        if !recipe.is_visible(config) {
           continue;
         }
 
@@ -777,7 +777,7 @@ impl Subcommand {
       }
 
       if !config.list_submodules {
-        for submodule in module.public_modules(config) {
+        for submodule in module.visible_modules(config) {
           let name = submodule.name();
           signature_widths.insert(name, UnicodeWidthStr::width(format!("{name} ...").as_str()));
         }
@@ -796,9 +796,9 @@ impl Subcommand {
     let list_prefix = config.list_prefix.repeat(depth + 1);
 
     if !groups.is_empty() {
-      let public_groups = module.public_groups(config);
+      let visible_groups = module.visible_groups(config);
       for group in groups {
-        if !public_groups.contains(group) {
+        if !visible_groups.contains(group) {
           return Err(Error::UnknownGroup {
             group: group.clone(),
           });
@@ -813,7 +813,7 @@ impl Subcommand {
     let entry_groups = {
       let mut entry_groups = BTreeMap::<Option<String>, Vec<ListEntry>>::new();
 
-      for recipe in module.public_recipes(config) {
+      for recipe in module.visible_recipes(config) {
         let recipe_aliases = aliases
           .get(recipe.name())
           .map(Vec::as_slice)
@@ -864,7 +864,7 @@ impl Subcommand {
 
     let submodule_groups = {
       let mut submodule_groups = BTreeMap::<Option<String>, Vec<&Justfile>>::new();
-      for submodule in module.public_modules(config) {
+      for submodule in module.visible_modules(config) {
         let submodule_groups_list = submodule.groups();
         if submodule_groups_list.is_empty() {
           submodule_groups.entry(None).or_default().push(submodule);
@@ -882,7 +882,7 @@ impl Subcommand {
 
     let mut ordered_groups = if groups.is_empty() {
       module
-        .public_groups(config)
+        .visible_groups(config)
         .into_iter()
         .map(Some)
         .collect::<Vec<Option<String>>>()
@@ -1007,7 +1007,7 @@ impl Subcommand {
   }
 
   fn summary(config: &Config, justfile: &Justfile) -> RunResult {
-    let recipes = justfile.public_recipes_recursive(config);
+    let recipes = justfile.visible_recipes_recursive(config);
 
     for (i, recipe) in recipes.iter().enumerate() {
       if i > 0 {
@@ -1073,7 +1073,7 @@ impl Subcommand {
 
   fn usage(config: &Config, root: &Justfile, path: &Modulepath) -> RunResult {
     if let Some(module) = root.submodule(path) {
-      let recipes = module.public_recipes(config);
+      let recipes = module.visible_recipes(config);
 
       if recipes.is_empty() {
         if config.verbosity.loud() {

@@ -194,6 +194,56 @@ fn submodule() {
 }
 
 #[test]
+fn private_recipes_are_excluded() {
+  Test::new()
+    .justfile(
+      "
+        foo:
+
+        _bar:
+
+        [private]
+        baz:
+      ",
+    )
+    .args(["--usage"])
+    .stdout(
+      "
+        Usage:
+            just foo
+      ",
+    )
+    .success();
+}
+
+#[test]
+fn include_private() {
+  Test::new()
+    .justfile(
+      "
+        foo:
+
+        _bar:
+
+        [private]
+        baz:
+      ",
+    )
+    .args(["--usage", "--include-private"])
+    .stdout(
+      "
+        Usage:
+            just _bar
+
+            just baz
+
+            just foo
+      ",
+    )
+    .success();
+}
+
+#[test]
 fn module_alias() {
   Test::new()
     .justfile(

@@ -150,6 +150,10 @@ impl Recipe {
     !self.private && !self.attributes.private()
   }
 
+  pub(crate) fn is_visible(&self, config: &Config) -> bool {
+    config.include_private || self.is_public()
+  }
+
   pub(crate) fn takes_positional_arguments(&self, settings: &Settings) -> bool {
     settings.positional_arguments || self.attributes.contains(AttributeKind::PositionalArguments)
   }

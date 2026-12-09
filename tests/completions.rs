@@ -72,6 +72,27 @@ fn private_recipes_excluded() {
 }
 
 #[test]
+fn include_private() {
+  Test::new()
+    .justfile(
+      "
+        [private]
+        mod foo
+
+        bar:
+
+        _baz:
+      ",
+    )
+    .write("foo.just", "qux:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["--include-private", "--list", ""]))
+    .stdout_regex("foo\n_baz\nbar\nfoo::qux\n.\nfoo.just\njustfile\n--.*")
+    .success();
+}
+
+#[test]
 fn doc_comments() {
   Test::new()
     .justfile(

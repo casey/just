@@ -25,6 +25,10 @@ impl<T> Alias<T> {
   pub(crate) fn is_public(&self) -> bool {
     !self.name.lexeme().starts_with('_') && !self.attributes.private()
   }
+
+  pub(crate) fn is_visible(&self, config: &Config) -> bool {
+    config.include_private || self.is_public()
+  }
 }
 
 impl<T> Keyed for Alias<T> {

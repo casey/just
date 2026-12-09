@@ -182,8 +182,7 @@ pub struct Arguments {
     add = ArgValueCompleter::new(Completer::complete_group),
     env = "JUST_GROUP",
     help = "Only list recipes in <GROUP>",
-    long,
-    requires = "list"
+    long
   )]
   pub(crate) group: Vec<String>,
   #[arg(
@@ -193,6 +192,12 @@ pub struct Arguments {
     overrides_with = "no_highlight"
   )]
   pub(crate) highlight: bool,
+  #[arg(
+    env = "JUST_INCLUDE_PRIVATE",
+    help = "Include private recipes, aliases, and modules in listings",
+    long
+  )]
+  pub(crate) include_private: bool,
   #[arg(
     env = "JUST_INDENTATION",
     help = "Indent recipes bodies with <INDENTATION>",
@@ -242,8 +247,7 @@ pub struct Arguments {
   #[arg(
     env = "JUST_LIST_SUBMODULES",
     help = "List recipes in submodules",
-    long,
-    requires = "list"
+    long
   )]
   pub(crate) list_submodules: bool,
   #[arg(env = "JUST_NO_ALIASES", help = "Don't show aliases in list", long)]
