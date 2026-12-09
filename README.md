@@ -5871,11 +5871,12 @@ and checking the program's stdout, stderr, and exit code.
    implementations or syntaxes, make sure to nail down the details in the
    issue.
 
-3. Clone `just` and start hacking. The best workflow is to have the code you're
-   working on in an editor alongside a job that re-runs tests whenever a file
-   changes. You can run such a job by installing
-   [cargo-watch](https://github.com/watchexec/cargo-watch) with `cargo install
-   cargo-watch` and running `just watch test`.
+3. Clone `just` and start hacking. Note that the recipes in `just`'s own
+   justfile require [cargo-limit](https://github.com/cargo-limit/cargo-limit).
+   The best workflow is to have the code you're working on in an editor
+   alongside a job that re-runs tests whenever a file changes. You can run such
+   a job by installing [cargo-watch](https://github.com/watchexec/cargo-watch)
+   with `cargo install cargo-watch` and running `just watch test`.
 
 4. Add a failing test for your feature. Most of the time this will be an
    integration test which exercises the feature end-to-end. Look for an
