@@ -107,6 +107,10 @@ jobs:
       shell: bash
       run: cargo test --all
 
+    - name: Install Windows Dependencies
+      if: ${{ matrix.os == 'windows-latest' }}
+      run: choco install unzip --yes
+
     - name: Test install.sh
       shell: bash
       run: |
