@@ -2245,7 +2245,7 @@ may not have a default.
 The `[arg(multiple)]` attribute allows an option or flag to be passed more than
 once, assigning the list of passed values to the parameter. When combined with
 `flag` or `value=VALUE`, `"true"` or `VALUE`, respectively, are repeated for
-each occurance of the flag.
+each occurrence of the flag.
 
 The `[arg(min=MIN)]` and `[arg(max=MAX)]` attributes<sup>1.56.0</sup> can be
 used to limit the number of values an option or flag may receive.
@@ -4061,10 +4061,8 @@ set default-list := true
 The setting is per-module, so invoking a module path with `default-list`
 enabled lists that module's recipes.
 
-You can also default to listing recipes this behavior by settting the
-environment variable `JUST_DEFAULT_LIST=true` or passing
-`--default-list`<sup>1.52.0</sup>.
-
+You can also default to listing recipes by setting the environment variable
+`JUST_DEFAULT_LIST=true` or passing `--default-list`<sup>1.52.0</sup>.
 
 The heading text can be customized with `--list-heading`:
 
