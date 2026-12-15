@@ -141,9 +141,9 @@ fn main() -> Result {
               .collect::<String>();
             let slug = slug(&title);
             let link = if let HeadingLevel::H1 | HeadingLevel::H2 | HeadingLevel::H3 = level {
-              format!("{}.html", chapter.filename())
+              format!("{}.md", chapter.filename())
             } else {
-              format!("{}.html#{}", chapter.filename(), slug)
+              format!("{}.md#{}", chapter.filename(), slug)
             };
             links.insert(slug, link);
             current = None;

@@ -69,18 +69,17 @@ jobs:
 
     - uses: Swatinem/rust-cache@v2.9.2
 
-    - name: Install `mdbook`
+    - name: Install mdBook
       run: |
-        curl --fail --silent --show-error --location \
-          https://github.com/rust-lang/mdBook/releases/download/v0.4.52/mdbook-v0.4.52-x86_64-unknown-linux-gnu.tar.gz \
+        curl --fail --location --show-error --silent \
+          https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz \
           | tar --extract --gzip --directory /usr/local/bin
 
-    - name: Install `mdbook-linkcheck`
+    - name: Install mdbook-linkcheck2
       run: |
-        curl --fail --silent --show-error --location --remote-name \
-          https://github.com/Michael-F-Bryan/mdbook-linkcheck/releases/download/v0.7.7/mdbook-linkcheck.x86_64-unknown-linux-gnu.zip
-        unzip mdbook-linkcheck.x86_64-unknown-linux-gnu.zip mdbook-linkcheck -d /usr/local/bin
-        chmod +x /usr/local/bin/mdbook-linkcheck
+        curl --fail --location --show-error --silent \
+          https://github.com/marxin/mdbook-linkcheck2/releases/download/v0.13.0/mdbook-linkcheck2-x86_64-unknown-linux-gnu.tar.gz \
+          | tar --extract --gzip --directory /usr/local/bin
 
     - name: Build book
       run: |

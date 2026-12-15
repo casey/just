@@ -10,4 +10,7 @@ build-dir = "build"
 git-repository-url = "https://github.com/casey/just"
 site-url = "/man/zh/"
 
-[output.linkcheck]
+[output.linkcheck2]
+follow-web-links = false
+require-md-extension = true
+warning-policy = "error"
