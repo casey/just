@@ -237,7 +237,7 @@ impl Recipe {
       self.attributes.name(attribute),
     )?);
 
-    let values = load_dotenv::parse(&path, filesystem::open(&path)?, &context.module.settings)?;
+    let values = dotenv::read(&path, filesystem::open(&path)?, &context.module.settings)?;
 
     let mut dotenv = context.dotenv.clone();
 

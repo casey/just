@@ -1,6 +1,6 @@
 use super::*;
 
-pub(crate) fn load_dotenv(
+pub(crate) fn load(
   config: &Config,
   justfile: &Justfile,
   working_directory: &Utf8Path,
@@ -122,7 +122,7 @@ fn load_from_command(
       output_error,
     })?;
 
-  parse(working_directory, output.as_bytes(), settings)
+  read(working_directory, output.as_bytes(), settings)
 }
 
 fn load_from_file(
@@ -137,10 +137,10 @@ fn load_from_file(
     return Ok(None);
   };
 
-  Ok(Some(parse(path, file, settings)?))
+  Ok(Some(read(path, file, settings)?))
 }
 
-pub(crate) fn parse(
+pub(crate) fn read(
   path: &Utf8Path,
   reader: impl io::Read,
   settings: &Settings,

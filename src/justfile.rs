@@ -123,7 +123,7 @@ impl Justfile {
       } else {
         &search.working_directory
       };
-      load_dotenv(config, self, working_directory)?
+      dotenv::load(config, self, working_directory)?
     } else {
       BTreeMap::new()
     };
