@@ -163,38 +163,3 @@ fn set_shell() {
     .shell(false)
     .success();
 }
-
-#[test]
-fn recipe_shell_not_found_error_message() {
-  Test::new()
-    .justfile(
-      "
-        foo:
-          @echo bar
-      ",
-    )
-    .shell(false)
-    .args(["--shell", "NOT_A_REAL_SHELL"])
-    .stderr_regex(
-      "error: recipe `foo` could not be run because just could not find the shell \
-      `NOT_A_REAL_SHELL`: .*\n",
-    )
-    .failure();
-}
-
-#[test]
-fn backtick_recipe_shell_not_found_error_message() {
-  Test::new()
-    .justfile(
-      "
-        bar := `echo bar`
-
-        foo:
-          echo {{bar}}
-      ",
-    )
-    .shell(false)
-    .args(["--shell", "NOT_A_REAL_SHELL"])
-    .stderr_regex("(?s)error: backtick could not be run because just could not find the shell:.*")
-    .failure();
-}

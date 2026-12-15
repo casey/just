@@ -1,7 +1,7 @@
 use super::*;
 
 pub(crate) trait CommandExt {
-  fn output_guard(self) -> (io::Result<process::Output>, Option<Signal>);
+  fn output_guard(self) -> (SpawnResult<process::Output>, Option<Signal>);
 
   fn output_guard_stdout(self) -> Result<String, OutputError>;
 
@@ -9,18 +9,27 @@ pub(crate) trait CommandExt {
 
   fn shell_arg(&mut self, arg: impl AsRef<str>) -> &mut Command;
 
-  fn status_guard(self) -> (io::Result<ExitStatus>, Option<Signal>);
+  fn spawn_ext(&mut self) -> SpawnResult<process::Child>;
+
+  fn status_ext(&mut self) -> SpawnResult<ExitStatus>;
+
+  fn status_guard(self) -> (SpawnResult<ExitStatus>, Option<Signal>);
 }
 
 impl CommandExt for Command {
-  fn output_guard(self) -> (io::Result<process::Output>, Option<Signal>) {
+  fn output_guard(self) -> (SpawnResult<process::Output>, Option<Signal>) {
     SignalHandler::spawn(self, process::Child::wait_with_output)
   }
 
   fn output_guard_stdout(self) -> Result<String, OutputError> {
+    let program = self.get_program().to_string_lossy().into_owned();
+
     let (result, caught) = self.output_guard();
 
-    let output = result.map_err(OutputError::Io)?;
+    let output = result.map_err(|spawn_error| OutputError::Spawn {
+      program,
+      spawn_error,
+    })?;
 
     OutputError::result_from_exit_status(output.status)?;
 
@@ -100,7 +109,19 @@ impl CommandExt for Command {
     self.arg(arg.as_ref())
   }
 
-  fn status_guard(self) -> (io::Result<ExitStatus>, Option<Signal>) {
+  fn spawn_ext(&mut self) -> SpawnResult<process::Child> {
+    self
+      .spawn()
+      .map_err(|io_error| SpawnError::new(self, io_error))
+  }
+
+  fn status_ext(&mut self) -> SpawnResult<ExitStatus> {
+    self
+      .status()
+      .map_err(|io_error| SpawnError::new(self, io_error))
+  }
+
+  fn status_guard(self) -> (SpawnResult<ExitStatus>, Option<Signal>) {
     SignalHandler::spawn(self, |mut child| child.wait())
   }
 }

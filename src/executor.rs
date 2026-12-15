@@ -75,7 +75,7 @@ impl Executor<'_> {
     )
   }
 
-  pub(crate) fn error(&self, io_error: io::Error, recipe: &str) -> Error {
+  pub(crate) fn error(&self, recipe: &str, spawn_error: SpawnError) -> Error {
     match self {
       Self::Command(Interpreter { command, arguments }) => {
         let mut command = command.clone();
@@ -87,15 +87,15 @@ impl Executor<'_> {
 
         Error::Script {
           command,
-          io_error,
           recipe: recipe.into(),
+          spawn_error,
         }
       }
       Self::Shebang(shebang) => Error::Shebang {
         argument: shebang.argument.map(String::from),
         command: shebang.interpreter.to_owned(),
-        io_error,
         recipe: recipe.into(),
+        spawn_error,
       },
     }
   }

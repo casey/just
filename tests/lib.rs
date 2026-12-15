@@ -198,6 +198,7 @@ mod show;
 #[cfg(unix)]
 mod signals;
 mod slash_operator;
+mod spawn;
 mod string;
 mod style;
 mod subsequents;

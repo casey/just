@@ -6,10 +6,13 @@ pub(crate) enum OutputError {
   Code(i32),
   /// Interrupted by signal
   Interrupted(Signal),
-  /// IO error
-  Io(io::Error),
   /// Terminated by signal
   Signal(i32),
+  /// Failed to spawn process.
+  Spawn {
+    program: String,
+    spawn_error: SpawnError,
+  },
   /// Unknown failure
   Unknown,
   /// Stdout not UTF-8
@@ -37,8 +40,11 @@ impl Display for OutputError {
         f,
         "process succeeded but `just` was interrupted by signal {signal}"
       ),
-      Self::Io(io_error) => write!(f, "could not execute process: {io_error}"),
       Self::Signal(signal) => write!(f, "process terminated by signal {signal}"),
+      Self::Spawn {
+        program,
+        spawn_error,
+      } => write!(f, "could not execute `{program}`: {spawn_error}"),
       Self::Unknown => write!(f, "process experienced an unknown failure"),
       Self::Utf8(err) => write!(f, "could not convert process stdout to UTF-8: {err}"),
     }
