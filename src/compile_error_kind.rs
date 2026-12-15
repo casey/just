@@ -180,6 +180,10 @@ pub(crate) enum CompileErrorKind {
     open: Delimiter,
     open_line: usize,
   },
+  MissingAttributeKey {
+    attribute: Name,
+    key: &'static str,
+  },
   MixedLeadingWhitespace {
     whitespace: String,
   },

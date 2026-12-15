@@ -344,6 +344,9 @@ impl Display for CompileError {
         open.open(),
         open_line.ordinal(),
       ),
+      MissingAttributeKey { attribute, key } => {
+        write!(f, "attribute `[{attribute}]` requires key `{key}`")
+      }
       MixedLeadingWhitespace { whitespace } => write!(
         f,
         "found a mix of tabs and spaces in leading whitespace: `{}`\nleading whitespace may \

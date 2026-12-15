@@ -47,6 +47,9 @@ pub(crate) enum Attribute {
   Continue(BTreeSet<Signal>),
   Default,
   Doc(Option<Expression>),
+  Dotenv {
+    path: Expression,
+  },
   Dragonfly,
   Env(Expression, Expression),
   ExitMessage,
@@ -81,7 +84,7 @@ impl AttributeKind {
   }
 
   pub(crate) fn accepts_keyword_arguments(self) -> bool {
-    matches!(self, Self::Arg | Self::Cache)
+    matches!(self, Self::Arg | Self::Cache | Self::Dotenv)
   }
 
   pub(crate) fn is_enabler(self) -> bool {
@@ -104,6 +107,7 @@ impl AttributeKind {
       Self::Android
       | Self::Cache
       | Self::Default
+      | Self::Dotenv
       | Self::Dragonfly
       | Self::ExitMessage
       | Self::Freebsd
@@ -255,6 +259,16 @@ impl Attribute {
         unreachable!()
       }
       AttributeKind::Default => Self::Default,
+      AttributeKind::Dotenv => Self::Dotenv {
+        path: Self::remove_required(&mut keyword_arguments, "path")?
+          .map(|(_key, expression)| expression)
+          .ok_or_else(|| {
+            name.error(CompileErrorKind::MissingAttributeKey {
+              attribute: name.clone(),
+              key: "path",
+            })
+          })?,
+      },
       AttributeKind::Dragonfly => Self::Dragonfly,
       AttributeKind::ExitMessage => Self::ExitMessage,
       AttributeKind::Extension => Self::Extension(arguments.into_iter().next().unwrap()),
@@ -633,6 +647,7 @@ impl Display for Attribute {
           write!(f, ")")?;
         }
       }
+      Self::Dotenv { path } => write!(f, "(path={path})")?,
       Self::Env(key, value) => write!(f, "({key}, {value})")?,
       Self::Metadata(arguments) => {
         write!(f, "(")?;

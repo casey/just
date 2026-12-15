@@ -80,7 +80,6 @@ pub(crate) use {
     list_entry::ListEntry,
     list_feature::ListFeature,
     list_operator::ListOperator,
-    load_dotenv::load_dotenv,
     modulepath::Modulepath,
     name::Name,
     namepath::Namepath,
@@ -288,6 +287,7 @@ mod dependency;
 mod dependency_argument;
 mod dir;
 mod disabled;
+mod dotenv;
 mod dry_run;
 mod dump_format;
 mod element;
@@ -322,7 +322,6 @@ mod list;
 mod list_entry;
 mod list_feature;
 mod list_operator;
-mod load_dotenv;
 mod modulepath;
 mod name;
 mod namepath;

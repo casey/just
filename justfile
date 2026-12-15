@@ -15,7 +15,8 @@ test: (watch 'ltest --tests --all --all-targets')
 check: (watch 'lcheck --tests --all --all-targets')
 
 [group: 'check']
-ci: test build-book forbid
+ci: build-book forbid
+  cargo ltest --tests --all --all-targets
   cargo lclippy --all --all-targets --all-features -- --deny warnings
   cargo fmt --all -- --check
   cargo update --locked --package just

@@ -91,6 +91,7 @@ impl UnresolvedRecipe {
             }
           }
           Attribute::Confirm(Some(expression))
+          | Attribute::Dotenv { path: expression }
           | Attribute::Timestamp(Some(expression))
           | Attribute::WorkingDirectory(expression) => {
             variable_resolver.resolve_expression(
