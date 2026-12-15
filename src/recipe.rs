@@ -490,11 +490,11 @@ impl Recipe {
             ));
           }
         }
-        Err(io_error) => {
+        Err(spawn_error) => {
           return Err(Error::ShellIo {
-            io_error,
             recipe: self.name().into(),
             shell: settings.shell(config).0.into(),
+            spawn_error,
           });
         }
       }
@@ -776,7 +776,7 @@ impl Recipe {
           ));
         }
       }
-      Err(io_error) => return Err(executor.error(io_error, self.name())),
+      Err(spawn_error) => return Err(executor.error(self.name(), spawn_error)),
     }
 
     if let Some(signal) = caught {

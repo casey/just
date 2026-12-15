@@ -123,6 +123,7 @@ pub(crate) use {
     signal::Signal,
     signal_handler::SignalHandler,
     source::Source,
+    spawn_error::SpawnError,
     string_context::StringContext,
     string_context_kind::StringContextKind,
     string_delimiter::StringDelimiter,
@@ -207,6 +208,7 @@ type ConfigResult<T> = Result<T, ConfigError>;
 type PathResult<T> = Result<T, PathError>;
 type RunResult<T = ()> = Result<T, Error>;
 type SearchResult<T> = Result<T, SearchError>;
+type SpawnResult<T> = Result<T, SpawnError>;
 type StringResult = Result<String, String>;
 type ValueResult = Result<Value, String>;
 
@@ -368,6 +370,7 @@ mod signal_handler;
 #[cfg(unix)]
 mod signals;
 mod source;
+mod spawn_error;
 mod string_context;
 mod string_context_kind;
 mod string_delimiter;

@@ -61,7 +61,7 @@ pub(crate) enum Error {
     shell_binary: String,
     shell_arguments: String,
     chooser: String,
-    io_error: io::Error,
+    spawn_error: SpawnError,
   },
   ChooserRead {
     chooser: String,
@@ -88,7 +88,7 @@ pub(crate) enum Error {
   CommandInvoke {
     binary: String,
     arguments: Vec<String>,
-    io_error: io::Error,
+    spawn_error: SpawnError,
   },
   CommandStatus {
     binary: String,
@@ -132,7 +132,7 @@ pub(crate) enum Error {
   },
   EditorInvoke {
     editor: String,
-    io_error: io::Error,
+    spawn_error: SpawnError,
   },
   EditorStatus {
     editor: String,
@@ -278,8 +278,8 @@ pub(crate) enum Error {
   },
   Script {
     command: String,
-    io_error: io::Error,
     recipe: String,
+    spawn_error: SpawnError,
   },
   Search {
     search_error: SearchError,
@@ -287,13 +287,13 @@ pub(crate) enum Error {
   Shebang {
     argument: Option<String>,
     command: String,
-    io_error: io::Error,
     recipe: String,
+    spawn_error: SpawnError,
   },
   ShellIo {
-    io_error: io::Error,
     recipe: String,
     shell: String,
+    spawn_error: SpawnError,
   },
   Signal {
     line_number: Option<usize>,
@@ -598,19 +598,27 @@ impl ColorDisplay for Error {
           f,
           "backtick succeeded but `just` was interrupted by signal {signal}",
         )?,
-        OutputError::Io(io_error) => match io_error.kind() {
-          io::ErrorKind::NotFound => write!(
-            f,
-            "backtick could not be run because just could not find the shell:\n{io_error}",
-          ),
-          io::ErrorKind::PermissionDenied => write!(
-            f,
-            "backtick could not be run because just could not run the shell:\n{io_error}",
-          ),
-          _ => write!(
-            f,
-            "backtick could not be run because of an IO error while launching the shell:\n{io_error}",
-          ),
+        OutputError::Spawn {
+          program,
+          spawn_error,
+        } => match spawn_error {
+          SpawnError::Io(io_error) => match io_error.kind() {
+            io::ErrorKind::NotFound => write!(
+              f,
+              "backtick could not be run because just could not find the shell `{program}`:\n{io_error}",
+            ),
+            io::ErrorKind::PermissionDenied => write!(
+              f,
+              "backtick could not be run because just could not run the shell `{program}`:\n{io_error}",
+            ),
+            _ => write!(
+              f,
+              "backtick could not be run because of an IO error while launching the shell `{program}`:\n{io_error}",
+            ),
+          },
+          SpawnError::WorkingDirectory { .. } => {
+            write!(f, "backtick could not be run: {spawn_error}")
+          }
         }?,
         OutputError::Utf8(utf8_error) => write!(
           f,
@@ -640,11 +648,11 @@ impl ColorDisplay for Error {
         shell_binary,
         shell_arguments,
         chooser,
-        io_error,
+        spawn_error,
       } => {
         write!(
           f,
-          "chooser `{shell_binary} {shell_arguments} {chooser}` invocation failed: {io_error}",
+          "chooser `{shell_binary} {shell_arguments} {chooser}` invocation failed: {spawn_error}",
         )?;
       }
       ChooserRead { chooser, io_error } => {
@@ -680,10 +688,10 @@ impl ColorDisplay for Error {
       CommandInvoke {
         binary,
         arguments,
-        io_error,
+        spawn_error,
       } => {
         let cmd = format_cmd(binary, arguments);
-        write!(f, "failed to invoke {cmd}: {io_error}")?;
+        write!(f, "failed to invoke {cmd}: {spawn_error}")?;
       }
       CommandStatus {
         binary,
@@ -716,8 +724,8 @@ impl ColorDisplay for Error {
           f,
           "cygpath succeeded but `just` was interrupted by {signal}",
         )?,
-        OutputError::Io(io_error) => {
-          match io_error.kind() {
+        OutputError::Spawn { spawn_error, .. } => match spawn_error {
+          SpawnError::Io(io_error) => match io_error.kind() {
             io::ErrorKind::NotFound => write!(
               f,
               "could not find `cygpath` executable to translate recipe `{recipe}` shebang interpreter path:\n{io_error}",
@@ -727,8 +735,11 @@ impl ColorDisplay for Error {
               "could not run `cygpath` executable to translate recipe `{recipe}` shebang interpreter path:\n{io_error}",
             ),
             _ => write!(f, "could not run `cygpath` executable:\n{io_error}"),
-          }?;
-        }
+          },
+          SpawnError::WorkingDirectory { .. } => {
+            write!(f, "recipe `{recipe}` could not be run: {spawn_error}")
+          }
+        }?,
         OutputError::Utf8(utf8_error) => write!(
           f,
           "cygpath successfully translated recipe `{recipe}` shebang interpreter path, but output was not utf8: {utf8_error}",
@@ -775,8 +786,11 @@ impl ColorDisplay for Error {
           "recipe `{recipe}` option `{switch}` cannot be passed more than once",
         )?;
       }
-      EditorInvoke { editor, io_error } => {
-        write!(f, "editor `{editor}` invocation failed: {io_error}")?;
+      EditorInvoke {
+        editor,
+        spawn_error,
+      } => {
+        write!(f, "editor `{editor}` invocation failed: {spawn_error}")?;
       }
       EditorStatus { editor, status } => {
         write!(f, "editor `{editor}` failed: {status}")?;
@@ -912,10 +926,10 @@ impl ColorDisplay for Error {
       }
       ShellIo {
         recipe,
-        io_error,
         shell,
-      } => {
-        match io_error.kind() {
+        spawn_error,
+      } => match spawn_error {
+        SpawnError::Io(io_error) => match io_error.kind() {
           io::ErrorKind::NotFound => write!(
             f,
             "recipe `{recipe}` could not be run because just could not find the shell `{shell}`: \
@@ -931,8 +945,11 @@ impl ColorDisplay for Error {
             "recipe `{recipe}` could not be run because of an IO error while launching the shell \
             `{shell}`: {io_error}",
           ),
-        }?;
-      }
+        },
+        SpawnError::WorkingDirectory { .. } => {
+          write!(f, "recipe `{recipe}` could not be run: {spawn_error}")
+        }
+      }?,
       Load { io_error, path } => {
         write!(f, "failed to read justfile at `{path}`: {io_error}")?;
       }
@@ -1015,12 +1032,12 @@ impl ColorDisplay for Error {
       }
       Script {
         command,
-        io_error,
         recipe,
+        spawn_error,
       } => {
         write!(
           f,
-          "recipe `{recipe}` with command `{command}` execution error: {io_error}",
+          "recipe `{recipe}` with command `{command}` execution error: {spawn_error}",
         )?;
       }
       Search { search_error } => Display::fmt(search_error, f)?,
@@ -1028,17 +1045,17 @@ impl ColorDisplay for Error {
         recipe,
         command,
         argument,
-        io_error,
+        spawn_error,
       } => {
         if let Some(argument) = argument {
           write!(
             f,
-            "recipe `{recipe}` with shebang `#!{command} {argument}` execution error: {io_error}",
+            "recipe `{recipe}` with shebang `#!{command} {argument}` execution error: {spawn_error}",
           )?;
         } else {
           write!(
             f,
-            "recipe `{recipe}` with shebang `#!{command}` execution error: {io_error}",
+            "recipe `{recipe}` with shebang `#!{command}` execution error: {spawn_error}",
           )?;
         }
       }

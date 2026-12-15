@@ -319,17 +319,17 @@ impl Subcommand {
       .current_dir(&search.working_directory)
       .stdin(Stdio::piped())
       .stdout(Stdio::piped())
-      .spawn();
+      .spawn_ext();
 
     let mut child = match result {
       Ok(child) => child,
-      Err(io_error) => {
+      Err(spawn_error) => {
         let (shell_binary, shell_arguments) = justfile.settings.shell(config);
         return Err(Error::ChooserInvoke {
           shell_binary: shell_binary.to_owned(),
           shell_arguments: shell_arguments.join(" "),
           chooser,
-          io_error,
+          spawn_error,
         });
       }
     };
@@ -477,15 +477,14 @@ impl Subcommand {
       "vim".into()
     };
 
-    let error = Command::resolve(&editor)
+    let status = Command::resolve(&editor)
       .current_dir(&search.working_directory)
       .arg(&search.justfile)
-      .status();
-
-    let status = match error {
-      Err(io_error) => return Err(Error::EditorInvoke { editor, io_error }),
-      Ok(status) => status,
-    };
+      .status_ext()
+      .map_err(|spawn_error| Error::EditorInvoke {
+        editor: editor.clone(),
+        spawn_error,
+      })?;
 
     if !status.success() {
       return Err(Error::EditorStatus { editor, status });
