@@ -310,10 +310,10 @@ impl Recipe {
 
     let dotenv = self.dotenv(context, env, is_dependency, scope)?;
 
-    let mut context = context.clone();
+    let mut context = *context;
 
     if let Some(dotenv) = &dotenv {
-      context.dotenv = &dotenv;
+      context.dotenv = dotenv;
     }
 
     let evaluator = Evaluator::new(
