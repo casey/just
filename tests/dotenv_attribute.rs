@@ -85,6 +85,23 @@ fn dotenv_override_is_honored() {
 }
 
 #[test]
+fn working_directory_setting_is_honored() {
+  Test::new()
+    .justfile(
+      "
+        set working-directory := 'foo'
+
+        [dotenv(path='.env')]
+        @bar:
+          echo $KEY
+      ",
+    )
+    .write("foo/.env", "KEY=baz")
+    .stdout("baz\n")
+    .success();
+}
+
+#[test]
 fn list_path_is_an_error() {
   Test::new()
     .justfile(
