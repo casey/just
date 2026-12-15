@@ -204,6 +204,48 @@ impl Recipe {
     Ok(Some(working_directory))
   }
 
+  fn dotenv(
+    &self,
+    context: &ExecutionContext,
+    env: &BTreeMap<String, String>,
+    is_dependency: bool,
+    scope: &Scope,
+  ) -> RunResult<Option<BTreeMap<String, String>>> {
+    if !context.config.load_dotenv {
+      return Ok(None);
+    }
+
+    let Some(attribute) = self.attributes.get(AttributeKind::Dotenv) else {
+      return Ok(None);
+    };
+
+    let Attribute::Dotenv { path } = attribute else {
+      unreachable!();
+    };
+
+    let evaluator = Evaluator::new(
+      context,
+      env.clone(),
+      is_dependency,
+      Some(self.name.clone()),
+      scope,
+    );
+
+    let path = context.working_directory().join(evaluator.evaluate_string(
+      path,
+      StringContextKind::DotenvAttribute,
+      self.attributes.name(attribute),
+    )?);
+
+    let values = load_dotenv::parse(&path, filesystem::open(&path)?, &context.module.settings)?;
+
+    let mut dotenv = context.dotenv.clone();
+
+    dotenv.extend(values);
+
+    Ok(Some(dotenv))
+  }
+
   fn no_quiet(&self) -> bool {
     self.attributes.contains(AttributeKind::NoQuiet)
   }
@@ -266,8 +308,16 @@ impl Recipe {
       eprintln!("{prefix}#### {doc}{suffix}");
     }
 
+    let dotenv = self.dotenv(context, env, is_dependency, scope)?;
+
+    let mut context = context.clone();
+
+    if let Some(dotenv) = &dotenv {
+      context.dotenv = &dotenv;
+    }
+
     let evaluator = Evaluator::new(
-      context,
+      &context,
       env.clone(),
       is_dependency,
       Some(self.name.clone()),
@@ -276,9 +326,9 @@ impl Recipe {
 
     let start = Instant::now();
     let result = if self.is_script(&context.module.settings) {
-      self.run_script(cache, context, env, evaluator, positional, scope)
+      self.run_script(cache, &context, env, evaluator, positional, scope)
     } else {
-      self.run_shell(context, env, evaluator, positional, scope)
+      self.run_shell(&context, env, evaluator, positional, scope)
     };
     let elapsed = start.elapsed();
 

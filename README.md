@@ -67,8 +67,8 @@ Yay, all your tests passed!
 - Wherever possible, errors are resolved statically. Unknown recipes and
   circular dependencies are reported before anything runs.
 
-- `just` [loads `.env` files](#dotenv-settings), making it easy to populate
-  environment variables.
+- `just` [loads `.env` files](#dotenv), making it easy to populate environment
+  variables.
 
 - Recipes can be [listed from the command line](#listing-available-recipes).
 
@@ -3293,11 +3293,13 @@ Environment variables can be propagated to `just` variables using the `env()` fu
 See
 [environment-variables](#environment-variables).
 
-### Dotenv Settings
+### Dotenv
 
-If any of `dotenv-load`, `dotenv-filename`, `dotenv-override`, `dotenv-path`,
-or `dotenv-required` are set, `just` will try to load environment variables
-from a file.
+#### Settings
+
+If any of the `dotenv-load`, `dotenv-filename`, `dotenv-override`,
+`dotenv-path`, or `dotenv-required` settings are set, `just` will try to load
+environment variables for the current module from a file.
 
 If `dotenv-path` is set, `just` will look for a file at the given path, which
 may be absolute, or relative to the working directory.
@@ -3373,6 +3375,24 @@ submodules.
 
 Environment files are loaded in submodules<sup>1.49.0</sup> and may override
 variables defined in parent module environment files.
+
+#### Attribute
+
+The `[dotenv]`<sup>master</sup> recipe attribute can be used to load environment
+variables for a single recipe.
+
+The `path`<sup>master</sup> key accepts an expression that evaluates to a path
+to a dotenv file:
+
+```just
+[dotenv(path=".env")]
+foo:
+  echo $VAR
+```
+
+The path may be absolute or relative, in which case it is evaluated relative to
+the module's working directory. It is an error if the dotenv file does not
+exist.
 
 ### Export
 
@@ -4837,6 +4857,7 @@ change their behavior.
 | `[continue(SIGNALS)]`<sup>1.54.0</sup> | recipe | Continue execution normally if a command is interrupted by any of `SIGNALS` and exits successfully. Defaults to `SIGINT`. |
 | `[default]`<sup>1.43.0</sup> | recipe | Use recipe as module's default recipe. |
 | `[doc(DOC)]`<sup>1.27.0</sup> | module, recipe | Set recipe or module's [documentation comment](#documentation-comments) to `DOC`. May be a const expression<sup>1.56.0</sup>. |
+| `[dotenv(path=PATH)]`<sup>master</sup> | recipe | Load environment variables for recipe from the dotenv file at `PATH`. |
 | `[dragonfly]`<sup>1.47.0</sup> | any<sup>1.56.0</sup> | Enable item on DragonFly BSD. |
 | `[env(NAME, VALUE)]` <sup>1.47.0</sup> | recipe | Set environment variable `NAME` to `VALUE` for recipe. `NAME` and `VALUE` may be expressions<sup>1.51.0</sup>. |
 | `[extension(EXT)]`<sup>1.32.0</sup> | recipe | Set shebang recipe script's file extension to `EXT`. `EXT` should include a period if one is desired. |

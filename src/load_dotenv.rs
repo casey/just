@@ -122,20 +122,7 @@ fn load_from_command(
       output_error,
     })?;
 
-  let mut dotenv = BTreeMap::new();
-
-  for result in dotenvy::from_read_iter(output.as_bytes()) {
-    let (key, value) = result.map_err(|dotenv_error| Error::Dotenv {
-      dotenv_error,
-      path: working_directory.into(),
-    })?;
-
-    if settings.dotenv_override || env::var_os(&key).is_none() {
-      dotenv.insert(key, value);
-    }
-  }
-
-  Ok(dotenv)
+  parse(working_directory, output.as_bytes(), settings)
 }
 
 fn load_from_file(
@@ -150,9 +137,17 @@ fn load_from_file(
     return Ok(None);
   };
 
+  Ok(Some(parse(path, file, settings)?))
+}
+
+pub(crate) fn parse(
+  path: &Utf8Path,
+  reader: impl io::Read,
+  settings: &Settings,
+) -> RunResult<BTreeMap<String, String>> {
   let mut dotenv = BTreeMap::new();
 
-  for result in dotenvy::from_read_iter(file) {
+  for result in dotenvy::from_read_iter(reader) {
     let (key, value) = result.map_err(|dotenv_error| Error::Dotenv {
       dotenv_error,
       path: path.into(),
@@ -163,5 +158,5 @@ fn load_from_file(
     }
   }
 
-  Ok(Some(dotenv))
+  Ok(dotenv)
 }
