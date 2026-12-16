@@ -5918,7 +5918,7 @@ and checking the program's stdout, stderr, and exit code.
 
 6. Run `just ci` to make sure that all tests, lints, and checks pass. Requires
    [mdBook](https://github.com/rust-lang/mdBook) and
-   [mdbook-linkcheck](https://github.com/Michael-F-Bryan/mdbook-linkcheck).
+   [mdbook-linkcheck2](https://github.com/marxin/mdbook-linkcheck2).
 
 7. Open a PR with the new code that is editable by maintainers. PRs often
    require rebasing and minor tweaks. If the PR is not editable by maintainers,
