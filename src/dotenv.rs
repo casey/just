@@ -134,7 +134,7 @@ fn load_from_command(
       output_error,
     })?;
 
-  read(working_directory, output.as_bytes(), settings)
+  parse(working_directory, settings, &output)
 }
 
 fn load_from_file(
@@ -145,23 +145,18 @@ fn load_from_file(
     return Ok(None);
   }
 
-  let Some(file) = filesystem::open_opt(path)? else {
+  let Some(text) = filesystem::read_to_string_opt(path)? else {
     return Ok(None);
   };
 
-  Ok(Some(read(path, file, settings)?))
+  Ok(Some(parse(path, settings, &text)?))
 }
 
-pub(crate) fn read(
+pub(crate) fn parse(
   path: &Utf8Path,
-  reader: impl io::Read,
   settings: &Settings,
+  text: &str,
 ) -> RunResult<BTreeMap<String, String>> {
-  let text = io::read_to_string(reader).map_err(|source| Error::FilesystemIo {
-    path: path.into(),
-    source,
-  })?;
-
   let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParse {
     source,
     path: path.into(),
