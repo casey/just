@@ -174,19 +174,6 @@ fn evaluate(
   assignments: &[Assignment],
   dotenv_override: bool,
 ) -> RunResult<BTreeMap<String, String>> {
-  fn env_var(name: &str) -> RunResult<Option<String>> {
-    match env::var(name) {
-      Ok(text) => Ok(Some(text)),
-      Err(err) => match err {
-        env::VarError::NotPresent => Ok(None),
-        env::VarError::NotUnicode(value) => Err(Error::EnvVarUnicode {
-          name: name.into(),
-          value,
-        }),
-      },
-    }
-  }
-
   let mut values = BTreeMap::<String, String>::new();
 
   for assignment in assignments {
