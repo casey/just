@@ -127,14 +127,19 @@ fn load_from_command(
     })
     .stdout(Stdio::piped());
 
-  let output = cmd
+  let text = cmd
     .output_guard_stdout()
     .map_err(|output_error| Error::DotenvCommand {
       command: command.into(),
       output_error,
     })?;
 
-  parse(working_directory, settings, &output)
+  let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParseCommand {
+    command: command.into(),
+    source,
+  })?;
+
+  evaluate(&assignments, settings.dotenv_override)
 }
 
 fn load_from_file(
@@ -157,7 +162,7 @@ pub(crate) fn parse(
   settings: &Settings,
   text: &str,
 ) -> RunResult<BTreeMap<String, String>> {
-  let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParse {
+  let assignments = Parser::parse(text).map_err(|source| Error::DotenvParseFile {
     source,
     path: path.into(),
   })?;

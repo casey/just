@@ -870,6 +870,27 @@ fn command_failure() {
 }
 
 #[test]
+fn command_output_parse_error() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-command := 'echo FOO=bar baz'
+
+        foo:
+      ",
+    )
+    .stderr(
+      "
+        error: failed to parse output of dotenv command `echo FOO=bar baz`: unquoted whitespace
+          │
+        1 │ FOO=bar baz
+          │        ^
+      ",
+    )
+    .failure();
+}
+
+#[test]
 fn command_conflicts_with_dotenv_path_setting() {
   Test::new()
     .justfile(
