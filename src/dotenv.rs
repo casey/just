@@ -127,14 +127,19 @@ fn load_from_command(
     })
     .stdout(Stdio::piped());
 
-  let output = cmd
+  let text = cmd
     .output_guard_stdout()
     .map_err(|output_error| Error::DotenvCommand {
       command: command.into(),
       output_error,
     })?;
 
-  read(working_directory, output.as_bytes(), settings)
+  let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParseCommand {
+    command: command.into(),
+    source,
+  })?;
+
+  evaluate(&assignments, settings.dotenv_override)
 }
 
 fn load_from_file(
@@ -145,24 +150,19 @@ fn load_from_file(
     return Ok(None);
   }
 
-  let Some(file) = filesystem::open_opt(path)? else {
+  let Some(text) = filesystem::read_to_string_opt(path)? else {
     return Ok(None);
   };
 
-  Ok(Some(read(path, file, settings)?))
+  Ok(Some(parse(path, settings, &text)?))
 }
 
-pub(crate) fn read(
+pub(crate) fn parse(
   path: &Utf8Path,
-  reader: impl io::Read,
   settings: &Settings,
+  text: &str,
 ) -> RunResult<BTreeMap<String, String>> {
-  let text = io::read_to_string(reader).map_err(|source| Error::FilesystemIo {
-    path: path.into(),
-    source,
-  })?;
-
-  let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParse {
+  let assignments = Parser::parse(text).map_err(|source| Error::DotenvParseFile {
     source,
     path: path.into(),
   })?;
@@ -174,19 +174,6 @@ fn evaluate(
   assignments: &[Assignment],
   dotenv_override: bool,
 ) -> RunResult<BTreeMap<String, String>> {
-  fn env_var(name: &str) -> RunResult<Option<String>> {
-    match env::var(name) {
-      Ok(text) => Ok(Some(text)),
-      Err(err) => match err {
-        env::VarError::NotPresent => Ok(None),
-        env::VarError::NotUnicode(value) => Err(Error::EnvVarUnicode {
-          name: name.into(),
-          value,
-        }),
-      },
-    }
-  }
-
   let mut values = BTreeMap::<String, String>::new();
 
   for assignment in assignments {

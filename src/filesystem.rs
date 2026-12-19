@@ -34,9 +34,9 @@ pub(crate) fn open(path: &Utf8Path) -> RunResult<File> {
   })
 }
 
-pub(crate) fn open_opt(path: &Utf8Path) -> RunResult<Option<File>> {
-  match File::open(path) {
-    Ok(file) => Ok(Some(file)),
+pub(crate) fn read_dir_opt(path: &Utf8Path) -> RunResult<Option<fs::ReadDir>> {
+  match fs::read_dir(path) {
+    Ok(read_dir) => Ok(Some(read_dir)),
     Err(source) => {
       if source.kind() == io::ErrorKind::NotFound {
         Ok(None)
@@ -50,9 +50,16 @@ pub(crate) fn open_opt(path: &Utf8Path) -> RunResult<Option<File>> {
   }
 }
 
-pub(crate) fn read_dir_opt(path: &Utf8Path) -> RunResult<Option<fs::ReadDir>> {
-  match fs::read_dir(path) {
-    Ok(read_dir) => Ok(Some(read_dir)),
+pub(crate) fn read_to_string(path: &Utf8Path) -> RunResult<String> {
+  fs::read_to_string(path).map_err(|source| Error::FilesystemIo {
+    path: path.into(),
+    source,
+  })
+}
+
+pub(crate) fn read_to_string_opt(path: &Utf8Path) -> RunResult<Option<String>> {
+  match fs::read_to_string(path) {
+    Ok(text) => Ok(Some(text)),
     Err(source) => {
       if source.kind() == io::ErrorKind::NotFound {
         Ok(None)
