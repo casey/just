@@ -22,8 +22,8 @@ impl Value {
             values.get(name).cloned()
           };
 
-          if text.as_ref().is_none_or(|text| text.is_empty())
-            && let Some(default) = default
+          if let Some(default) = default
+            && text.as_ref().is_none_or(String::is_empty)
           {
             default.evaluate(values, dotenv_override, output)?;
           } else if let Some(text) = text {
