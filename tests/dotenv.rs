@@ -486,7 +486,7 @@ fn error_message() {
       "error: failed to parse dotenv file `.*\\.env`: unquoted whitespace\
       \n  │\
       \n1 │ FOO=bar baz\
-      \n  │         \\^\n",
+      \n  │        \\^\n",
     )
     .failure();
 }

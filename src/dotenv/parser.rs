@@ -169,6 +169,8 @@ impl<'a> Parser<'a> {
   }
 
   fn parse_eol(&mut self) -> ParseResult {
+    let index = self.index;
+
     self.accept_whitespace();
 
     if self.accept('#') {
@@ -186,7 +188,13 @@ impl<'a> Parser<'a> {
           return Err(self.error(ParseErrorKind::UnpairedCarriageReturn));
         }
       }
-      _ => return Err(self.error(ParseErrorKind::UnquotedWhitespace)),
+      _ => {
+        return Err(ParseError::new(
+          self.text,
+          index,
+          ParseErrorKind::UnquotedWhitespace,
+        ));
+      }
     }
 
     Ok(())
@@ -659,7 +667,17 @@ mod tests {
         r"
           error: unquoted whitespace
           A=b c
-              ^
+             ^
+        ",
+      )
+      .error(
+        r"
+          A=b  c
+        ",
+        r"
+          error: unquoted whitespace
+          A=b  c
+             ^
         ",
       )
       .error(
@@ -669,7 +687,7 @@ mod tests {
         r#"
           error: unquoted whitespace
           A="b" c
-                ^
+               ^
         "#,
       )
       .error(
@@ -679,7 +697,7 @@ mod tests {
         r"
           error: unquoted whitespace
           export A=b C=d
-                     ^
+                    ^
         ",
       )
       .reject("B=1\nA=$B c", &[("B", "1"), ("A", "1 c")])
@@ -1382,7 +1400,7 @@ mod tests {
     assert_eq!(
       Parser::parse("A=b\nC=d e\n").unwrap_err(),
       ParseError {
-        column: 4,
+        column: 3,
         kind: ParseErrorKind::UnquotedWhitespace,
         line: 1,
         text: "C=d e".into(),
