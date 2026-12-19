@@ -183,20 +183,9 @@ fn evaluate(
 
     let mut value = String::new();
 
-    for fragment in &assignment.value {
-      match fragment {
-        Fragment::Text(text) => value.push_str(text),
-        Fragment::Variable(name) => {
-          if dotenv_override && let Some(text) = values.get(name) {
-            value.push_str(text);
-          } else if let Some(text) = env_var(name)? {
-            value.push_str(&text);
-          } else if let Some(text) = values.get(name) {
-            value.push_str(text);
-          }
-        }
-      }
-    }
+    assignment
+      .value
+      .evaluate(&values, dotenv_override, &mut value)?;
 
     values.insert(assignment.key.into(), value);
   }

@@ -4,6 +4,38 @@ use super::*;
 pub(crate) struct Value(pub(crate) Vec<Fragment>);
 
 impl Value {
+  pub(crate) fn evaluate(
+    &self,
+    values: &BTreeMap<String, String>,
+    dotenv_override: bool,
+    output: &mut String,
+  ) -> RunResult {
+    for fragment in self {
+      match fragment {
+        Fragment::Text(text) => output.push_str(text),
+        Fragment::Variable { default, name } => {
+          let text = if dotenv_override && let Some(text) = values.get(name) {
+            Some(text.clone())
+          } else if let Some(text) = env_var(name)? {
+            Some(text)
+          } else {
+            values.get(name).cloned()
+          };
+
+          if let Some(default) = default
+            && text.as_ref().is_none_or(String::is_empty)
+          {
+            default.evaluate(values, dotenv_override, output)?;
+          } else if let Some(text) = text {
+            output.push_str(&text);
+          }
+        }
+      }
+    }
+
+    Ok(())
+  }
+
   pub(crate) fn new() -> Self {
     Self::default()
   }
@@ -25,7 +57,17 @@ impl Value {
   }
 
   pub(crate) fn push_variable(&mut self, name: &str) {
-    self.0.push(Fragment::Variable(name.into()));
+    self.0.push(Fragment::Variable {
+      default: None,
+      name: name.into(),
+    });
+  }
+
+  pub(crate) fn push_variable_with_default(&mut self, name: &str, default: Option<Value>) {
+    self.0.push(Fragment::Variable {
+      default,
+      name: name.into(),
+    });
   }
 }
 

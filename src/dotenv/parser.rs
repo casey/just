@@ -3,6 +3,7 @@ use super::*;
 type ParseResult<T = ()> = Result<T, ParseError>;
 
 pub(crate) struct Parser<'a> {
+  depth: usize,
   index: usize,
   text: &'a str,
 }
@@ -70,7 +71,11 @@ impl<'a> Parser<'a> {
   }
 
   fn new(text: &'a str) -> Self {
-    Self { index: 0, text }
+    Self {
+      depth: 0,
+      index: 0,
+      text,
+    }
   }
 
   fn next(&self) -> Option<char> {
@@ -128,17 +133,59 @@ impl<'a> Parser<'a> {
 
     let name = &self.text[start..self.index];
 
-    if name.is_empty() && self.next_is('}') {
-      return Err(self.error(ParseErrorKind::EmptySubstitution));
+    if name.is_empty() {
+      return Err(self.error(if self.next_is('}') {
+        ParseErrorKind::EmptySubstitution
+      } else {
+        ParseErrorKind::InvalidSubstitution
+      }));
     }
+
+    let default = if self.accept_str(":-") {
+      Some(self.parse_default()?)
+    } else {
+      None
+    };
 
     if !self.accept('}') {
       return Err(self.error(ParseErrorKind::InvalidSubstitution));
     }
 
-    value.push_variable(name);
+    value.push_variable_with_default(name, default);
 
     Ok(())
+  }
+
+  fn parse_default(&mut self) -> ParseResult<Value> {
+    if self.depth == RECURSION_LIMIT {
+      return Err(self.error(ParseErrorKind::SubstitutionDepthExceeded));
+    }
+
+    self.depth += 1;
+
+    let mut value = Value::new();
+
+    while let Some(next) = self.next() {
+      match next {
+        '\n' | '\r' | '"' | '\'' | '}' => break,
+        '$' => self.parse_substitution(&mut value)?,
+        '\\' => {
+          if self.accept_str("\\}") {
+            value.push('}');
+          } else {
+            value.push(self.parse_escape()?);
+          }
+        }
+        _ => {
+          value.push(next);
+          self.advance();
+        }
+      }
+    }
+
+    self.depth -= 1;
+
+    Ok(value)
   }
 
   fn parse_double_quote(&mut self, value: &mut Value) -> ParseResult {
@@ -1140,6 +1187,130 @@ mod tests {
   }
 
   #[test]
+  fn default_values() {
+    Test::new()
+      .case("A=${B:-c}", &[("A", "c")])
+      .case("B=1\nA=${B:-c}", &[("B", "1"), ("A", "1")])
+      .case("B=\nA=${B:-c}", &[("B", ""), ("A", "c")])
+      .case("A=${CARGO_PKG_NAME:-c}", &[("A", "just")])
+      .case("A=${B:-}", &[("A", "")])
+      .case("A=${B:-c}d", &[("A", "cd")])
+      .case("A=${B:-c d}", &[("A", "c d")])
+      .case("A=${B:-c #d}", &[("A", "c #d")])
+      .case("A=\"${B:-c d}\"", &[("A", "c d")])
+      .case("C=1\nA=${B:-x$C}", &[("C", "1"), ("A", "x1")])
+      .case("A=${B:-${C:-${D:-e}}}", &[("A", "e")])
+      .case("A=${B:-\\}\\$}", &[("A", "}$")])
+      .error(
+        r#"
+          A=${B:-"c"}
+        "#,
+        r#"
+          error: invalid variable substitution
+          A=${B:-"c"}
+                 ^
+        "#,
+      )
+      .error(
+        r"
+          A=${B:-'c'}
+        ",
+        r"
+          error: invalid variable substitution
+          A=${B:-'c'}
+                 ^
+        ",
+      )
+      .error(
+        "A=${B:-c",
+        r"
+          error: invalid variable substitution
+          A=${B:-c
+                  ^
+        ",
+      )
+      .error(
+        r"
+          A=${B:-c
+          d}
+        ",
+        r"
+          error: invalid variable substitution
+          A=${B:-c
+                  ^
+        ",
+      )
+      .run();
+  }
+
+  #[test]
+  fn default_depth() {
+    fn text(depth: usize) -> String {
+      format!("A={}{}", "${B:-".repeat(depth), "}".repeat(depth))
+    }
+
+    assert!(Parser::parse(&text(RECURSION_LIMIT)).is_ok());
+
+    assert_eq!(
+      Parser::parse(&text(RECURSION_LIMIT + 1)).unwrap_err().kind,
+      ParseErrorKind::SubstitutionDepthExceeded,
+    );
+  }
+
+  #[test]
+  fn readme() {
+    let readme = fs::read_to_string("README.md").unwrap();
+
+    let mut blocks = Vec::new();
+    let mut lines = readme.lines();
+
+    while let Some(line) = lines.next() {
+      if line == "```dotenv" {
+        blocks.push(
+          lines
+            .by_ref()
+            .take_while(|line| *line != "```")
+            .collect::<Vec<&str>>()
+            .join("\n"),
+        );
+      }
+    }
+
+    let [first, second] = blocks.as_slice() else {
+      panic!(
+        "expected two dotenv blocks in README.md, found {}",
+        blocks.len(),
+      );
+    };
+
+    Test::new()
+      .case(
+        first,
+        &[
+          ("DATABASE_ADDRESS", "localhost:6379"),
+          ("SERVER_PORT", "1337"),
+        ],
+      )
+      .case(
+        second,
+        &[
+          ("FOO", "value"),
+          ("EMPTY", ""),
+          ("EXPORT", "value"),
+          ("INLINE", "value"),
+          ("SUB", "value"),
+          ("BRACE", "value_suffix"),
+          ("SINGLE", "two words # $FOOBAR \\n"),
+          ("DOUBLE", "value and $"),
+          ("ESCAPE", "'\"$ \\"),
+          ("MULTILINE", "hello\nmy friend"),
+          ("DEFAULT", "default"),
+        ],
+      )
+      .run();
+  }
+
+  #[test]
   fn invalid_substitution() {
     Test::new()
       .error(
@@ -1212,16 +1383,6 @@ mod tests {
           error: invalid variable substitution
           A=b$$c
               ^
-        ",
-      )
-      .error(
-        r"
-          A=${B:-c}
-        ",
-        r"
-          error: invalid variable substitution
-          A=${B:-c}
-               ^
         ",
       )
       .error(

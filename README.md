@@ -3346,7 +3346,7 @@ variables from earlier commands.
 
 For example, if your `.env` file contains:
 
-```console
+```dotenv
 # a comment, will be ignored
 DATABASE_ADDRESS=localhost:6379
 SERVER_PORT=1337
@@ -3393,6 +3393,51 @@ foo:
 The path may be absolute or relative, in which case it is evaluated relative to
 the module's working directory. It is an error if the dotenv file does not
 exist.
+
+#### Syntax
+
+Environment files are parsed and evaluated using a custom recursive descent
+parser and evaluator. Prior to `just` 1.60.0, environment files were parsed and
+evaluated by [dotenvy](https://github.com/allan2/dotenvy). The recursive descent
+parser is in some cases stricter, so environment files which were accepted may
+now be rejected.
+
+```dotenv
+# assign `value` to `FOO`
+FOO=value
+
+# values may be empty
+EMPTY=
+
+# `export` is accepted and ignored for shell compatibility
+export EXPORT=value
+
+# values may be followed by a comment
+INLINE=value # comment
+
+# `$NAME` evaluates to the value of `NAME`, which may be defined in the
+# environment or earlier in the file
+SUB=$FOO
+
+# `${NAME}` may be used instead of `$NAME`
+BRACE=${FOO}_suffix
+
+# special characters are ignored in single-quoted values
+SINGLE='two words # $FOOBAR \n'
+
+# special characters may be used in double-quoted values
+DOUBLE="${FOO} and \$"
+
+# escape sequences may be used in unquoted and double-quoted values
+ESCAPE=\'\"\$\ \\
+
+# quoted values may span multiple lines
+MULTILINE='hello
+my friend'
+
+# `${NAME:-FOO}` evaluates to `FOO` if `$NAME` is empty or undefined
+DEFAULT=${UNDEFINED:-default}
+```
 
 ### Export
 

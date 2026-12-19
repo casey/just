@@ -14,6 +14,8 @@ pub(crate) enum ParseErrorKind {
   InvalidEscapeSequence,
   #[snafu(display("invalid variable substitution"))]
   InvalidSubstitution,
+  #[snafu(display("variable substitution recursion depth exceeded"))]
+  SubstitutionDepthExceeded,
   #[snafu(display("unpaired carriage return"))]
   UnpairedCarriageReturn,
   #[snafu(display("unquoted whitespace"))]

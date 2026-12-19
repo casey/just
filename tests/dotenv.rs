@@ -1077,6 +1077,73 @@ fn substitution_prefers_dotenv_with_override() {
 }
 
 #[test]
+fn substitution_default_is_used_when_variable_is_unset() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO
+      ",
+    )
+    .write(".env", "FOO=${FOO:-default value}")
+    .stdout("default value\n")
+    .success();
+}
+
+#[test]
+fn substitution_default_is_used_when_variable_is_empty() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO
+      ",
+    )
+    .env("BAR", "")
+    .write(".env", "FOO=${BAR:-default}")
+    .stdout("default\n")
+    .success();
+}
+
+#[test]
+fn substitution_default_is_not_used_when_variable_is_set() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO
+      ",
+    )
+    .env("BAR", "environment")
+    .write(".env", "FOO=${BAR:-default}")
+    .stdout("environment\n")
+    .success();
+}
+
+#[test]
+fn substitution_default_is_not_used_with_override_when_variable_is_set() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-override
+
+        @foo:
+          echo $FOO
+      ",
+    )
+    .env("FOO", "environment")
+    .write(".env", "FOO=${FOO:-default value}")
+    .stdout("environment\n")
+    .success();
+}
+
+#[test]
 fn substitution_of_undefined_variable_is_empty() {
   Test::new()
     .justfile(
