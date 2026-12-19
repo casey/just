@@ -118,8 +118,6 @@ impl<'a> Parser<'a> {
   }
 
   fn parse_braced_substitution(&mut self, value: &mut Value) -> ParseResult {
-    let index = self.index;
-
     self.presume_str("${")?;
 
     let start = self.index;
@@ -130,12 +128,12 @@ impl<'a> Parser<'a> {
 
     let name = &self.text[start..self.index];
 
-    if name.is_empty() || !self.accept('}') {
-      return Err(ParseError::new(
-        self.text,
-        index,
-        ParseErrorKind::InvalidSubstitution,
-      ));
+    if name.is_empty() && self.next_is('}') {
+      return Err(self.error(ParseErrorKind::EmptySubstitution));
+    }
+
+    if !self.accept('}') {
+      return Err(self.error(ParseErrorKind::InvalidSubstitution));
     }
 
     value.push_variable(name);
@@ -297,8 +295,6 @@ impl<'a> Parser<'a> {
   }
 
   fn parse_unbraced_substitution(&mut self, value: &mut Value) -> ParseResult {
-    let index = self.index;
-
     self.presume('$')?;
 
     let start = self.index;
@@ -310,11 +306,7 @@ impl<'a> Parser<'a> {
     let name = &self.text[start..self.index];
 
     if name.is_empty() {
-      return Err(ParseError::new(
-        self.text,
-        index,
-        ParseErrorKind::InvalidSubstitution,
-      ));
+      return Err(self.error(ParseErrorKind::InvalidSubstitution));
     }
 
     value.push_variable(name);
@@ -1079,7 +1071,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=$
-            ^
+             ^
         ",
       )
       .error(
@@ -1087,7 +1079,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=b$ c
-             ^
+              ^
         ",
       )
       .error(
@@ -1095,7 +1087,7 @@ mod tests {
         r#"
           error: invalid variable substitution
           A="b$ c"
-              ^
+               ^
         "#,
       )
       .error(
@@ -1103,7 +1095,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=$é
-            ^
+             ^
         ",
       )
       .error(
@@ -1111,37 +1103,37 @@ mod tests {
         r"
           error: invalid variable substitution
           A=b$
+              ^
+        ",
+      )
+      .error(
+        r#"
+          A="b$"
+        "#,
+        r#"
+          error: invalid variable substitution
+          A="b$"
+               ^
+        "#,
+      )
+      .error(
+        r"
+          A=$/b
+        ",
+        r"
+          error: invalid variable substitution
+          A=$/b
              ^
         ",
       )
       .error(
-        r#"
-          A="b$"
-        "#,
-        r#"
-          error: invalid variable substitution
-          A="b$"
-              ^
-        "#,
-      )
-      .error(
-        r"
-          A=$/b
-        ",
-        r"
-          error: invalid variable substitution
-          A=$/b
-            ^
-        ",
-      )
-      .error(
         r"
           A=$'b'
         ",
         r"
           error: invalid variable substitution
           A=$'b'
-            ^
+             ^
         ",
       )
       .run();
@@ -1155,7 +1147,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=${B-c}
-            ^
+               ^
         ",
       )
       .error(
@@ -1163,7 +1155,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=${B:?c}
-            ^
+               ^
         ",
       )
       .error(
@@ -1171,15 +1163,15 @@ mod tests {
         r"
           error: invalid variable substitution
           A=${B:+c}
-            ^
+               ^
         ",
       )
       .error(
         "A=${}",
         r"
-          error: invalid variable substitution
+          error: empty variable substitution
           A=${}
-            ^
+              ^
         ",
       )
       .error(
@@ -1187,7 +1179,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=${ B }
-            ^
+              ^
         ",
       )
       .error(
@@ -1195,7 +1187,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=${B(C)}
-            ^
+               ^
         ",
       )
       .error(
@@ -1203,7 +1195,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=$5
-            ^
+             ^
         ",
       )
       .error(
@@ -1211,7 +1203,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=b$5c
-             ^
+              ^
         ",
       )
       .error(
@@ -1219,27 +1211,27 @@ mod tests {
         r"
           error: invalid variable substitution
           A=b$$c
-             ^
-        ",
-      )
-      .error(
-        r"
-          A=${B:-c}
-        ",
-        r"
-          error: invalid variable substitution
-          A=${B:-c}
-            ^
-        ",
-      )
-      .error(
-        r#"
-          A="b${B"
-        "#,
-        r#"
-          error: invalid variable substitution
-          A="b${B"
               ^
+        ",
+      )
+      .error(
+        r"
+          A=${B:-c}
+        ",
+        r"
+          error: invalid variable substitution
+          A=${B:-c}
+               ^
+        ",
+      )
+      .error(
+        r#"
+          A="b${B"
+        "#,
+        r#"
+          error: invalid variable substitution
+          A="b${B"
+                 ^
         "#,
       )
       .error(
@@ -1249,7 +1241,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=b$5
-             ^
+              ^
         ",
       )
       .run();
@@ -1263,7 +1255,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=$(b)
-            ^
+             ^
         ",
       )
       .error(
@@ -1271,7 +1263,7 @@ mod tests {
         r#"
           error: invalid variable substitution
           A="$(b)"
-             ^
+              ^
         "#,
       )
       .error(
@@ -1281,7 +1273,7 @@ mod tests {
         r"
           error: invalid variable substitution
           A=$(b c)
-            ^
+             ^
         ",
       )
       .run();

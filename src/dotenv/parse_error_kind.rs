@@ -2,6 +2,8 @@ use super::*;
 
 #[derive(Debug, PartialEq, Snafu)]
 pub(crate) enum ParseErrorKind {
+  #[snafu(display("empty variable substitution"))]
+  EmptySubstitution,
   #[snafu(display("expected `=`"))]
   ExpectedEquals,
   #[snafu(display("expected variable name"))]
