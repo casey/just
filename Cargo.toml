@@ -26,7 +26,6 @@ clap_complete = { version = "=4.6.11", features = ["unstable-dynamic"] }
 clap_mangen = "0.3.0"
 digest-io = "0.1.0"
 dirs = "7.0.0"
-dotenvy = "0.15.0"
 heck = "0.5.0"
 hex = "0.4.3"
 is_executable = "1.0.4"
@@ -58,6 +57,7 @@ nix = { version = "0.31.0", features = ["signal", "user", "fs"] }
 ctrlc = { version = "3.1.1", features = ["termination"] }
 
 [dev-dependencies]
+dotenvy = "0.15.0"
 pretty_assertions = "1.0.0"
 which = "8.0.0"
 

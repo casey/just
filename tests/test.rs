@@ -7,7 +7,7 @@ use {
 pub(crate) struct Test {
   pub(crate) args: Vec<String>,
   pub(crate) current_dir: PathBuf,
-  pub(crate) env: BTreeMap<String, String>,
+  pub(crate) env: BTreeMap<String, OsString>,
   pub(crate) expected_files: BTreeMap<PathBuf, Vec<u8>>,
   pub(crate) justfile: Option<String>,
   pub(crate) response: Option<Response>,
@@ -72,8 +72,8 @@ impl Test {
     self.env("PATH", &value)
   }
 
-  pub(crate) fn env(mut self, key: &str, val: &str) -> Self {
-    self.env.insert(key.to_string(), val.to_string());
+  pub(crate) fn env(mut self, key: &str, val: impl AsRef<OsStr>) -> Self {
+    self.env.insert(key.to_string(), val.as_ref().into());
     self
   }
 
