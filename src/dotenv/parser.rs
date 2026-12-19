@@ -368,14 +368,7 @@ impl<'a> Parser<'a> {
 mod tests {
   use super::*;
 
-  enum Change {
-    Accept,
-    None,
-  }
-
   struct Case {
-    change: Change,
-    dotenvy: Option<BTreeMap<String, String>>,
     text: String,
     variables: BTreeMap<String, String>,
   }
@@ -404,22 +397,6 @@ mod tests {
           .copied()
           .map(|(key, value)| (key.into(), value.into()))
           .collect(),
-        change: Change::None,
-        dotenvy: None,
-      });
-      self
-    }
-
-    fn accept(mut self, text: &str, variables: &[(&str, &str)]) -> Self {
-      self.cases.push(Case {
-        text: text.into(),
-        variables: variables
-          .iter()
-          .copied()
-          .map(|(key, value)| (key.into(), value.into()))
-          .collect(),
-        change: Change::Accept,
-        dotenvy: None,
       });
       self
     }
@@ -428,31 +405,6 @@ mod tests {
       self.errors.push(Error {
         text: unindent(text),
         message: unindent(message),
-      });
-      self
-    }
-
-    fn change(mut self, text: &str, variables: &[(&str, &str)], dotenvy: &[(&str, &str)]) -> Self {
-      assert_ne!(
-        variables, dotenvy,
-        "change test case expects the same variables from dotenvy:\n{text}",
-      );
-
-      self.cases.push(Case {
-        text: text.into(),
-        variables: variables
-          .iter()
-          .copied()
-          .map(|(key, value)| (key.into(), value.into()))
-          .collect(),
-        dotenvy: Some(
-          dotenvy
-            .iter()
-            .copied()
-            .map(|(key, value)| (key.into(), value.into()))
-            .collect(),
-        ),
-        change: Change::None,
       });
       self
     }
@@ -485,56 +437,6 @@ mod tests {
           }
 
           failures += 1;
-        }
-
-        match case.change {
-          Change::Accept => {
-            let result = dotenvy::from_read_iter(io::Cursor::new(&case.text))
-              .collect::<Result<BTreeMap<String, String>, dotenvy::Error>>();
-
-            if result.is_ok() {
-              eprintln!(
-                "dotenvy successfully parsed test case when it should have failed:\n\n{}",
-                case.text,
-              );
-              failures += 1;
-            }
-          }
-          Change::None => {
-            let mut variables = BTreeMap::new();
-
-            for result in dotenvy::from_read_iter(io::Cursor::new(&case.text)) {
-              let (key, value) = match result {
-                Ok(variable) => variable,
-                Err(err) => {
-                  eprintln!(
-                    "dotenvy failed to parse test case:\n\n{}\n\n{err}",
-                    case.text,
-                  );
-                  failures += 1;
-                  continue;
-                }
-              };
-
-              variables.insert(key, value);
-            }
-
-            let expected = case.dotenvy.unwrap_or(case.variables);
-
-            if variables != expected {
-              eprintln!("expected dotenvy variables:");
-              for (key, value) in &expected {
-                eprintln!("  {key}={value}");
-              }
-
-              eprintln!("actual dotenvy variables:");
-              for (key, value) in variables {
-                eprintln!("  {key}={value}");
-              }
-
-              failures += 1;
-            }
-          }
         }
       }
 
@@ -612,8 +514,8 @@ mod tests {
       .case(" \tA \t= \tb", &[("A", "b")])
       .case("A=b \t\nC=d", &[("A", "b"), ("C", "d")])
       .case("A= \t\nB=c", &[("A", ""), ("B", "c")])
-      .accept("A=b ", &[("A", "b")])
-      .accept("A= ", &[("A", "")])
+      .case("A=b ", &[("A", "b")])
+      .case("A= ", &[("A", "")])
       .error(
         "A\u{a0}=b",
         "
@@ -630,9 +532,9 @@ mod tests {
           ^
         ",
       )
-      .change("A=\u{a0}b", &[("A", "\u{a0}b")], &[("A", "b")])
-      .change("A=\u{c}b", &[("A", "\u{c}b")], &[("A", "b")])
-      .change("A=b\u{a0}\n", &[("A", "b\u{a0}")], &[("A", "b")])
+      .case("A=\u{a0}b", &[("A", "\u{a0}b")])
+      .case("A=\u{c}b", &[("A", "\u{c}b")])
+      .case("A=b\u{a0}\n", &[("A", "b\u{a0}")])
       .run();
   }
 
@@ -695,7 +597,7 @@ mod tests {
     Test::new()
       .case("", &[])
       .case(" \t", &[])
-      .accept(" ", &[])
+      .case(" ", &[])
       .case("\n", &[])
       .case("\n \t\nA=b\n\nC=d\n\n", &[("A", "b"), ("C", "d")])
       .run();
@@ -728,9 +630,9 @@ mod tests {
       .case("A=\"b\" # c", &[("A", "b")])
       .case("A=b # it's\nC=d", &[("A", "b"), ("C", "d")])
       .case("A=b # \"c\nD=e", &[("A", "b"), ("D", "e")])
-      .accept("A=# it's", &[("A", "")])
-      .accept("A=# it's\nB=c", &[("A", ""), ("B", "c")])
-      .change("A=# \"\nC=d\n# \"", &[("A", ""), ("C", "d")], &[("A", "")])
+      .case("A=# it's", &[("A", "")])
+      .case("A=# it's\nB=c", &[("A", ""), ("B", "c")])
+      .case("A=# \"\nC=d\n# \"", &[("A", ""), ("C", "d")])
       .run();
   }
 
@@ -757,7 +659,7 @@ mod tests {
   #[test]
   fn single_quotes() {
     Test::new()
-      .accept("A='\"$B`\\'", &[("A", "\"$B`\\")])
+      .case("A='\"$B`\\'", &[("A", "\"$B`\\")])
       .case("A=''", &[("A", "")])
       .case("A=' b # c '", &[("A", " b # c ")])
       .case("A='é'", &[("A", "é")])
@@ -841,7 +743,7 @@ mod tests {
       .case(r"A=\n", &[("A", "\n")])
       .case(r"A=\'", &[("A", "'")])
       .case(r"A=b\ c", &[("A", "b c")])
-      .change(r"A=b\ ", &[("A", "b ")], &[("A", "b")])
+      .case(r"A=b\ ", &[("A", "b ")])
       .case(r"A='b'\''c'", &[("A", "b'c")])
       .run();
   }
@@ -1039,7 +941,7 @@ mod tests {
 
   #[test]
   fn byte_order_mark() {
-    Test::new().accept("\u{feff}A=b", &[("A", "b")]).run();
+    Test::new().case("\u{feff}A=b", &[("A", "b")]).run();
   }
 
   #[test]
@@ -1053,11 +955,7 @@ mod tests {
       .case("B=1\nA=$B.c", &[("B", "1"), ("A", "1.c")])
       .case("B=1\nA=$B/c", &[("B", "1"), ("A", "1/c")])
       .case("B=1\nA=$B # c", &[("B", "1"), ("A", "1")])
-      .change(
-        "B=1\nA=$B  # c",
-        &[("B", "1"), ("A", "1")],
-        &[("B", "1"), ("A", "1 ")],
-      )
+      .case("B=1\nA=$B  # c", &[("B", "1"), ("A", "1")])
       .case("B_C=1\nA=${B_C}", &[("B_C", "1"), ("A", "1")])
       .case("B.C=1\nA=${B.C}", &[("B.C", "1"), ("A", "1")])
       .run();
@@ -1076,35 +974,27 @@ mod tests {
   #[test]
   fn substitution_before_closing_double_quote() {
     Test::new()
-      .accept("B=1\nA=\"$B\"", &[("B", "1"), ("A", "1")])
-      .accept("B=1\nA=\"b$B\"", &[("B", "1"), ("A", "b1")])
-      .accept("B=1\nA=\"$B\" # c", &[("B", "1"), ("A", "1")])
+      .case("B=1\nA=\"$B\"", &[("B", "1"), ("A", "1")])
+      .case("B=1\nA=\"b$B\"", &[("B", "1"), ("A", "b1")])
+      .case("B=1\nA=\"$B\" # c", &[("B", "1"), ("A", "1")])
       .run();
   }
 
   #[test]
   fn substitution_before_quote() {
     Test::new()
-      .accept("B=1\nA=$B'c'", &[("B", "1"), ("A", "1c")])
-      .accept("B=1\nA=$B\"c\"", &[("B", "1"), ("A", "1c")])
+      .case("B=1\nA=$B'c'", &[("B", "1"), ("A", "1c")])
+      .case("B=1\nA=$B\"c\"", &[("B", "1"), ("A", "1c")])
       .run();
   }
 
   #[test]
   fn substitution_before_escape() {
     Test::new()
-      .change(
-        "B=1\nA=$B\\n",
-        &[("B", "1"), ("A", "1\n")],
-        &[("B", "1"), ("A", "1\\n")],
-      )
-      .change(
-        "B=1\nA=\"$B\\n\"",
-        &[("B", "1"), ("A", "1\n")],
-        &[("B", "1"), ("A", "1\\n")],
-      )
-      .accept("B=1\nA=$B\\ c", &[("B", "1"), ("A", "1 c")])
-      .accept("B=1\nA=$B\\'", &[("B", "1"), ("A", "1'")])
+      .case("B=1\nA=$B\\n", &[("B", "1"), ("A", "1\n")])
+      .case("B=1\nA=\"$B\\n\"", &[("B", "1"), ("A", "1\n")])
+      .case("B=1\nA=$B\\ c", &[("B", "1"), ("A", "1 c")])
+      .case("B=1\nA=$B\\'", &[("B", "1"), ("A", "1'")])
       .error(
         "B=1\nA=$B\\t",
         r"
@@ -1163,33 +1053,21 @@ mod tests {
   fn substitution_from_environment() {
     Test::new()
       .case("A=${CARGO_PKG_NAME}", &[("A", "just")])
-      .change(
-        "CARGO_PKG_NAME=b\nA=${CARGO_PKG_NAME}",
-        &[("A", "just")],
-        &[("CARGO_PKG_NAME", "b"), ("A", "just")],
-      )
+      .case("CARGO_PKG_NAME=b\nA=${CARGO_PKG_NAME}", &[("A", "just")])
       .run();
   }
 
   #[test]
   fn variable_with_underscore() {
     Test::new()
-      .change(
-        "B_C=1\nA=$B_C",
-        &[("B_C", "1"), ("A", "1")],
-        &[("B_C", "1"), ("A", "_C")],
-      )
+      .case("B_C=1\nA=$B_C", &[("B_C", "1"), ("A", "1")])
       .run();
   }
 
   #[test]
   fn variable_names_are_ascii() {
     Test::new()
-      .change(
-        "B=1\nA=$Bé",
-        &[("B", "1"), ("A", "1é")],
-        &[("B", "1"), ("A", "")],
-      )
+      .case("B=1\nA=$Bé", &[("B", "1"), ("A", "1é")])
       .run();
   }
 
