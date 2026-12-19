@@ -113,14 +113,14 @@ pub(crate) enum Error {
     recipe: String,
     min_arguments: usize,
   },
-  Dotenv {
-    dotenv_error: dotenvy::Error,
-    path: Utf8PathBuf,
-  },
   DotenvArgumentsRequireLists,
   DotenvCommand {
     command: String,
     output_error: OutputError,
+  },
+  DotenvParse {
+    path: Utf8PathBuf,
+    source: dotenv::ParseError,
   },
   DotenvRequired,
   DumpJson {
@@ -756,12 +756,6 @@ impl ColorDisplay for Error {
           Count::numbered("argument", min_arguments),
         )?;
       }
-      Dotenv { dotenv_error, path } => {
-        write!(
-          f,
-          "failed to load environment file from `{path}`: {dotenv_error}",
-        )?;
-      }
       DotenvArgumentsRequireLists => {
         write!(
           f,
@@ -773,6 +767,9 @@ impl ColorDisplay for Error {
         output_error,
       } => {
         write!(f, "dotenv command `{command}` failed: {output_error}")?;
+      }
+      DotenvParse { source, path } => {
+        write!(f, "failed to parse dotenv file `{path}`: {}", source.kind)?;
       }
       DotenvRequired => {
         write!(f, "dotenv file not found")?;
@@ -1180,6 +1177,11 @@ impl ColorDisplay for Error {
     if let Some(token) = self.context() {
       writeln!(f)?;
       token.fmt_context(f, color.error())?;
+    }
+
+    if let DotenvParse { source, .. } = self {
+      writeln!(f)?;
+      source.fmt_context(f, color.error())?;
     }
 
     if let Some(source) = self.source() {

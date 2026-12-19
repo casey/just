@@ -482,7 +482,12 @@ fn error_message() {
         foo:
       ",
     )
-    .stderr_regex(r"error: failed to load environment file from `.*\.env`: .*")
+    .stderr_regex(
+      "error: failed to parse dotenv file `.*\\.env`: unquoted whitespace\
+      \n  │\
+      \n1 │ FOO=bar baz\
+      \n  │         \\^\n",
+    )
     .failure();
 }
 
@@ -981,4 +986,174 @@ fn command_only_runs_in_root_module() {
       ",
     )
     .success();
+}
+
+#[test]
+fn substitution_from_earlier_assignment() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $BAR
+      ",
+    )
+    .write(".env", "FOO=foo\nBAR=$FOO")
+    .stdout("foo\n")
+    .success();
+}
+
+#[test]
+fn substitution_from_environment() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $BAR
+      ",
+    )
+    .env("FOO", "environment")
+    .write(".env", "BAR=$FOO")
+    .stdout("environment\n")
+    .success();
+}
+
+#[test]
+fn substitution_prefers_environment() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO $BAR
+      ",
+    )
+    .env("FOO", "environment")
+    .write(".env", "FOO=dotenv\nBAR=$FOO")
+    .stdout("environment environment\n")
+    .success();
+}
+
+#[test]
+fn substitution_prefers_dotenv_with_override() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-override
+
+        @foo:
+          echo $FOO $BAR
+      ",
+    )
+    .env("FOO", "environment")
+    .write(".env", "FOO=dotenv\nBAR=$FOO")
+    .stdout("dotenv dotenv\n")
+    .success();
+}
+
+#[test]
+fn substitution_of_undefined_variable_is_empty() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO
+      ",
+    )
+    .write(".env", "FOO=a${BAR}b")
+    .stdout("ab\n")
+    .success();
+}
+
+#[test]
+fn substitution_does_not_see_later_assignments() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO $BAR
+      ",
+    )
+    .write(".env", "FOO=a${BAR}b\nBAR=bar")
+    .stdout("ab bar\n")
+    .success();
+}
+
+#[test]
+fn substitution_uses_most_recent_assignment() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        @foo:
+          echo $FOO $BAR
+      ",
+    )
+    .write(".env", "FOO=a\nBAR=$FOO\nFOO=b")
+    .stdout("b a\n")
+    .success();
+}
+
+#[test]
+fn substitution_does_not_see_other_files() {
+  Test::new()
+    .justfile(
+      "
+        set lists
+        set dotenv-path := ['foo.env', 'bar.env']
+
+        @foo:
+          echo $FOO $BAR
+      ",
+    )
+    .unstable()
+    .write("foo.env", "FOO=foo")
+    .write("bar.env", "BAR=a${FOO}b")
+    .stdout("foo ab\n")
+    .success();
+}
+
+#[test]
+fn invalid_utf8() {
+  let test = Test::new().justfile(
+    "
+      set dotenv-load
+
+      foo:
+    ",
+  );
+
+  fs::write(test.tempdir.path().join(".env"), b"FOO=\xff").unwrap();
+
+  test
+    .stderr_regex("error: I/O error at `.*\\.env`: stream did not contain valid UTF-8\n")
+    .failure();
+}
+
+#[cfg(unix)]
+#[test]
+fn substitution_of_non_unicode_environment_variable_is_an_error() {
+  use std::os::unix::ffi::OsStrExt;
+
+  Test::new()
+    .justfile(
+      "
+        set dotenv-load
+
+        foo:
+      ",
+    )
+    .write(".env", "FOO=$BAR")
+    .env("BAR", OsStr::from_bytes(b"\xff"))
+    .stderr("error: environment variable `BAR` not unicode: `\u{FFFD}`\n")
+    .failure();
 }

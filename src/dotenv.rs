@@ -1,4 +1,16 @@
-use super::*;
+use {
+  super::*, assignment::Assignment, fragment::Fragment, parse_error_kind::ParseErrorKind,
+  parser::Parser, value::Value,
+};
+
+pub(crate) use parse_error::ParseError;
+
+mod assignment;
+mod fragment;
+mod parse_error;
+mod parse_error_kind;
+mod parser;
+mod value;
 
 pub(crate) fn load(
   config: &Config,
@@ -145,18 +157,62 @@ pub(crate) fn read(
   reader: impl io::Read,
   settings: &Settings,
 ) -> RunResult<BTreeMap<String, String>> {
-  let mut dotenv = BTreeMap::new();
+  let text = io::read_to_string(reader).map_err(|source| Error::FilesystemIo {
+    path: path.into(),
+    source,
+  })?;
 
-  for result in dotenvy::from_read_iter(reader) {
-    let (key, value) = result.map_err(|dotenv_error| Error::Dotenv {
-      dotenv_error,
-      path: path.into(),
-    })?;
+  let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParse {
+    source,
+    path: path.into(),
+  })?;
 
-    if settings.dotenv_override || env::var_os(&key).is_none() {
-      dotenv.insert(key, value);
+  evaluate(&assignments, settings.dotenv_override)
+}
+
+fn evaluate(
+  assignments: &[Assignment],
+  dotenv_override: bool,
+) -> RunResult<BTreeMap<String, String>> {
+  fn env_var(name: &str) -> RunResult<Option<String>> {
+    match env::var(name) {
+      Ok(text) => Ok(Some(text)),
+      Err(err) => match err {
+        env::VarError::NotPresent => Ok(None),
+        env::VarError::NotUnicode(value) => Err(Error::EnvVarUnicode {
+          name: name.into(),
+          value,
+        }),
+      },
     }
   }
 
-  Ok(dotenv)
+  let mut values = BTreeMap::<String, String>::new();
+
+  for assignment in assignments {
+    if !dotenv_override && env::var_os(assignment.key).is_some() {
+      continue;
+    }
+
+    let mut value = String::new();
+
+    for fragment in &assignment.value {
+      match fragment {
+        Fragment::Text(text) => value.push_str(text),
+        Fragment::Variable(name) => {
+          if dotenv_override && let Some(text) = values.get(name) {
+            value.push_str(text);
+          } else if let Some(text) = env_var(name)? {
+            value.push_str(&text);
+          } else if let Some(text) = values.get(name) {
+            value.push_str(text);
+          }
+        }
+      }
+    }
+
+    values.insert(assignment.key.into(), value);
+  }
+
+  Ok(values)
 }

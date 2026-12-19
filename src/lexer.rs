@@ -8,12 +8,13 @@ static DEDENT_RE: LazyLock<Regex> =
 /// The lexer proceeds character-by-character, as opposed to using regular
 /// expressions to lex tokens or semi-tokens at a time. As a result, it is
 /// verbose and straightforward. Just used to have a regex-based lexer, which
-/// was slower and generally godawful.  However, this should not be taken as a
+/// was slower and generally godawful. However, this should not be taken as a
 /// slight against regular expressions, the lexer was just idiosyncratically
 /// bad.
 pub(crate) struct Lexer<'a> {
   /// Char iterator
   chars: Chars<'a>,
+  /// Dropped comment
   dropped_comment: Option<Token>,
   /// Indentation stack
   indentation: Vec<&'a str>,

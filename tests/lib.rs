@@ -9,6 +9,7 @@ use {
     collections::BTreeMap,
     env::{self, consts::EXE_SUFFIX},
     error::Error,
+    ffi::{OsStr, OsString},
     fmt::Debug,
     fs,
     io::{self, Write},
