@@ -371,7 +371,6 @@ mod tests {
   enum Change {
     Accept,
     None,
-    Reject,
   }
 
   struct Case {
@@ -458,68 +457,34 @@ mod tests {
       self
     }
 
-    fn reject(mut self, text: &str, dotenvy: &[(&str, &str)]) -> Self {
-      self.cases.push(Case {
-        text: text.into(),
-        variables: BTreeMap::new(),
-        dotenvy: Some(
-          dotenvy
-            .iter()
-            .copied()
-            .map(|(key, value)| (key.into(), value.into()))
-            .collect(),
-        ),
-        change: Change::Reject,
-      });
-      self
-    }
-
     fn run(self) {
       let mut failures = 0;
 
       for case in self.cases {
-        match case.change {
-          Change::Accept | Change::None => {
-            let assignments = match Parser::parse(&case.text) {
-              Ok(assignments) => assignments,
-              Err(err) => {
-                eprintln!("failed to parse test case:\n\n{}", message(&err));
-                failures += 1;
-                continue;
-              }
-            };
-
-            let variables = evaluate(&assignments, false).unwrap();
-
-            if variables != case.variables {
-              eprintln!("unexpected variables for test case:\n{}", case.text);
-              eprintln!("expected:");
-              for (key, value) in &case.variables {
-                eprintln!("  {key}='{value}'");
-              }
-
-              eprintln!("actual:");
-              for (key, value) in variables {
-                eprintln!("  {key}='{value}'");
-              }
-
-              failures += 1;
-            }
+        let assignments = match Parser::parse(&case.text) {
+          Ok(assignments) => assignments,
+          Err(err) => {
+            eprintln!("failed to parse test case:\n\n{}", message(&err));
+            failures += 1;
+            continue;
           }
-          Change::Reject => {
-            if let Ok(assignments) = Parser::parse(&case.text) {
-              eprintln!(
-                "successfully parsed test case when it should have failed:\n\n{}",
-                case.text,
-              );
-              eprintln!("variables:");
-              let variables = evaluate(&assignments, false).unwrap();
-              for (key, value) in variables {
-                eprintln!("  {key}='{value}'");
-              }
-              failures += 1;
-            }
+        };
+
+        let variables = evaluate(&assignments, false).unwrap();
+
+        if variables != case.variables {
+          eprintln!("unexpected variables for test case:\n{}", case.text);
+          eprintln!("expected:");
+          for (key, value) in &case.variables {
+            eprintln!("  {key}='{value}'");
           }
+
+          eprintln!("actual:");
+          for (key, value) in variables {
+            eprintln!("  {key}='{value}'");
+          }
+
+          failures += 1;
         }
 
         match case.change {
@@ -535,7 +500,7 @@ mod tests {
               failures += 1;
             }
           }
-          Change::None | Change::Reject => {
+          Change::None => {
             let mut variables = BTreeMap::new();
 
             for result in dotenvy::from_read_iter(io::Cursor::new(&case.text)) {
@@ -649,8 +614,22 @@ mod tests {
       .case("A= \t\nB=c", &[("A", ""), ("B", "c")])
       .accept("A=b ", &[("A", "b")])
       .accept("A= ", &[("A", "")])
-      .reject("A\u{a0}=b", &[("A", "b")])
-      .reject("\u{c}A=b", &[("A", "b")])
+      .error(
+        "A\u{a0}=b",
+        "
+          error: expected `=`
+          A\u{a0}=b
+           ^
+        ",
+      )
+      .error(
+        "\u{c}A=b",
+        "
+          error: expected variable name
+          \u{c}A=b
+          ^
+        ",
+      )
       .change("A=\u{a0}b", &[("A", "\u{a0}b")], &[("A", "b")])
       .change("A=\u{c}b", &[("A", "\u{c}b")], &[("A", "b")])
       .change("A=b\u{a0}\n", &[("A", "b\u{a0}")], &[("A", "b")])
@@ -700,7 +679,14 @@ mod tests {
                     ^
         ",
       )
-      .reject("B=1\nA=$B c", &[("B", "1"), ("A", "1 c")])
+      .error(
+        "B=1\nA=$B c",
+        r"
+          error: unquoted whitespace
+          A=$B c
+              ^
+        ",
+      )
       .run();
   }
 
@@ -765,7 +751,6 @@ mod tests {
       .case("export=b", &[("export", "b")])
       .case("exportA=b", &[("exportA", "b")])
       .case("export export=b", &[("export", "b")])
-      .reject("export =b", &[("export", "b")])
       .run();
   }
 
@@ -955,8 +940,14 @@ mod tests {
   #[test]
   fn backslash_newline_in_unquoted_value() {
     Test::new()
-      .reject("A=b\\\nC=d\n", &[("A", "b"), ("C", "d")])
-      .reject("A=\\\t", &[("A", "")])
+      .error(
+        "A=\\\t",
+        "
+          error: invalid escape sequence
+          A=\\\t
+            ^
+        ",
+      )
       .error(
         r"
           A=b\
@@ -987,16 +978,54 @@ mod tests {
   #[test]
   fn unpaired_carriage_return() {
     Test::new()
-      .reject("A=b\r", &[("A", "b")])
-      .reject("A=b\rC=d", &[("A", "b\rC=d")])
-      .reject("\rA=b", &[("A", "b")])
-      .reject("A\r=b", &[("A", "b")])
-      .reject("# c\rA=b\n", &[])
-      .error("A=b\r", "error: unpaired carriage return\nA=b\n   ^\n")
-      .error("A=b\rC=d", "error: unpaired carriage return\nA=b\n   ^\n")
-      .error("A=\rb", "error: unpaired carriage return\nA=\n  ^\n")
-      .error("\rA=b", "error: unpaired carriage return\n\n^\n")
-      .error("# c\rA=b", "error: unpaired carriage return\n# c\n   ^\n")
+      .error(
+        "A\r=b",
+        r"
+          error: expected `=`
+          A
+           ^
+        ",
+      )
+      .error(
+        "A=b\r",
+        r"
+          error: unpaired carriage return
+          A=b
+             ^
+        ",
+      )
+      .error(
+        "A=b\rC=d",
+        r"
+          error: unpaired carriage return
+          A=b
+             ^
+        ",
+      )
+      .error(
+        "A=\rb",
+        r"
+          error: unpaired carriage return
+          A=
+            ^
+        ",
+      )
+      .error(
+        "\rA=b",
+        r"
+          error: unpaired carriage return
+
+          ^
+        ",
+      )
+      .error(
+        "# c\rA=b",
+        r"
+          error: unpaired carriage return
+          # c
+             ^
+        ",
+      )
       .run();
   }
 
@@ -1076,7 +1105,14 @@ mod tests {
       )
       .accept("B=1\nA=$B\\ c", &[("B", "1"), ("A", "1 c")])
       .accept("B=1\nA=$B\\'", &[("B", "1"), ("A", "1'")])
-      .reject("B=1\nA=$B\\t", &[("B", "1"), ("A", "1\\t")])
+      .error(
+        "B=1\nA=$B\\t",
+        r"
+          error: invalid escape sequence
+          A=$B\t
+              ^
+        ",
+      )
       .run();
   }
 
@@ -1160,13 +1196,46 @@ mod tests {
   #[test]
   fn dollar_without_variable() {
     Test::new()
-      .reject("A=$", &[("A", "")])
-      .reject("A=b$", &[("A", "b")])
-      .reject("A=b$ c", &[("A", "b c")])
-      .reject("A=\"b$ c\"", &[("A", "b c")])
-      .reject("A=$/b", &[("A", "/b")])
-      .reject("A=$é", &[("A", "")])
-      .error("A=b$", "error: invalid variable substitution\nA=b$\n   ^\n")
+      .error(
+        "A=$",
+        r"
+          error: invalid variable substitution
+          A=$
+            ^
+        ",
+      )
+      .error(
+        "A=b$ c",
+        r"
+          error: invalid variable substitution
+          A=b$ c
+             ^
+        ",
+      )
+      .error(
+        "A=\"b$ c\"",
+        r#"
+          error: invalid variable substitution
+          A="b$ c"
+              ^
+        "#,
+      )
+      .error(
+        "A=$é",
+        r"
+          error: invalid variable substitution
+          A=$é
+            ^
+        ",
+      )
+      .error(
+        "A=b$",
+        r"
+          error: invalid variable substitution
+          A=b$
+             ^
+        ",
+      )
       .error(
         r#"
           A="b$"
@@ -1203,16 +1272,78 @@ mod tests {
   #[test]
   fn invalid_substitution() {
     Test::new()
-      .reject("A=${B:-c}", &[("A", "")])
-      .reject("A=${B-c}", &[("A", "")])
-      .reject("A=${B:?c}", &[("A", "")])
-      .reject("A=${B:+c}", &[("A", "")])
-      .reject("A=${}", &[("A", "")])
-      .reject("A=${ B }", &[("A", "")])
-      .reject("A=${B(C)}", &[("A", "")])
-      .reject("A=$5", &[("A", "")])
-      .reject("A=b$5c", &[("A", "b")])
-      .reject("A=b$$c", &[("A", "b")])
+      .error(
+        "A=${B-c}",
+        r"
+          error: invalid variable substitution
+          A=${B-c}
+            ^
+        ",
+      )
+      .error(
+        "A=${B:?c}",
+        r"
+          error: invalid variable substitution
+          A=${B:?c}
+            ^
+        ",
+      )
+      .error(
+        "A=${B:+c}",
+        r"
+          error: invalid variable substitution
+          A=${B:+c}
+            ^
+        ",
+      )
+      .error(
+        "A=${}",
+        r"
+          error: invalid variable substitution
+          A=${}
+            ^
+        ",
+      )
+      .error(
+        "A=${ B }",
+        r"
+          error: invalid variable substitution
+          A=${ B }
+            ^
+        ",
+      )
+      .error(
+        "A=${B(C)}",
+        r"
+          error: invalid variable substitution
+          A=${B(C)}
+            ^
+        ",
+      )
+      .error(
+        "A=$5",
+        r"
+          error: invalid variable substitution
+          A=$5
+            ^
+        ",
+      )
+      .error(
+        "A=b$5c",
+        r"
+          error: invalid variable substitution
+          A=b$5c
+             ^
+        ",
+      )
+      .error(
+        "A=b$$c",
+        r"
+          error: invalid variable substitution
+          A=b$$c
+             ^
+        ",
+      )
       .error(
         r"
           A=${B:-c}
@@ -1249,8 +1380,22 @@ mod tests {
   #[test]
   fn command_substitution() {
     Test::new()
-      .reject("A=$(b)", &[("A", "(b)")])
-      .reject("A=\"$(b)\"", &[("A", "(b)")])
+      .error(
+        "A=$(b)",
+        r"
+          error: invalid variable substitution
+          A=$(b)
+            ^
+        ",
+      )
+      .error(
+        "A=\"$(b)\"",
+        r#"
+          error: invalid variable substitution
+          A="$(b)"
+             ^
+        "#,
+      )
       .error(
         r"
           A=$(b c)
@@ -1348,7 +1493,14 @@ mod tests {
            ^
         ",
       )
-      .error("A", "error: expected `=`\nA\n ^\n")
+      .error(
+        "A",
+        r"
+          error: expected `=`
+          A
+           ^
+        ",
+      )
       .error("A ", "error: expected `=`\nA \n  ^\n")
       .error(
         r"
@@ -1380,8 +1532,22 @@ mod tests {
            ^
         ",
       )
-      .error("export", "error: expected `=`\nexport\n      ^\n")
-      .error("export A", "error: expected `=`\nexport A\n        ^\n")
+      .error(
+        "export",
+        r"
+          error: expected `=`
+          export
+                ^
+        ",
+      )
+      .error(
+        "export A",
+        r"
+          error: expected `=`
+          export A
+                  ^
+        ",
+      )
       .error(
         r"
           export A
