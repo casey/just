@@ -13,21 +13,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon.svg">
-        <link rel="shortcut icon" href="favicon.png">
-        <link rel="stylesheet" href="css/variables.css">
-        <link rel="stylesheet" href="css/general.css">
-        <link rel="stylesheet" href="css/chrome.css">
-        <link rel="stylesheet" href="css/print.css" media="print">
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
-        <link rel="stylesheet" href="fonts/fonts.css">
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
 
@@ -37,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            window.path_to_searchindex_js = "searchindex-034d1f24.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc.js"></script>
+        <script src="toc-341b9106.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -54,7 +53,7 @@
             </div>
         </div>
     </div>
-    <div id="body-container">
+    <div id="mdbook-body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
@@ -83,12 +82,12 @@
             html.classList.add("js");
         </script>
 
-        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
             let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
@@ -103,39 +102,39 @@
             }
         </script>
 
-        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
             <!-- populated by js -->
             <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
             <noscript>
                 <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
             </noscript>
-            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
                 <div class="sidebar-resize-indicator"></div>
             </div>
         </nav>
 
-        <div id="page-wrapper" class="page-wrapper">
+        <div id="mdbook-page-wrapper" class="page-wrapper">
 
             <div class="page">
-                <div id="menu-bar-hover-placeholder"></div>
-                <div id="menu-bar" class="menu-bar sticky">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
-                            <i class="fa fa-bars"></i>
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
                         </label>
-                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
-                            <i class="fa fa-paint-brush"></i>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
                         </button>
-                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
-                            <i class="fa fa-search"></i>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
                         </button>
                     </div>
 
@@ -143,71 +142,74 @@
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
-                            <i id="print-button" class="fa fa-print"></i>
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
                         <a href="https://github.com/casey/just" title="Git repository" aria-label="Git repository">
-                            <i id="git-repository-button" class="fa fa-github"></i>
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
                         </a>
 
                     </div>
                 </div>
 
-                <div id="search-wrapper" class="hidden">
-                    <form id="searchbar-outer" class="searchbar-outer">
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
                         <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
                             <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
                             </div>
                         </div>
                     </form>
-                    <div id="searchresults-outer" class="searchresults-outer hidden">
-                        <div id="searchresults-header" class="searchresults-header"></div>
-                        <ul id="searchresults">
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
                         </ul>
                     </div>
                 </div>
 
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
-                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
-                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
-                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
                     });
                 </script>
 
-                <div id="content" class="content">
+                <div id="mdbook-content" class="content">
                     <main>
-                        <h1 align=center><code>just</code></h1>
-<div align=center>
-  <a href=https://crates.io/crates/just>
-    <img src=https://img.shields.io/crates/v/just.svg alt="crates.io version">
+                        <h1 id="introduction"><a href="#introduction" class="header">Introduction</a></h1>
+<h1 align="center"><code>just</code></h1>
+
+<div align="center">
+  <a href="https://crates.io/crates/just">
+    <img src="https://img.shields.io/crates/v/just.svg" alt="crates.io version">
   </a>
-  <a href=https://github.com/casey/just/actions/workflows/ci.yaml>
-    <img src=https://github.com/casey/just/actions/workflows/ci.yaml/badge.svg alt="build status">
+  <a href="https://github.com/casey/just/actions/workflows/ci.yaml">
+    <img src="https://github.com/casey/just/actions/workflows/ci.yaml/badge.svg" alt="build status">
   </a>
-  <a href=https://github.com/casey/just/releases>
-    <img src=https://img.shields.io/github/downloads/casey/just/total.svg alt=downloads>
+  <a href="https://github.com/casey/just/releases">
+    <img src="https://img.shields.io/github/downloads/casey/just/total.svg" alt="downloads">
   </a>
-  <a href=https://discord.gg/ezYScXR>
-    <img src=https://img.shields.io/discord/695580069837406228?logo=discord alt="chat on discord">
+  <a href="https://discord.gg/ezYScXR">
+    <img src="https://img.shields.io/discord/695580069837406228?logo=discord" alt="chat on discord">
   </a>
-  <a href=mailto:casey@rodarmor.com?subject=Thanks%20for%20Just!>
-    <img src=https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg alt="say thanks">
+  <a href="mailto:casey@rodarmor.com?subject=Thanks%20for%20Just!">
+    <img src="https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg" alt="say thanks">
   </a>
 </div>
+
 <br>
 <p><code>just</code> is a handy way to save and run project-specific commands.</p>
 <p>This readme is also available as a <a href="https://just.systems/man/en/">book</a>. The
 book reflects the latest release, whereas the
 <a href="https://github.com/casey/just/blob/master/README.md">readme on GitHub</a>
 reflects latest master.</p>
-<p>(中文文档在 <a href="https://github.com/casey/just/blob/master/README.%E4%B8%AD%E6%96%87.md">这里</a>,
+<p>(中文文档在 <a href="https://github.com/casey/just/blob/master/README.中文.md">这里</a>,
 快看过来!)</p>
 <p>Commands, called recipes, are stored in a file called <code>justfile</code> with syntax
 inspired by <code>make</code>:</p>
-<p><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot" /></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot"></span></label></p>
 <p>You can then run them with <code>just RECIPE</code>:</p>
 <pre><code class="language-console">$ just test-all
 cc *.c -o main
@@ -218,24 +220,24 @@ Yay, all your tests passed!
 <ul>
 <li>
 <p><code>just</code> is a command runner, not a build system, so it avoids much of
-<a href="what-are-the-idiosyncrasies-of-make-that-just-avoids.html"><code>make</code>’s complexity and idiosyncrasies</a>.
+<a href="#what-are-the-idiosyncrasies-of-make-that-just-avoids-1"><code>make</code>’s complexity and idiosyncrasies</a>.
 No need for <code>.PHONY</code> recipes!</p>
 </li>
 <li>
 <p>Linux, macOS, Windows, and other reasonable unixes are supported with no
 additional dependencies. (Although if your system doesn’t have an <code>sh</code>,
-you’ll need to <a href="shell.html">choose a different shell</a>.)</p>
+you’ll need to <a href="#shell-1">choose a different shell</a>.)</p>
 </li>
 <li>
 <p>Errors are specific and informative, and syntax errors are reported along
 with their source context.</p>
 </li>
 <li>
-<p>Recipes can accept <a href="recipe-parameters.html">command line arguments</a>, including
-<a href="recipe-parameters.html#recipe-flags-and-options">flags and options</a>.</p>
+<p>Recipes can accept <a href="#recipe-parameters-1">command line arguments</a>, including
+<a href="#recipe-flags-and-options">flags and options</a>.</p>
 </li>
 <li>
-<p><code>just</code> has a rich <a href="expressions.html">expression language</a> and many
+<p><code>just</code> has a rich <a href="#expressions-1">expression language</a> and many
 built-in-functions.</p>
 </li>
 <li>
@@ -243,27 +245,27 @@ built-in-functions.</p>
 circular dependencies are reported before anything runs.</p>
 </li>
 <li>
-<p><code>just</code> <a href="dotenv-settings.html">loads <code>.env</code> files</a>, making it easy to populate
-environment variables.</p>
+<p><code>just</code> <a href="#dotenv-1">loads <code>.env</code> files</a>, making it easy to populate environment
+variables.</p>
 </li>
 <li>
-<p>Recipes can be <a href="listing-available-recipes.html">listed from the command line</a>.</p>
+<p>Recipes can be <a href="#listing-available-recipes-1">listed from the command line</a>.</p>
 </li>
 <li>
 <p>Command line completion scripts are
-<a href="shell-completion-scripts.html">available for most popular shells</a>.</p>
+<a href="#shell-completion-scripts-1">available for most popular shells</a>.</p>
 </li>
 <li>
 <p>Recipes can be written in
-<a href="shebang-recipes.html">arbitrary languages</a>, like Python or Node.js.</p>
+<a href="#shebang-recipes-1">arbitrary languages</a>, like Python or Node.js.</p>
 </li>
 <li>
 <p><code>just</code> can be invoked from any subdirectory, not just the directory that
 contains the <code>justfile</code>.</p>
 </li>
 <li>
-<p><code>justfiles</code> can be organized into multiple files using <a href="modules.html">modules</a>
-and <a href="imports.html">imports</a>.</p>
+<p><code>justfiles</code> can be organized into multiple files using <a href="#modules-1">modules</a>
+and <a href="#imports-1">imports</a>.</p>
 </li>
 <li>
 <p>And <a href="https://just.systems/man/en/">much more</a>!</p>
@@ -272,11 +274,15 @@ and <a href="imports.html">imports</a>.</p>
 <p>If you need help with <code>just</code>, please feel free to open an issue or ping me on
 <a href="https://discord.gg/ezYScXR">Discord</a>. Feature requests and bug reports are
 always welcome!</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
-<p>Just can be installed using your favorite <a href="packages.html">package manager</a>, by
-downloading <a href="pre-built-binaries.html">pre-built binaries</a>, or building from source
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="installation-1"><a href="#installation-1" class="header">Installation</a></h1>
+<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<p>Just can be installed using your favorite <a href="#packages-1">package manager</a>, by
+downloading <a href="#pre-built-binaries-1">pre-built binaries</a>, or building from source
 with <code>cargo install just</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="prerequisites-1"><a href="#prerequisites-1" class="header">Prerequisites</a></h1>
+<h3 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h3>
 <p><code>just</code> should run on any system with a reasonable <code>sh</code>, including Linux, macOS,
 and the BSDs.</p>
 <h4 id="windows"><a class="header" href="#windows">Windows</a></h4>
@@ -306,224 +312,317 @@ PowerShell, launch <code>just</code> with <code>--shell powershell.exe --shell-a
 <p>(PowerShell is installed by default on Windows 7 SP1 and Windows Server 2008 R2
 SP1 and later, and <code>cmd.exe</code> is quite fiddly, so PowerShell is recommended for
 most Windows users.)</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="packages"><a class="header" href="#packages">Packages</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="packages-1"><a href="#packages-1" class="header">Packages</a></h1>
+<h3 id="packages"><a class="header" href="#packages">Packages</a></h3>
 <h4 id="cross-platform"><a class="header" href="#cross-platform">Cross-platform</a></h4>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>Package Manager</th>
       <th>Package</th>
       <th>Command</th>
     </tr>
+
   </thead>
-  <tbody>
-    <tr>
-      <td><a href=https://github.com/alexellis/arkade>arkade</a></td>
+
+  
+<tbody>
+    
+<tr>
+      <td><a href="https://github.com/alexellis/arkade">arkade</a></td>
       <td>just</td>
       <td><code>arkade get just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://asdf-vm.com>asdf</a></td>
-      <td><a href=https://github.com/olofvndrhr/asdf-just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://asdf-vm.com">asdf</a></td>
+      <td><a href="https://github.com/olofvndrhr/asdf-just">just</a></td>
       <td>
         <code>asdf plugin add just</code><br>
         <code>asdf install just &lt;version&gt;</code>
       </td>
     </tr>
-    <tr>
-      <td><a href=https://www.rust-lang.org>Cargo</a></td>
-      <td><a href=https://crates.io/crates/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://www.rust-lang.org">Cargo</a></td>
+      <td><a href="https://crates.io/crates/just">just</a></td>
       <td><code>cargo install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://github.com/cargo-bins/cargo-binstall>Cargo Binstall</a></td>
-      <td><a href=https://crates.io/crates/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://github.com/cargo-bins/cargo-binstall">Cargo Binstall</a></td>
+      <td><a href="https://crates.io/crates/just">just</a></td>
       <td><code>cargo binstall just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://docs.conda.io/projects/conda/en/latest/index.html>Conda</a></td>
-      <td><a href=https://anaconda.org/conda-forge/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://docs.conda.io/projects/conda/en/latest/index.html">Conda</a></td>
+      <td><a href="https://anaconda.org/conda-forge/just">just</a></td>
       <td><code>conda install -c conda-forge just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://brew.sh>Homebrew</a></td>
-      <td><a href=https://formulae.brew.sh/formula/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://brew.sh">Homebrew</a></td>
+      <td><a href="https://formulae.brew.sh/formula/just">just</a></td>
       <td><code>brew install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://nixos.org/nix/>Nix</a></td>
-      <td><a href=https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix>just</a></td>
+
+    
+<tr>
+      <td><a href="https://nixos.org/nix/">Nix</a></td>
+      <td><a href="https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix">just</a></td>
       <td><code>nix-env -iA nixpkgs.just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://www.npmjs.com/>npm</a></td>
-      <td><a href=https://www.npmjs.com/package/rust-just>rust-just</a></td>
+
+    
+<tr>
+      <td><a href="https://www.npmjs.com/">npm</a></td>
+      <td><a href="https://www.npmjs.com/package/rust-just">rust-just</a></td>
       <td><code>npm install -g rust-just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://pipx.pypa.io/stable/>pipx</a></td>
-      <td><a href=https://pypi.org/project/rust-just/>rust-just</a></td>
+
+    
+<tr>
+      <td><a href="https://pipx.pypa.io/stable/">pipx</a></td>
+      <td><a href="https://pypi.org/project/rust-just/">rust-just</a></td>
       <td><code>pipx install rust-just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://snapcraft.io>Snap</a></td>
-      <td><a href=https://snapcraft.io/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://snapcraft.io">Snap</a></td>
+      <td><a href="https://snapcraft.io/just">just</a></td>
       <td><code>snap install --edge --classic just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://spack.io/>Spack</a></td>
-      <td><a href=https://packages.spack.io/package.html?name=just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://spack.io/">Spack</a></td>
+      <td><a href="https://packages.spack.io/package.html?name=just">just</a></td>
       <td><code>spack install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://docs.astral.sh/uv/>uv</a></td>
-      <td><a href=https://pypi.org/project/rust-just/>rust-just</a></td>
+
+    
+<tr>
+      <td><a href="https://docs.astral.sh/uv/">uv</a></td>
+      <td><a href="https://pypi.org/project/rust-just/">rust-just</a></td>
       <td><code>uv tool install rust-just</code></td>
     </tr>
+
   </tbody>
+
 </table>
+
 <h4 id="bsd"><a class="header" href="#bsd">BSD</a></h4>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>Operating System</th>
       <th>Package Manager</th>
       <th>Package</th>
       <th>Command</th>
     </tr>
+
   </thead>
-  <tbody>
-    <tr>
-      <td><a href=https://www.freebsd.org>FreeBSD</a></td>
-      <td><a href=https://www.freebsd.org/doc/handbook/pkgng-intro.html>pkg</a></td>
-      <td><a href=https://www.freshports.org/deskutils/just/>just</a></td>
+
+  
+<tbody>
+    
+<tr>
+      <td><a href="https://www.freebsd.org">FreeBSD</a></td>
+      <td><a href="https://www.freebsd.org/doc/handbook/pkgng-intro.html">pkg</a></td>
+      <td><a href="https://www.freshports.org/deskutils/just/">just</a></td>
       <td><code>pkg install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://www.openbsd.org>OpenBSD</a></td>
-      <td><a href=https://www.openbsd.org/faq/faq15.html>pkg_*</a></td>
-      <td><a href=https://cvsweb.openbsd.org/cgi-bin/cvsweb/ports/sysutils/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://www.openbsd.org">OpenBSD</a></td>
+      <td><a href="https://www.openbsd.org/faq/faq15.html">pkg_*</a></td>
+      <td><a href="https://cvsweb.openbsd.org/cgi-bin/cvsweb/ports/sysutils/just">just</a></td>
       <td><code>pkg_add just</code></td>
     </tr>
+
   </tbody>
+
 </table>
+
 <h4 id="linux"><a class="header" href="#linux">Linux</a></h4>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>Operating System</th>
       <th>Package Manager</th>
       <th>Package</th>
       <th>Command</th>
     </tr>
+
   </thead>
-  <tbody>
-    <tr>
-      <td><a href=https://alpinelinux.org>Alpine</a></td>
-      <td><a href=https://wiki.alpinelinux.org/wiki/Alpine_Linux_package_management>apk-tools</a></td>
-      <td><a href=https://pkgs.alpinelinux.org/package/edge/community/x86_64/just>just</a></td>
+
+  
+<tbody>
+    
+<tr>
+      <td><a href="https://alpinelinux.org">Alpine</a></td>
+      <td><a href="https://wiki.alpinelinux.org/wiki/Alpine_Linux_package_management">apk-tools</a></td>
+      <td><a href="https://pkgs.alpinelinux.org/package/edge/community/x86_64/just">just</a></td>
       <td><code>apk add just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://www.archlinux.org>Arch</a></td>
-      <td><a href=https://wiki.archlinux.org/title/Pacman>pacman</a></td>
-      <td><a href=https://archlinux.org/packages/extra/x86_64/just/>just</a></td>
+
+    
+<tr>
+      <td><a href="https://www.archlinux.org">Arch</a></td>
+      <td><a href="https://wiki.archlinux.org/title/Pacman">pacman</a></td>
+      <td><a href="https://archlinux.org/packages/extra/x86_64/just/">just</a></td>
       <td><code>pacman -S just</code></td>
     </tr>
-    <tr>
+
+    
+<tr>
       <td>
-        <a href=https://debian.org>Debian 13</a> and
-        <a href=https://ubuntu.com>Ubuntu 24.04</a> derivatives</td>
-      <td><a href=https://en.wikipedia.org/wiki/APT_(software)>apt</a></td>
-      <td><a href=https://packages.debian.org/trixie/just>just</a></td>
+        <a href="https://debian.org">Debian 13</a> and
+        <a href="https://ubuntu.com">Ubuntu 24.04</a> derivatives</td>
+      <td><a href="https://en.wikipedia.org/wiki/APT_(software)">apt</a></td>
+      <td><a href="https://packages.debian.org/trixie/just">just</a></td>
       <td><code>apt install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://getfedora.org>Fedora</a></td>
-      <td><a href=https://dnf.readthedocs.io/en/latest/>DNF</a></td>
-      <td><a href=https://src.fedoraproject.org/rpms/rust-just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://getfedora.org">Fedora</a></td>
+      <td><a href="https://dnf.readthedocs.io/en/latest/">DNF</a></td>
+      <td><a href="https://src.fedoraproject.org/rpms/rust-just">just</a></td>
       <td><code>dnf install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://www.gentoo.org>Gentoo</a></td>
-      <td><a href=https://wiki.gentoo.org/wiki/Portage>Portage</a></td>
-      <td><a href=https://packages.gentoo.org/packages/dev-build/just>dev-build/just</a></td>
+
+    
+<tr>
+      <td><a href="https://www.gentoo.org">Gentoo</a></td>
+      <td><a href="https://wiki.gentoo.org/wiki/Portage">Portage</a></td>
+      <td><a href="https://packages.gentoo.org/packages/dev-build/just">dev-build/just</a></td>
       <td>
         <code>emerge -av dev-build/just</code>
       </td>
     </tr>
-    <tr>
-      <td><a href=https://nixos.org/nixos/>NixOS</a></td>
-      <td><a href=https://nixos.org/nix/>Nix</a></td>
-      <td><a href=https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix>just</a></td>
+
+    
+<tr>
+      <td><a href="https://nixos.org/nixos/">NixOS</a></td>
+      <td><a href="https://nixos.org/nix/">Nix</a></td>
+      <td><a href="https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix">just</a></td>
       <td><code>nix-env -iA nixos.just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://opensuse.org>openSUSE</a></td>
-      <td><a href=https://en.opensuse.org/Portal:Zypper>Zypper</a></td>
-      <td><a href=https://build.opensuse.org/package/show/Base:System/just>just</a></td>
+
+    
+<tr>
+      <td><a href="https://opensuse.org">openSUSE</a></td>
+      <td><a href="https://en.opensuse.org/Portal:Zypper">Zypper</a></td>
+      <td><a href="https://build.opensuse.org/package/show/Base:System/just">just</a></td>
       <td><code>zypper in just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://getsol.us>Solus</a></td>
-      <td><a href=https://getsol.us/articles/package-management/basics/en>eopkg</a></td>
-      <td><a href=https://dev.getsol.us/source/just/>just</a></td>
+
+    
+<tr>
+      <td><a href="https://getsol.us">Solus</a></td>
+      <td><a href="https://getsol.us/articles/package-management/basics/en">eopkg</a></td>
+      <td><a href="https://dev.getsol.us/source/just/">just</a></td>
       <td><code>eopkg install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://voidlinux.org>Void</a></td>
-      <td><a href=https://wiki.voidlinux.org/XBPS>XBPS</a></td>
-      <td><a href=https://github.com/void-linux/void-packages/blob/master/srcpkgs/just/template>just</a></td>
+
+    
+<tr>
+      <td><a href="https://voidlinux.org">Void</a></td>
+      <td><a href="https://wiki.voidlinux.org/XBPS">XBPS</a></td>
+      <td><a href="https://github.com/void-linux/void-packages/blob/master/srcpkgs/just/template">just</a></td>
       <td><code>xbps-install -S just</code></td>
     </tr>
+
   </tbody>
+
 </table>
+
 <h4 id="windows-1"><a class="header" href="#windows-1">Windows</a></h4>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>Package Manager</th>
       <th>Package</th>
       <th>Command</th>
     </tr>
+
   </thead>
-  <tbody>
-    <tr>
-      <td><a href=https://chocolatey.org>Chocolatey</a></td>
-      <td><a href=https://github.com/michidk/just-choco>just</a></td>
+
+  
+<tbody>
+    
+<tr>
+      <td><a href="https://chocolatey.org">Chocolatey</a></td>
+      <td><a href="https://github.com/michidk/just-choco">just</a></td>
       <td><code>choco install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://scoop.sh>Scoop</a></td>
-      <td><a href=https://github.com/ScoopInstaller/Main/blob/master/bucket/just.json>just</a></td>
+
+    
+<tr>
+      <td><a href="https://scoop.sh">Scoop</a></td>
+      <td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/just.json">just</a></td>
       <td><code>scoop install just</code></td>
     </tr>
-    <tr>
-      <td><a href=https://learn.microsoft.com/en-us/windows/package-manager/>Windows Package Manager</a></td>
-      <td><a href=https://github.com/microsoft/winget-pkgs/tree/master/manifests/c/Casey/Just>Casey/Just</a></td>
+
+    
+<tr>
+      <td><a href="https://learn.microsoft.com/en-us/windows/package-manager/">Windows Package Manager</a></td>
+      <td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/c/Casey/Just">Casey/Just</a></td>
       <td><code>winget install --id Casey.Just --exact</code></td>
     </tr>
+
   </tbody>
+
 </table>
+
 <h4 id="macos"><a class="header" href="#macos">macOS</a></h4>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>Package Manager</th>
       <th>Package</th>
       <th>Command</th>
     </tr>
+
   </thead>
-  <tbody>
-    <tr>
-      <td><a href=https://www.macports.org>MacPorts</a></td>
-      <td><a href=https://ports.macports.org/port/just/summary>just</a></td>
+
+  
+<tbody>
+    
+<tr>
+      <td><a href="https://www.macports.org">MacPorts</a></td>
+      <td><a href="https://ports.macports.org/port/just/summary">just</a></td>
       <td><code>port install just</code></td>
     </tr>
+
   </tbody>
+
 </table>
-<p><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="just package version table" /></p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="pre-built-binaries"><a class="header" href="#pre-built-binaries">Pre-Built Binaries</a></h3>
+
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="just package version table"><span class="img-wrapper"><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="just package version table"></span></label></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="pre-built-binaries-1"><a href="#pre-built-binaries-1" class="header">Pre-Built Binaries</a></h1>
+<h3 id="pre-built-binaries"><a class="header" href="#pre-built-binaries">Pre-Built Binaries</a></h3>
 <p>Pre-built binaries for Linux, macOS, and Windows can be found on
 <a href="https://github.com/casey/just/releases">the releases page</a>.</p>
 <p>You can use the following command on Linux, macOS, or Windows to download the
@@ -560,7 +659,9 @@ which can be used to verify the integrity of pre-built binary archives.</p>
 <code>SHA256SUM</code> file and run:</p>
 <pre><code class="language-sh">shasum --algorithm 256 --ignore-missing --check SHA256SUMS
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="github-actions"><a class="header" href="#github-actions">GitHub Actions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="github-actions-1"><a href="#github-actions-1" class="header">GitHub Actions</a></h1>
+<h3 id="github-actions"><a class="header" href="#github-actions">GitHub Actions</a></h3>
 <p><code>just</code> can be installed on GitHub Actions in a few ways.</p>
 <p>Using package managers pre-installed on GitHub Actions runners on macOS with
 <code>brew install just</code>, and on Windows with <code>choco install just</code>.</p>
@@ -572,7 +673,9 @@ which can be used to verify the integrity of pre-built binary archives.</p>
 <p>Or with <a href="https://github.com/taiki-e/install-action">taiki-e/install-action</a>:</p>
 <pre><code class="language-yaml">- uses: taiki-e/install-action@just
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="docker"><a class="header" href="#docker">Docker</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="docker-1"><a href="#docker-1" class="header">Docker</a></h1>
+<h3 id="docker"><a class="header" href="#docker">Docker</a></h3>
 <p><code>just</code> is available as a Docker image from
 <a href="https://ghcr.io/casey/just">the GitHub Container Registry</a>.</p>
 <p>To copy <code>just</code> into a Docker image, add the following line to your
@@ -582,10 +685,14 @@ which can be used to verify the integrity of pre-built binary archives.</p>
 <p>After copying, <code>just</code> may also be used as part of a docker build:</p>
 <pre><code class="language-dockerfile">RUN just
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="release-rss-feed"><a class="header" href="#release-rss-feed">Release RSS Feed</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="release-rss-feed-1"><a href="#release-rss-feed-1" class="header">Release RSS Feed</a></h1>
+<h3 id="release-rss-feed"><a class="header" href="#release-rss-feed">Release RSS Feed</a></h3>
 <p>An <a href="https://en.wikipedia.org/wiki/RSS">RSS feed</a> of <code>just</code> releases is
 available <a href="https://github.com/casey/just/releases.atom">here</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="nodejs-installation"><a class="header" href="#nodejs-installation">Node.js Installation</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nodejs-installation-1"><a href="#nodejs-installation-1" class="header">Node.js Installation</a></h1>
+<h3 id="nodejs-installation"><a class="header" href="#nodejs-installation">Node.js Installation</a></h3>
 <p><a href="https://npmjs.com/package/just-install">just-install</a> can be used to automate
 installation of <code>just</code> in Node.js applications.</p>
 <p><code>just</code> is a great, more robust alternative to npm scripts. If you want to
@@ -597,7 +704,9 @@ the <code>just</code> command will work in npm scripts or with npx. It’s great
 who want to make the setup process for their project as easy as possible.</p>
 <p>For more information, see the
 <a href="https://github.com/brombal/just-install#readme">just-install README file</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="nix-flake"><a class="header" href="#nix-flake">Nix Flake</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nix-flake-1"><a href="#nix-flake-1" class="header">Nix Flake</a></h1>
+<h3 id="nix-flake"><a class="header" href="#nix-flake">Nix Flake</a></h3>
 <p>The <code>just</code> repository includes a
 <a href="https://github.com/casey/just/tree/master/flake.nix"><code>flake.nix</code></a> that defines
 a <a href="https://nix.dev/concepts/flakes.html">nix flake</a>, allowing you to use <code>just</code>
@@ -611,7 +720,9 @@ as an input to another flake:</p>
   }
 }
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="backwards-compatibility"><a class="header" href="#backwards-compatibility">Backwards Compatibility</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="backwards-compatibility-1"><a href="#backwards-compatibility-1" class="header">Backwards Compatibility</a></h1>
+<h2 id="backwards-compatibility"><a class="header" href="#backwards-compatibility">Backwards Compatibility</a></h2>
 <p>With the release of version 1.0, <code>just</code> features a strong commitment to
 backwards compatibility and stability.</p>
 <p>Future releases will not introduce backwards incompatible changes that make
@@ -627,7 +738,9 @@ be changed or removed at any time. Using unstable features produces an error by
 default, which can be suppressed by passing the <code>--unstable</code> flag,
 <code>set unstable</code>, or setting the environment variable <code>JUST_UNSTABLE</code> to any
 value other than <code>false</code>, <code>0</code>, or the empty string.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="requiring-a-minimum-just-version"><a class="header" href="#requiring-a-minimum-just-version">Requiring a Minimum Just Version</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="requiring-a-minimum-just-version-1"><a href="#requiring-a-minimum-just-version-1" class="header">Requiring a Minimum Just Version</a></h1>
+<h3 id="requiring-a-minimum-just-version"><a class="header" href="#requiring-a-minimum-just-version">Requiring a Minimum Just Version</a></h3>
 <p>If you use features of <code>just</code> which require a particular version, you may use
 the <code>minimum-version</code><sup>1.55.0</sup> setting to make it an error to use older
 versions of <code>just</code>:</p>
@@ -641,10 +754,14 @@ before any usage of the new feature that it guards.</p>
 <p>Any features which change the lexer in forward-incompatible ways will still
 produce an unhelpful error message, as the minimum version check is implemented
 in the parser, which runs after the lexer.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="editor-support"><a class="header" href="#editor-support">Editor Support</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="editor-support-1"><a href="#editor-support-1" class="header">Editor Support</a></h1>
+<h2 id="editor-support"><a class="header" href="#editor-support">Editor Support</a></h2>
 <p><code>justfile</code> syntax is close enough to <code>make</code> that you may want to tell your
 editor to use <code>make</code> syntax highlighting for <code>just</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="vim-and-neovim"><a class="header" href="#vim-and-neovim">Vim and Neovim</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="vim-and-neovim-1"><a href="#vim-and-neovim-1" class="header">Vim and Neovim</a></h1>
+<h3 id="vim-and-neovim"><a class="header" href="#vim-and-neovim">Vim and Neovim</a></h3>
 <p>Vim version 9.1.1042 or better and Neovim version 0.11 or better support
 Justfile syntax highlighting out of the box, thanks to
 <a href="https://github.com/pbnj">pbnj</a>.</p>
@@ -668,7 +785,9 @@ git clone https://github.com/NoahTheDuke/vim-just.git
 <p><a href="https://github.com/IndianBoy42/tree-sitter-just">tree-sitter-just</a> is an
 <a href="https://github.com/nvim-treesitter/nvim-treesitter">Nvim Treesitter</a> plugin
 for Neovim.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="emacs"><a class="header" href="#emacs">Emacs</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="emacs-1"><a href="#emacs-1" class="header">Emacs</a></h1>
+<h3 id="emacs"><a class="header" href="#emacs">Emacs</a></h3>
 <p><a href="https://github.com/leon-barrett/just-mode.el">just-mode</a> provides syntax
 highlighting and automatic indentation of <code>justfile</code>s. It is available on
 <a href="https://melpa.org/">MELPA</a> as <a href="https://melpa.org/#/just-mode">just-mode</a>.</p>
@@ -680,44 +799,66 @@ a per-file basis:</p>
 # mode: makefile
 # End:
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="visual-studio-code"><a class="header" href="#visual-studio-code">Visual Studio Code</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="visual-studio-code-1"><a href="#visual-studio-code-1" class="header">Visual Studio Code</a></h1>
+<h3 id="visual-studio-code"><a class="header" href="#visual-studio-code">Visual Studio Code</a></h3>
 <p>An extension for VS Code is <a href="https://github.com/nefrob/vscode-just">available here</a>.</p>
 <p>Unmaintained VS Code extensions include
 <a href="https://github.com/skellock/vscode-just">skellock/vscode-just</a> and
 <a href="https://github.com/sclu1034/vscode-just">sclu1034/vscode-just</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="jetbrains-ides"><a class="header" href="#jetbrains-ides">JetBrains IDEs</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="jetbrains-ides-1"><a href="#jetbrains-ides-1" class="header">JetBrains IDEs</a></h1>
+<h3 id="jetbrains-ides"><a class="header" href="#jetbrains-ides">JetBrains IDEs</a></h3>
 <p>A plugin for JetBrains IDEs by <a href="https://github.com/linux-china">linux_china</a> is
 <a href="https://plugins.jetbrains.com/plugin/18658-just">available here</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="kakoune"><a class="header" href="#kakoune">Kakoune</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="kakoune-1"><a href="#kakoune-1" class="header">Kakoune</a></h1>
+<h3 id="kakoune"><a class="header" href="#kakoune">Kakoune</a></h3>
 <p>Kakoune supports <code>justfile</code> syntax highlighting out of the box, thanks to
 TeddyDD.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="helix"><a class="header" href="#helix">Helix</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="helix-1"><a href="#helix-1" class="header">Helix</a></h1>
+<h3 id="helix"><a class="header" href="#helix">Helix</a></h3>
 <p><a href="https://helix-editor.com/">Helix</a> supports <code>justfile</code> syntax highlighting
 out-of-the-box since version 23.05.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="sublime-text"><a class="header" href="#sublime-text">Sublime Text</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="sublime-text-1"><a href="#sublime-text-1" class="header">Sublime Text</a></h1>
+<h3 id="sublime-text"><a class="header" href="#sublime-text">Sublime Text</a></h3>
 <p>The <a href="https://github.com/nk9/just_sublime">Just package</a> by
 <a href="https://github.com/nk9">nk9</a> with <code>just</code> syntax and some other tools is
 available on <a href="https://packagecontrol.io/packages/Just">PackageControl</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="micro"><a class="header" href="#micro">Micro</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="micro-1"><a href="#micro-1" class="header">Micro</a></h1>
+<h3 id="micro"><a class="header" href="#micro">Micro</a></h3>
 <p><a href="https://micro-editor.github.io/">Micro</a> supports Justfile syntax highlighting
 out of the box, thanks to <a href="https://github.com/tomodachi94">tomodachi94</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="zed"><a class="header" href="#zed">Zed</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="zed-1"><a href="#zed-1" class="header">Zed</a></h1>
+<h3 id="zed"><a class="header" href="#zed">Zed</a></h3>
 <p>The <a href="https://github.com/jackTabsCode/zed-just/">zed-just</a> extension by
 <a href="https://github.com/jackTabsCode">jackTabsCode</a> is available on the
 <a href="https://zed.dev/extensions?query=just">Zed extensions page</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="other-editors"><a class="header" href="#other-editors">Other Editors</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="other-editors-1"><a href="#other-editors-1" class="header">Other Editors</a></h1>
+<h3 id="other-editors"><a class="header" href="#other-editors">Other Editors</a></h3>
 <p>Feel free to send me the commands necessary to get syntax highlighting working
 in your editor of choice so that I may include them here.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="language-server-protocol"><a class="header" href="#language-server-protocol">Language Server Protocol</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="language-server-protocol-1"><a href="#language-server-protocol-1" class="header">Language Server Protocol</a></h1>
+<h3 id="language-server-protocol"><a class="header" href="#language-server-protocol">Language Server Protocol</a></h3>
 <p><a href="https://github.com/terror/just-lsp">just-lsp</a> provides a <a href="https://en.wikipedia.org/wiki/Language_Server_Protocol">language server
 protocol</a>
 implementation, enabling features such as go-to-definition, inline diagnostics,
 and code completion.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="model-context-protocol"><a class="header" href="#model-context-protocol">Model Context Protocol</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="model-context-protocol-1"><a href="#model-context-protocol-1" class="header">Model Context Protocol</a></h1>
+<h3 id="model-context-protocol"><a class="header" href="#model-context-protocol">Model Context Protocol</a></h3>
 <p><a href="https://github.com/promptexecution/just-mcp">just-mcp</a> provides a
 <a href="https://en.wikipedia.org/wiki/Model_Context_Protocol">model context protocol</a>
 adapter to allow LLMs to query the contents of <code>justfiles</code> and run recipes.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="quick-start-1"><a href="#quick-start-1" class="header">Quick Start</a></h1>
+<h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
 <p>See the installation section for how to install <code>just</code> on your computer. Try
 running <code>just --version</code> to make sure that it’s installed correctly.</p>
 <p>For an overview of the syntax, check out
@@ -791,12 +932,18 @@ testing… all tests passed!
 
 baz: foo::bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="examples-2"><a href="#examples-2" class="header">Examples</a></h1>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
 <p>A variety of <code>justfile</code>s can be found in the
 <a href="https://github.com/casey/just/tree/master/examples">examples directory</a> and on
 <a href="https://github.com/search?q=path%3A**%2Fjustfile&amp;type=code">GitHub</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="recipes"><a class="header" href="#recipes">Recipes</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="the-default-recipe"><a class="header" href="#the-default-recipe">The Default Recipe</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="recipes-1"><a href="#recipes-1" class="header">Recipes</a></h1>
+<h2 id="recipes"><a class="header" href="#recipes">Recipes</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="the-default-recipe-1"><a href="#the-default-recipe-1" class="header">The Default Recipe</a></h1>
+<h3 id="the-default-recipe"><a class="header" href="#the-default-recipe">The Default Recipe</a></h3>
 <p>When <code>just</code> is invoked without a recipe, it runs the recipe with the
 <code>[default]</code> attribute, or the first recipe in the <code>justfile</code> if no recipe has
 the <code>[default]</code> attribute.</p>
@@ -821,7 +968,9 @@ lint:
 <code>default-list</code><sup>1.52.0</sup> to list the available recipes instead:</p>
 <pre><code class="language-just">set default-list := true
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="recipe-parameters"><a class="header" href="#recipe-parameters">Recipe Parameters</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="recipe-parameters-1"><a href="#recipe-parameters-1" class="header">Recipe Parameters</a></h1>
+<h3 id="recipe-parameters"><a class="header" href="#recipe-parameters">Recipe Parameters</a></h3>
 <p>Recipes may have parameters. Here recipe <code>build</code> has a parameter called
 <code>target</code>:</p>
 <pre><code class="language-just">build target:
@@ -1056,7 +1205,11 @@ foo bar="goodbye":
 <pre><code class="language-console">$ just foo
 bar=goodbye
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="avoiding-argument-splitting"><a class="header" href="#avoiding-argument-splitting">Avoiding Argument Splitting</a></h3>
+<p>If <code>--help</code> or <code>-h</code> is passed to a recipe that does not define that option, the
+recipe’s help string is printed and execution stops<sup>1.60.0</sup>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="avoiding-argument-splitting-1"><a href="#avoiding-argument-splitting-1" class="header">Avoiding Argument Splitting</a></h1>
+<h3 id="avoiding-argument-splitting"><a class="header" href="#avoiding-argument-splitting">Avoiding Argument Splitting</a></h3>
 <p>Given this <code>justfile</code>:</p>
 <pre><code class="language-just">foo argument:
   touch {{argument}}
@@ -1103,7 +1256,9 @@ foo argument:
 <p>This defeats <code>just</code>’s ability to catch typos, for example if you type
 <code>$argument</code>, but works for all possible values of <code>argument</code>, including those
 with double quotes.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="positional-arguments-1"><a class="header" href="#positional-arguments-1">Positional Arguments</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="positional-arguments-2"><a href="#positional-arguments-2" class="header">Positional Arguments</a></h1>
+<h3 id="positional-arguments-1"><a class="header" href="#positional-arguments-1">Positional Arguments</a></h3>
 <p>If <code>positional-arguments</code> is <code>true</code>, recipe arguments will be passed as
 positional arguments to commands. For shell recipes, argument <code>$0</code> will be the
 name of the recipe.</p>
@@ -1154,7 +1309,9 @@ set positional-arguments
 print-args a b c:
   Write-Output @($args[1..($args.Count - 1)])
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="dependencies"><a class="header" href="#dependencies">Dependencies</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="dependencies-1"><a href="#dependencies-1" class="header">Dependencies</a></h1>
+<h3 id="dependencies"><a class="header" href="#dependencies">Dependencies</a></h3>
 <p>Dependencies run before recipes that depend on them:</p>
 <pre><code class="language-just">a: b
   @echo A
@@ -1271,7 +1428,9 @@ B end!
 <p>This has limitations, since recipe <code>c</code> is run with an entirely new invocation
 of <code>just</code>: Assignments will be recalculated, dependencies might run twice, and
 command line arguments will not be propagated to the child <code>just</code> process.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="parallelism"><a class="header" href="#parallelism">Parallelism</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="parallelism-1"><a href="#parallelism-1" class="header">Parallelism</a></h1>
+<h3 id="parallelism"><a class="header" href="#parallelism">Parallelism</a></h3>
 <p>Dependencies may be run in parallel with the <code>[parallel]</code> attribute.</p>
 <p>In this <code>justfile</code>, <code>foo</code>, <code>bar</code>, and <code>baz</code> will execute in parallel when
 <code>main</code> is run:</p>
@@ -1298,7 +1457,9 @@ falling back to the empty list if <code>--jobs</code> was not passed.</p>
   echo task 3 start; sleep 3; echo task 3 done
   echo task 4 start; sleep 3; echo task 4 done
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="documentation-comments"><a class="header" href="#documentation-comments">Documentation Comments</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="documentation-comments-1"><a href="#documentation-comments-1" class="header">Documentation Comments</a></h1>
+<h3 id="documentation-comments"><a class="header" href="#documentation-comments">Documentation Comments</a></h3>
 <p>Comments immediately preceding a recipe will appear in <code>just --list</code>:</p>
 <pre><code class="language-just"># build stuff
 build:
@@ -1330,7 +1491,9 @@ Available recipes:
     test
 </code></pre>
 <p>The value of <code>[doc]</code> may be a const expression<sup>1.56.0</sup>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="groups"><a class="header" href="#groups">Groups</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="groups-1"><a href="#groups-1" class="header">Groups</a></h1>
+<h3 id="groups"><a class="header" href="#groups">Groups</a></h3>
 <p>Recipes and modules may be annotated with one or more group names:</p>
 <pre><code class="language-just">[group('lint')]
 js-lint:
@@ -1383,7 +1546,9 @@ Recipe groups:
   rust recipes
 </code></pre>
 <p>Use <code>just --groups --unsorted</code> to print groups in their justfile order.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="aliases"><a class="header" href="#aliases">Aliases</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="aliases-1"><a href="#aliases-1" class="header">Aliases</a></h1>
+<h3 id="aliases"><a class="header" href="#aliases">Aliases</a></h3>
 <p>Aliases allow recipes to be invoked on the command line with alternative names:</p>
 <pre><code class="language-just">alias b := build
 
@@ -1406,7 +1571,9 @@ alias f := frontend
 </code></pre>
 <pre><code class="language-console">$ just f build
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="private-recipes"><a class="header" href="#private-recipes">Private Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="private-recipes-1"><a href="#private-recipes-1" class="header">Private Recipes</a></h1>
+<h3 id="private-recipes"><a class="header" href="#private-recipes">Private Recipes</a></h3>
 <p>Recipes and aliases whose name starts with a <code>_</code> are omitted from <code>just --list</code>:</p>
 <pre><code class="language-just">test: _test-helper
   ./bin/test
@@ -1438,7 +1605,15 @@ Available recipes:
 </code></pre>
 <p>This is useful for helper recipes which are only meant to be used as
 dependencies of other recipes.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="enabling-and-disabling-items"><a class="header" href="#enabling-and-disabling-items">Enabling and Disabling Items</a></h3>
+<p>Use <code>--include-private</code> to include private recipes in listings:</p>
+<pre><code class="language-console">$ just --list --include-private
+Available recipes:
+    bar # [alias: b]
+    foo
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="enabling-and-disabling-items-1"><a href="#enabling-and-disabling-items-1" class="header">Enabling and Disabling Items</a></h1>
+<h3 id="enabling-and-disabling-items"><a class="header" href="#enabling-and-disabling-items">Enabling and Disabling Items</a></h3>
 <p>The <code>[android]</code>, <code>[dragonfly]</code>, <code>[freebsd]</code>, <code>[linux]</code>, <code>[macos]</code>, <code>[netbsd]</code>,
 <code>[openbsd]</code>, <code>[unix]</code>, and <code>[windows]</code> attributes are conditional attributes.
 By default, items are always enabled. An item with one or more conditional
@@ -1467,7 +1642,9 @@ set shell := ['sh', '-cu']
 [windows]
 set shell := ['cmd', '/c']
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="allow-duplicate-recipes"><a class="header" href="#allow-duplicate-recipes">Allow Duplicate Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="allow-duplicate-recipes-1"><a href="#allow-duplicate-recipes-1" class="header">Allow Duplicate Recipes</a></h1>
+<h3 id="allow-duplicate-recipes"><a class="header" href="#allow-duplicate-recipes">Allow Duplicate Recipes</a></h3>
 <p>If <code>allow-duplicate-recipes</code> is set to <code>true</code>, defining multiple recipes with
 the same name is not an error and the last definition is used. Defaults to
 <code>false</code>.</p>
@@ -1482,8 +1659,12 @@ the same name is not an error and the last definition is used. Defaults to
 <pre><code class="language-console">$ just foo
 bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="expressions"><a class="header" href="#expressions">Expressions</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="variables-and-assignments"><a class="header" href="#variables-and-assignments">Variables and Assignments</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="expressions-1"><a href="#expressions-1" class="header">Expressions</a></h1>
+<h2 id="expressions"><a class="header" href="#expressions">Expressions</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="variables-and-assignments-1"><a href="#variables-and-assignments-1" class="header">Variables and Assignments</a></h1>
+<h3 id="variables-and-assignments"><a class="header" href="#variables-and-assignments">Variables and Assignments</a></h3>
 <p>Module-level variables may be created by assigning them a value with <code>:=</code>:</p>
 <pre><code class="language-just">foo := "hello"
 bar := "world"
@@ -1519,7 +1700,9 @@ foo="hello"
 bar := "world"
 foo := "hello"
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="allow-duplicate-variables"><a class="header" href="#allow-duplicate-variables">Allow Duplicate Variables</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="allow-duplicate-variables-1"><a href="#allow-duplicate-variables-1" class="header">Allow Duplicate Variables</a></h1>
+<h3 id="allow-duplicate-variables"><a class="header" href="#allow-duplicate-variables">Allow Duplicate Variables</a></h3>
 <p>If <code>allow-duplicate-variables</code> is set to <code>true</code>, defining multiple variables
 with the same name is not an error and the last definition is used. Defaults to
 <code>false</code>.</p>
@@ -1534,7 +1717,9 @@ a := "bar"
 <pre><code class="language-console">$ just foo
 bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="lazy"><a class="header" href="#lazy">Lazy</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="lazy-1"><a href="#lazy-1" class="header">Lazy</a></h1>
+<h3 id="lazy"><a class="header" href="#lazy">Lazy</a></h3>
 <p>The <code>lazy</code> setting<sup>1.47.0</sup> causes the evaluator to skip evaluating
 unused variables. This can be beneficial when a <code>justfile</code> contains variables
 that are expensive to evaluate but only sometimes used.</p>
@@ -1552,7 +1737,19 @@ bar:
 <p>Because <code>just</code> cannot determine when exported variables are used, assignments
 with <code>export</code> and assignments in a module with <code>set export</code> will always be
 evaluated.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="expressions-and-substitutions"><a class="header" href="#expressions-and-substitutions">Expressions and Substitutions</a></h3>
+<p>Assignments with the <code>eager</code><sup>1.47.1</sup> keyword are always evaluated.</p>
+<p>In the following <code>justfile</code>, <code>setup</code> is evaluated regardless of whether it is
+used:</p>
+<pre><code class="language-just">set lazy
+
+eager setup := `echo 'setup: yes' &gt; config.yaml`
+
+test:
+  cargo test
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="expressions-and-substitutions-1"><a href="#expressions-and-substitutions-1" class="header">Expressions and Substitutions</a></h1>
+<h3 id="expressions-and-substitutions"><a class="header" href="#expressions-and-substitutions">Expressions and Substitutions</a></h3>
 <p>Various operators and function calls are supported in expressions, which may be
 used in assignments, default recipe arguments, and inside recipe body <code>{{…}}</code>
 substitutions.</p>
@@ -1631,7 +1828,9 @@ interpolation:</p>
 <pre><code class="language-just">braces:
   echo 'I {{ "{{" }}LOVE}} curly braces!'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="strings"><a class="header" href="#strings">Strings</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="strings-1"><a href="#strings-1" class="header">Strings</a></h1>
+<h3 id="strings"><a class="header" href="#strings">Strings</a></h3>
 <p><code>'single'</code>, <code>"double"</code>, and <code>'''triple'''</code> quoted string literals are
 supported. Unlike in recipe bodies, <code>{{…}}</code> interpolations are not supported
 inside strings.</p>
@@ -1698,13 +1897,19 @@ account.</p>
 <p>Strings prefixed with <code>x</code> are shell expanded<sup>1.27.0</sup>:</p>
 <pre><code class="language-justfile">foobar := x'~/$FOO/${BAR}'
 </code></pre>
-<div class="table-wrapper"><table><thead><tr><th>Value</th><th>Replacement</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Value</th><th>Replacement</th></tr>
+</thead>
+<tbody>
 <tr><td><code>$VAR</code></td><td>value of environment variable <code>VAR</code></td></tr>
 <tr><td><code>${VAR}</code></td><td>value of environment variable <code>VAR</code></td></tr>
 <tr><td><code>${VAR:-DEFAULT}</code></td><td>value of environment variable <code>VAR</code>, or <code>DEFAULT</code> if <code>VAR</code> is not set</td></tr>
 <tr><td>Leading <code>~</code></td><td>path to current user’s home directory</td></tr>
 <tr><td>Leading <code>~USER</code></td><td>path to <code>USER</code>’s home directory</td></tr>
-</tbody></table>
+</tbody>
+</table>
 </div>
 <p>This expansion is performed at compile time, so variables from <code>.env</code> files and
 exported <code>just</code> variables cannot be used. However, this allows shell expanded
@@ -1721,7 +1926,9 @@ evaluated expressions.</p>
 <p>Use <code>{{{{</code> to include a literal <code>{{</code> in a format string:</p>
 <pre><code class="language-justfile">foo := f'I {{{{LOVE} curly braces!'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="lists"><a class="header" href="#lists">Lists</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="lists-1"><a href="#lists-1" class="header">Lists</a></h1>
+<h3 id="lists"><a class="header" href="#lists">Lists</a></h3>
 <p>The <code>lists</code> setting<sup>1.53.0</sup> allows values that are lists of strings.
 It is currently unstable and will change in backwards incompatible ways. This
 section documents changes in behavior when <code>set lists</code> is enabled.</p>
@@ -1795,7 +2002,7 @@ may not have a default.</p>
 <p>The <code>[arg(multiple)]</code> attribute allows an option or flag to be passed more than
 once, assigning the list of passed values to the parameter. When combined with
 <code>flag</code> or <code>value=VALUE</code>, <code>"true"</code> or <code>VALUE</code>, respectively, are repeated for
-each occurance of the flag.</p>
+each occurrence of the flag.</p>
 <p>The <code>[arg(min=MIN)]</code> and <code>[arg(max=MAX)]</code> attributes<sup>1.56.0</sup> can be
 used to limit the number of values an option or flag may receive.</p>
 <p>The value of <code>[arg(help)]</code> may be a list, in which case the help string is the
@@ -1896,7 +2103,9 @@ set lists
 [arg('bar', long)]
 foo bar=[]:
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="conditional-expressions"><a class="header" href="#conditional-expressions">Conditional Expressions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="conditional-expressions-1"><a href="#conditional-expressions-1" class="header">Conditional Expressions</a></h1>
+<h3 id="conditional-expressions"><a class="header" href="#conditional-expressions">Conditional Expressions</a></h3>
 <p><code>if</code>/<code>else</code> expressions evaluate different branches depending on if two
 expressions evaluate to the same value:</p>
 <pre><code class="language-just">foo := if "2" == "2" { "Good!" } else { "1984" }
@@ -1954,7 +2163,9 @@ bar:
 <pre><code class="language-console">$ just bar
 abc
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="command-evaluation-using-backticks"><a class="header" href="#command-evaluation-using-backticks">Command Evaluation Using Backticks</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="command-evaluation-using-backticks-1"><a href="#command-evaluation-using-backticks-1" class="header">Command Evaluation Using Backticks</a></h1>
+<h3 id="command-evaluation-using-backticks"><a class="header" href="#command-evaluation-using-backticks">Command Evaluation Using Backticks</a></h3>
 <p>Backticks can be used to store the result of commands:</p>
 <pre><code class="language-just">localhost := `dumpinterfaces | cut -d: -f2 | sed 's/\/.*//' | sed 's/ //g'`
 
@@ -1969,13 +2180,15 @@ stuff := ```
     echo bar
   ```
 </code></pre>
-<p>See the <a href="strings.html">Strings</a> section for details on unindenting.</p>
+<p>See the <a href="#strings-1">Strings</a> section for details on unindenting.</p>
 <p>Backticks may not start with <code>#!</code>. This syntax is reserved for a future
 upgrade.</p>
-<p>The <a href="functions.html#external-commands"><code>shell(…)</code> function</a> provides a more general mechanism
+<p>The <a href="#external-commands"><code>shell(…)</code> function</a> provides a more general mechanism
 to invoke external commands, including the ability to execute the contents of a
 variable as a command, and to pass arguments to a command.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="stopping-execution-with-error"><a class="header" href="#stopping-execution-with-error">Stopping execution with error</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="stopping-execution-with-error-1"><a href="#stopping-execution-with-error-1" class="header">Stopping execution with error</a></h1>
+<h3 id="stopping-execution-with-error"><a class="header" href="#stopping-execution-with-error">Stopping execution with error</a></h3>
 <p>Execution can be halted with the <code>error</code> function. For example:</p>
 <pre><code class="language-just">foo := if "hello" == "goodbye" {
   "xyz"
@@ -1990,14 +2203,18 @@ variable as a command, and to pass arguments to a command.</p>
    |
 16 |   error("123")
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="built-in-functions"><a class="header" href="#built-in-functions">Built-in Functions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="built-in-functions-1"><a href="#built-in-functions-1" class="header">Built-in Functions</a></h1>
+<h3 id="built-in-functions"><a class="header" href="#built-in-functions">Built-in Functions</a></h3>
 <p><code>just</code> provides many built-in functions for use in expressions, including
 recipe body <code>{{…}}</code> substitutions, assignments, and default parameter values.</p>
 <p>All functions ending in <code>_directory</code> can be abbreviated to <code>_dir</code>. So
 <code>home_directory()</code> can also be written as <code>home_dir()</code>. In addition,
 <code>invocation_directory_native()</code> can be abbreviated to
 <code>invocation_dir_native()</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="user-defined-functions"><a class="header" href="#user-defined-functions">User-defined functions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="user-defined-functions-1"><a href="#user-defined-functions-1" class="header">User-defined functions</a></h1>
+<h3 id="user-defined-functions"><a class="header" href="#user-defined-functions">User-defined functions</a></h3>
 <p>New functions may be defined<sup>1.49.0</sup>:</p>
 <pre><code class="language-just">set unstable
 
@@ -2019,8 +2236,12 @@ create:
   touch {{ join("html") }}
   touch {{ join("txt") }}
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="execution"><a class="header" href="#execution">Execution</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="sigils"><a class="header" href="#sigils">Sigils</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="execution-1"><a href="#execution-1" class="header">Execution</a></h1>
+<h2 id="execution"><a class="header" href="#execution">Execution</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="sigils-1"><a href="#sigils-1" class="header">Sigils</a></h1>
+<h3 id="sigils"><a class="header" href="#sigils">Sigils</a></h3>
 <p>Commands in shell recipes may be prefixed with any combination of the sigils
 <code>-</code>, <code>@</code>, and <code>?</code>.</p>
 <p>The <code>@</code> sigil toggles command echoing:</p>
@@ -2063,7 +2284,9 @@ $ just foo
 BAR
 FOO
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="quiet-recipes"><a class="header" href="#quiet-recipes">Quiet Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="quiet-recipes-1"><a href="#quiet-recipes-1" class="header">Quiet Recipes</a></h1>
+<h3 id="quiet-recipes"><a class="header" href="#quiet-recipes">Quiet Recipes</a></h3>
 <p>A recipe name may be prefixed with <code>@</code> to invert the meaning of <code>@</code> before each
 line:</p>
 <pre><code class="language-just">@quiet:
@@ -2136,7 +2359,9 @@ git *args:
 <pre><code class="language-console">$ just git status
 fatal: not a git repository (or any of the parent directories): .git
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shebang-recipes"><a class="header" href="#shebang-recipes">Shebang Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shebang-recipes-1"><a href="#shebang-recipes-1" class="header">Shebang Recipes</a></h1>
+<h3 id="shebang-recipes"><a class="header" href="#shebang-recipes">Shebang Recipes</a></h3>
 <p>Recipes that start with <code>#!</code> are called shebang recipes, and are executed by
 saving the recipe body to a file and running it. This lets you write recipes in
 different languages:</p>
@@ -2195,7 +2420,9 @@ the split command and arguments, adding the path to the saved recipe body as
 the final argument. For example, on Windows, if a recipe starts with <code>#! py</code>,
 the final command the OS runs will be something like
 <code>py C:\Temp\PATH_TO_SAVED_RECIPE_BODY</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="script-recipes"><a class="header" href="#script-recipes">Script Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="script-recipes-1"><a href="#script-recipes-1" class="header">Script Recipes</a></h1>
+<h3 id="script-recipes"><a class="header" href="#script-recipes">Script Recipes</a></h3>
 <p>Recipes with a <code>[script(COMMAND)]</code><sup>1.32.0</sup> attribute are run as
 scripts interpreted by <code>COMMAND</code>. This avoids some of the issues with shebang
 recipes, such as the use of <code>cygpath</code> on Windows, the need to use
@@ -2208,7 +2435,9 @@ directory, and run by passing its path as an argument to <code>COMMAND</code>.</
 <p>With <code>set default-script := true</code><sup>1.52.0</sup>, recipes default to script
 recipes instead of shell recipes, unless overridden with the <code>[shell]</code>
 attribute<sup>1.52.0</sup>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="script-and-shebang-recipe-temporary-files"><a class="header" href="#script-and-shebang-recipe-temporary-files">Script and Shebang Recipe Temporary Files</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="script-and-shebang-recipe-temporary-files-1"><a href="#script-and-shebang-recipe-temporary-files-1" class="header">Script and Shebang Recipe Temporary Files</a></h1>
+<h3 id="script-and-shebang-recipe-temporary-files"><a class="header" href="#script-and-shebang-recipe-temporary-files">Script and Shebang Recipe Temporary Files</a></h3>
 <p>Both script and shebang recipes write the recipe body to a temporary file for
 execution. Script recipes execute that file by passing it to a command, while
 shebang recipes execute the file directly. Shebang recipe execution will fail
@@ -2232,7 +2461,9 @@ environment variable<sup>1.41.0</sup>.</p>
 <a href="https://doc.rust-lang.org/std/env/fn.temp_dir.html">std::env::temp_dir</a>.</p>
 </li>
 </ul>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="safer-bash-shebang-recipes"><a class="header" href="#safer-bash-shebang-recipes">Safer Bash Shebang Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="safer-bash-shebang-recipes-1"><a href="#safer-bash-shebang-recipes-1" class="header">Safer Bash Shebang Recipes</a></h1>
+<h3 id="safer-bash-shebang-recipes"><a class="header" href="#safer-bash-shebang-recipes">Safer Bash Shebang Recipes</a></h3>
 <p>If you’re writing a <code>bash</code> shebang recipe, consider adding <code>set -euxo pipefail</code>:</p>
 <pre><code class="language-just">foo:
   #!/usr/bin/env bash
@@ -2273,7 +2504,9 @@ with <a href="http://www.cygwin.com">Cygwin</a>.</p>
 <p>If the interpreter path does not contain a <code>/</code> it will be executed without
 being translated. This is useful if <code>cygpath</code> is not available, or you wish to
 pass a Windows-style path to the interpreter.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="indentation"><a class="header" href="#indentation">Indentation</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="indentation-1"><a href="#indentation-1" class="header">Indentation</a></h1>
+<h3 id="indentation"><a class="header" href="#indentation">Indentation</a></h3>
 <p>Recipe lines can be indented with spaces or tabs, but not a mix of both. All of
 a recipe’s lines must have the same type of indentation, but different recipes
 in the same <code>justfile</code> may use different indentation.</p>
@@ -2310,7 +2543,9 @@ Desktop
 Documents
 Downloads
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="multi-line-constructs"><a class="header" href="#multi-line-constructs">Multi-Line Constructs</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="multi-line-constructs-1"><a href="#multi-line-constructs-1" class="header">Multi-Line Constructs</a></h1>
+<h3 id="multi-line-constructs"><a class="header" href="#multi-line-constructs">Multi-Line Constructs</a></h3>
 <p>Recipes without an initial shebang are evaluated and run line-by-line, which
 means that multi-line constructs probably won’t do what you want.</p>
 <p>For example, with the following <code>justfile</code>:</p>
@@ -2425,7 +2660,9 @@ following the backslash must be indented.</p>
   }}'
   echo 'back to recipe body'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="setting-variables-in-a-recipe"><a class="header" href="#setting-variables-in-a-recipe">Setting Variables in a Recipe</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="setting-variables-in-a-recipe-1"><a href="#setting-variables-in-a-recipe-1" class="header">Setting Variables in a Recipe</a></h1>
+<h3 id="setting-variables-in-a-recipe"><a class="header" href="#setting-variables-in-a-recipe">Setting Variables in a Recipe</a></h3>
 <p>Recipe lines are interpreted by the shell, not <code>just</code>, so it’s not possible to
 set <code>just</code> variables in the middle of a recipe:</p>
 <pre><code class="language-justfile">foo:
@@ -2449,7 +2686,9 @@ the whole thing:</p>
   x=hello
   echo $x
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="configuring-the-shell"><a class="header" href="#configuring-the-shell">Configuring the Shell</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="configuring-the-shell-1"><a href="#configuring-the-shell-1" class="header">Configuring the Shell</a></h1>
+<h3 id="configuring-the-shell"><a class="header" href="#configuring-the-shell">Configuring the Shell</a></h3>
 <p>There are a number of ways to configure the shell for shell recipes, which are
 the default when a recipe does not start with a <code>#!</code> shebang. Their precedence,
 from highest to lowest, is:</p>
@@ -2462,7 +2701,9 @@ these will cause <code>just</code> to ignore any settings in the current justfil
 </ol>
 <p>Use the <code>[windows]</code> and <code>[unix]</code> attributes with <code>set shell</code> to use different a
 shells on Windows.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shell"><a class="header" href="#shell">Shell</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shell-1"><a href="#shell-1" class="header">Shell</a></h1>
+<h3 id="shell"><a class="header" href="#shell">Shell</a></h3>
 <p>The <code>shell</code> setting controls the command used to invoke recipe lines and
 backticks. Shebang recipes are unaffected. The default shell is <code>sh -cu</code>.</p>
 <pre><code class="language-just"># use python3 to execute recipe lines and backticks
@@ -2509,8 +2750,12 @@ for a justfile that uses PowerShell on all platforms.</p>
 </code></pre>
 <p><em><a href="https://github.com/nushell/nushell">Nushell</a> was written in Rust, and <strong>has
 cross-platform support for Windows / macOS and Linux</strong>.</em></p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="environment-variables"><a class="header" href="#environment-variables">Environment Variables</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="getting-and-setting-environment-variables"><a class="header" href="#getting-and-setting-environment-variables">Getting and Setting Environment Variables</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="environment-variables-2"><a href="#environment-variables-2" class="header">Environment Variables</a></h1>
+<h2 id="environment-variables"><a class="header" href="#environment-variables">Environment Variables</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="getting-and-setting-environment-variables-1"><a href="#getting-and-setting-environment-variables-1" class="header">Getting and Setting Environment Variables</a></h1>
+<h3 id="getting-and-setting-environment-variables"><a class="header" href="#getting-and-setting-environment-variables">Getting and Setting Environment Variables</a></h3>
 <h4 id="exporting-just-variables"><a class="header" href="#exporting-just-variables">Exporting <code>just</code> Variables</a></h4>
 <p>Assignments prefixed with the <code>export</code> keyword will be exported to recipes as
 environment variables:</p>
@@ -2541,7 +2786,7 @@ BAR := `echo hello $WORLD`
 a $A $B=`echo $A`:
   echo $A $B
 </code></pre>
-<p>When <a href="export.html">export</a> is set, all <code>just</code> variables are exported as environment
+<p>When <a href="#export-1">export</a> is set, all <code>just</code> variables are exported as environment
 variables.</p>
 <h4 id="unexporting-environment-variables"><a class="header" href="#unexporting-environment-variables">Unexporting Environment Variables</a></h4>
 <p>Environment variables can be unexported with the <code>unexport</code>
@@ -2567,11 +2812,14 @@ HOME is: '/home/myuser'
 <h4 id="setting-just-variables-from-environment-variables"><a class="header" href="#setting-just-variables-from-environment-variables">Setting <code>just</code> Variables from Environment Variables</a></h4>
 <p>Environment variables can be propagated to <code>just</code> variables using the <code>env()</code> function.
 See
-<a href="functions.html#environment-variables">environment-variables</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="dotenv-settings"><a class="header" href="#dotenv-settings">Dotenv Settings</a></h3>
-<p>If any of <code>dotenv-load</code>, <code>dotenv-filename</code>, <code>dotenv-override</code>, <code>dotenv-path</code>,
-or <code>dotenv-required</code> are set, <code>just</code> will try to load environment variables
-from a file.</p>
+<a href="#environment-variables-1">environment-variables</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="dotenv-1"><a href="#dotenv-1" class="header">Dotenv</a></h1>
+<h3 id="dotenv"><a class="header" href="#dotenv">Dotenv</a></h3>
+<h4 id="settings-1"><a class="header" href="#settings-1">Settings</a></h4>
+<p>If any of the <code>dotenv-load</code>, <code>dotenv-filename</code>, <code>dotenv-override</code>,
+<code>dotenv-path</code>, or <code>dotenv-required</code> settings are set, <code>just</code> will try to load
+environment variables for the current module from a file.</p>
 <p>If <code>dotenv-path</code> is set, <code>just</code> will look for a file at the given path, which
 may be absolute, or relative to the working directory.</p>
 <p>The command-line option <code>--dotenv-path</code>, short form <code>-E</code>, can be used to set or
@@ -2602,7 +2850,7 @@ its standard output as an environment file.</p>
 run as a command, with variables from later commands taking precedence over
 variables from earlier commands.</p>
 <p>For example, if your <code>.env</code> file contains:</p>
-<pre><code class="language-console"># a comment, will be ignored
+<pre><code class="language-dotenv"># a comment, will be ignored
 DATABASE_ADDRESS=localhost:6379
 SERVER_PORT=1337
 </code></pre>
@@ -2622,7 +2870,62 @@ Starting server with database localhost:6379 on port 1337…
 submodules.</p>
 <p>Environment files are loaded in submodules<sup>1.49.0</sup> and may override
 variables defined in parent module environment files.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="export"><a class="header" href="#export">Export</a></h3>
+<h4 id="attribute"><a class="header" href="#attribute">Attribute</a></h4>
+<p>The <code>[dotenv]</code><sup>1.60.0</sup> recipe attribute can be used to load environment
+variables for a single recipe.</p>
+<p>The <code>path</code><sup>1.60.0</sup> key accepts an expression that evaluates to a path
+to a dotenv file:</p>
+<pre><code class="language-just">[dotenv(path=".env")]
+foo:
+  echo $VAR
+</code></pre>
+<p>The path may be absolute or relative, in which case it is evaluated relative to
+the module’s working directory. It is an error if the dotenv file does not
+exist.</p>
+<h4 id="syntax"><a class="header" href="#syntax">Syntax</a></h4>
+<p>Environment files are parsed and evaluated using a custom recursive descent
+parser and evaluator. Prior to <code>just</code> 1.60.0, environment files were parsed and
+evaluated by <a href="https://github.com/allan2/dotenvy">dotenvy</a>. The recursive descent
+parser is in some cases stricter, so environment files which were accepted may
+now be rejected.</p>
+<pre><code class="language-dotenv"># assign `value` to `FOO`
+FOO=value
+
+# values may be empty
+EMPTY=
+
+# `export` is accepted and ignored for shell compatibility
+export EXPORT=value
+
+# values may be followed by a comment
+INLINE=value # comment
+
+# `$NAME` evaluates to the value of `NAME`, which may be defined in the
+# environment or earlier in the file
+SUB=$FOO
+
+# `${NAME}` may be used instead of `$NAME`
+BRACE=${FOO}_suffix
+
+# special characters are ignored in single-quoted values
+SINGLE='two words # $FOOBAR \n'
+
+# special characters may be used in double-quoted values
+DOUBLE="${FOO} and \$"
+
+# escape sequences may be used in unquoted and double-quoted values
+ESCAPE=\'\"\$\ \\
+
+# quoted values may span multiple lines
+MULTILINE='hello
+my friend'
+
+# `${NAME:-FOO}` evaluates to `FOO` if `$NAME` is empty or undefined
+DEFAULT=${UNDEFINED:-default}
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="export-1"><a href="#export-1" class="header">Export</a></h1>
+<h3 id="export"><a class="header" href="#export">Export</a></h3>
 <p>The <code>export</code> setting causes all <code>just</code> variables to be exported as environment
 variables. Defaults to <code>false</code>.</p>
 <pre><code class="language-just">set export
@@ -2637,7 +2940,9 @@ a := "hello"
 hello
 goodbye
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="sharing-environment-variables-between-recipes"><a class="header" href="#sharing-environment-variables-between-recipes">Sharing Environment Variables Between Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="sharing-environment-variables-between-recipes-1"><a href="#sharing-environment-variables-between-recipes-1" class="header">Sharing Environment Variables Between Recipes</a></h1>
+<h3 id="sharing-environment-variables-between-recipes"><a class="header" href="#sharing-environment-variables-between-recipes">Sharing Environment Variables Between Recipes</a></h3>
 <p>Each line of each recipe is executed by a fresh shell, so it is not possible to
 share environment variables between recipes.</p>
 <h4 id="using-python-virtual-environments"><a class="header" href="#using-python-virtual-environments">Using Python Virtual Environments</a></h4>
@@ -2651,7 +2956,9 @@ binaries directly:</p>
 run: venv
   ./foo/bin/python3 main.py
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="working-directory"><a class="header" href="#working-directory">Working Directory</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="working-directory-1"><a href="#working-directory-1" class="header">Working Directory</a></h1>
+<h2 id="working-directory"><a class="header" href="#working-directory">Working Directory</a></h2>
 <p>By default, recipes run with the working directory set to the directory that
 contains the <code>justfile</code>.</p>
 <p>The <code>[no-cd]</code> attribute can be used to make recipes run with the working
@@ -2702,7 +3009,9 @@ $ just foo
 attribute may be an expression<sup>1.51.0</sup> whose value is absolute or
 relative. If it is relative it is interpreted relative to the default working
 directory.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="changing-the-working-directory-in-a-recipe"><a class="header" href="#changing-the-working-directory-in-a-recipe">Changing the Working Directory in a Recipe</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="changing-the-working-directory-in-a-recipe-1"><a href="#changing-the-working-directory-in-a-recipe-1" class="header">Changing the Working Directory in a Recipe</a></h1>
+<h3 id="changing-the-working-directory-in-a-recipe"><a class="header" href="#changing-the-working-directory-in-a-recipe">Changing the Working Directory in a Recipe</a></h3>
 <p>Each recipe line is executed by a new shell, so if you change the working
 directory on one line, it won’t have an effect on later lines:</p>
 <pre><code class="language-just">foo:
@@ -2724,7 +3033,9 @@ run as scripts, so a single shell instance will run the whole thing, and thus a
   cd bar
   pwd
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="disabling-changing-directory"><a class="header" href="#disabling-changing-directory">Disabling Changing Directory</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="disabling-changing-directory-1"><a href="#disabling-changing-directory-1" class="header">Disabling Changing Directory</a></h1>
+<h3 id="disabling-changing-directory"><a class="header" href="#disabling-changing-directory">Disabling Changing Directory</a></h3>
 <p><code>just</code> normally executes recipes with the current directory set to the
 directory that contains the <code>justfile</code>. This can be disabled using the
 <code>[no-cd]</code> attribute<sup>1.9.0</sup>. This can be used to create recipes which
@@ -2741,8 +3052,12 @@ commit file:
 <code>commit</code>.</p>
 <p>Note that this does not affect dotenv file search, or the working directory of
 backtick and <code>shell()</code> invocations.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="organization"><a class="header" href="#organization">Organization</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="imports"><a class="header" href="#imports">Imports</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="organization-1"><a href="#organization-1" class="header">Organization</a></h1>
+<h2 id="organization"><a class="header" href="#organization">Organization</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="imports-1"><a href="#imports-1" class="header">Imports</a></h1>
+<h3 id="imports"><a class="header" href="#imports">Imports</a></h3>
 <p>One <code>justfile</code> can include the contents of another using <code>import</code> statements.</p>
 <p>If you have the following <code>justfile</code>:</p>
 <pre><code class="language-justfile">import 'foo/bar.just'
@@ -2815,7 +3130,28 @@ bar: baz
 <pre><code class="language-just"># baz
 baz:
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="modules"><a class="header" href="#modules">Modules</a></h3>
+<h4 id="glob-imports"><a class="header" href="#glob-imports">Glob Imports</a></h4>
+<p>The <code>glob</code> keyword<sup>1.60.0</sup>, which is currently unstable, may be used to
+import one or more files:</p>
+<pre><code class="language-just">set unstable
+
+import glob 'foo/*.just'
+</code></pre>
+<p>Or with <code>?</code> to import zero or more files:</p>
+<pre><code class="language-just">set unstable
+
+import? glob 'plugins/*.just'
+</code></pre>
+<p>Glob patterns are relative to the directory of the importing file.</p>
+<p><code>*</code> matches zero or more characters, aside from <code>/</code>. A component that begins
+with <code>*</code> does not match path components starting with <code>.</code>. To match files
+starting with <code>.</code>, use <code>.*</code>. A leading <code>~/</code> is expanded.</p>
+<p>Within glob patterns, the only allowed component separator is <code>/</code>, and the
+characters <code>?</code>, <code>[</code>, <code>]</code>, <code>{</code>, <code>}</code>, and <code>\</code>, as well as <code>**</code>, are reserved.</p>
+<p>Glob patterns do not match non-Unicode paths.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="modules-1"><a href="#modules-1" class="header">Modules</a></h1>
+<h3 id="modules"><a class="header" href="#modules">Modules</a></h3>
 <p>A <code>justfile</code> can declare modules using <code>mod</code> statements<sup>1.19.0</sup>.</p>
 <p><code>mod</code> statements were stabilized in <code>just</code><sup>1.31.0</sup>.</p>
 <p>If you have the following <code>justfile</code>:</p>
@@ -2884,7 +3220,9 @@ Available recipes:
 <p>Modules are still missing a lot of features, for example, the ability to refer
 to variables in other modules. See the <a href="https://github.com/casey/just/issues/2252">module improvement tracking
 issue</a> for more information.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="invoking-justfiles-in-other-directories"><a class="header" href="#invoking-justfiles-in-other-directories">Invoking <code>justfile</code>s in Other Directories</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="invoking-justfiles-in-other-directories-1"><a href="#invoking-justfiles-in-other-directories-1" class="header">Invoking justfiles in Other Directories</a></h1>
+<h3 id="invoking-justfiles-in-other-directories"><a class="header" href="#invoking-justfiles-in-other-directories">Invoking <code>justfile</code>s in Other Directories</a></h3>
 <p>If the first argument passed to <code>just</code> contains a <code>/</code>, then the following
 occurs:</p>
 <ol>
@@ -2915,7 +3253,9 @@ example, the following are both equivalent:</p>
 $ (cd foo &amp;&amp; just a b)
 </code></pre>
 <p>And will both invoke recipes <code>a</code> and <code>b</code> in <code>foo/justfile</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="fallback-to-parent-justfiles"><a class="header" href="#fallback-to-parent-justfiles">Fallback to parent <code>justfile</code>s</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="fallback-to-parent-justfiles-1"><a href="#fallback-to-parent-justfiles-1" class="header">Fallback to parent justfiles</a></h1>
+<h3 id="fallback-to-parent-justfiles"><a class="header" href="#fallback-to-parent-justfiles">Fallback to parent <code>justfile</code>s</a></h3>
 <p>If a recipe is not found in a <code>justfile</code> and the <code>fallback</code> setting is set,
 <code>just</code> will look for <code>justfile</code>s in the parent directory and up, until it
 reaches the root directory. <code>just</code> will stop after it reaches a <code>justfile</code> in
@@ -2934,7 +3274,21 @@ Trying ../justfile
 echo bar
 bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="remote-justfiles"><a class="header" href="#remote-justfiles">Remote Justfiles</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="global-fallback-justfile-1"><a href="#global-fallback-justfile-1" class="header">Global Fallback Justfile</a></h1>
+<h3 id="global-fallback-justfile"><a class="header" href="#global-fallback-justfile">Global Fallback Justfile</a></h3>
+<p>A global fallback justfile may be set with <code>--global-fallback-justfile &lt;PATH&gt;</code>,
+or by setting the <code>JUST_GLOBAL_FALLBACK_JUSTFILE</code> environment variable.</p>
+<p>If no justfile is found, or if the search for a fallback does not succeed, the
+global fallback justfile is used instead. The working directory is set to the
+root of the current project, as determined by the presence of a directory like
+<code>.git</code>, or the invocation directory if no such directory is found. The global
+fallback justfile may itself use <code>set fallback</code>.</p>
+<p>The global fallback justfile is ignored when <code>--justfile</code>, <code>--global-justfile</code>,
+or <code>--working-directory</code> is passed.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="remote-justfiles-1"><a href="#remote-justfiles-1" class="header">Remote Justfiles</a></h1>
+<h3 id="remote-justfiles"><a class="header" href="#remote-justfiles">Remote Justfiles</a></h3>
 <p>If you wish to include a <code>mod</code> or <code>import</code> source file in many <code>justfiles</code>
 without needing to duplicate it, you can use an optional <code>mod</code> or <code>import</code>,
 along with a recipe to fetch the module source:</p>
@@ -2945,7 +3299,9 @@ fetch:
 </code></pre>
 <p>Given the above <code>justfile</code>, after running <code>just fetch</code>, the recipes in
 <code>foo.just</code> will be available.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="global-and-user-justfiles"><a class="header" href="#global-and-user-justfiles">Global and User <code>justfile</code>s</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="global-and-user-justfiles-1"><a href="#global-and-user-justfiles-1" class="header">Global and User justfiles</a></h1>
+<h3 id="global-and-user-justfiles"><a class="header" href="#global-and-user-justfiles">Global and User <code>justfile</code>s</a></h3>
 <p>If you want some recipes to be available everywhere, you have a few options.</p>
 <h4 id="global-justfile"><a class="header" href="#global-justfile">Global Justfile</a></h4>
 <p><code>just --global-justfile</code>, or <code>just -g</code> for short, searches the following paths,
@@ -2989,7 +3345,9 @@ you’d prefer to have the recipes in your <code>justfile</code> run in your hom
 instead of the current directory:</p>
 <pre><code class="language-console">alias .j='just --justfile ~/.user.justfile --working-directory ~'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="markdown-justfiles"><a class="header" href="#markdown-justfiles">Markdown <code>justfile</code>s</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="markdown-justfiles-1"><a href="#markdown-justfiles-1" class="header">Markdown justfiles</a></h1>
+<h3 id="markdown-justfiles"><a class="header" href="#markdown-justfiles">Markdown <code>justfile</code>s</a></h3>
 <p>If the argument to <code>--justfile</code> ends in <code>.md</code>, <code>just</code> extracts the contents of
 unindented <code>just</code> fenced code blocks and writes them to a <code>justfile</code> in a
 temporary directory<sup>1.53.0</sup>:</p>
@@ -3006,7 +3364,9 @@ build:
 echo Building…
 Building…
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="just-scripts"><a class="header" href="#just-scripts">Just Scripts</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="just-scripts-1"><a href="#just-scripts-1" class="header">Just Scripts</a></h1>
+<h3 id="just-scripts"><a class="header" href="#just-scripts">Just Scripts</a></h3>
 <p>By adding a shebang line to the top of a <code>justfile</code> and making it executable,
 <code>just</code> can be used as an interpreter for scripts:</p>
 <pre><code class="language-console">$ cat &gt; script &lt;&lt;EOF
@@ -3034,11 +3394,17 @@ pass the <code>-S</code> flag to <code>env</code>:</p>
 default:
   echo foo
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="hiding-justfiles"><a class="header" href="#hiding-justfiles">Hiding <code>justfile</code>s</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="hiding-justfiles-1"><a href="#hiding-justfiles-1" class="header">Hiding justfiles</a></h1>
+<h3 id="hiding-justfiles"><a class="header" href="#hiding-justfiles">Hiding <code>justfile</code>s</a></h3>
 <p><code>just</code> looks for <code>justfile</code>s named <code>justfile</code> and <code>.justfile</code>, which can be
 used to keep a <code>justfile</code> hidden.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="command-line"><a class="header" href="#command-line">Command Line</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="listing-available-recipes"><a class="header" href="#listing-available-recipes">Listing Available Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="command-line-1"><a href="#command-line-1" class="header">Command Line</a></h1>
+<h2 id="command-line"><a class="header" href="#command-line">Command Line</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="listing-available-recipes-1"><a href="#listing-available-recipes-1" class="header">Listing Available Recipes</a></h1>
+<h3 id="listing-available-recipes"><a class="header" href="#listing-available-recipes">Listing Available Recipes</a></h3>
 <p>Recipes can be listed in alphabetical order with <code>just --list</code>:</p>
 <pre><code class="language-console">$ just --list
 Available recipes:
@@ -3047,7 +3413,7 @@ Available recipes:
     deploy
     lint
 </code></pre>
-<p>Recipes in <a href="modules.html">submodules</a> can be listed with <code>just --list PATH</code>, where
+<p>Recipes in <a href="#modules-1">submodules</a> can be listed with <code>just --list PATH</code>, where
 <code>PATH</code> is a space- or <code>::</code>-separated module path:</p>
 <pre><code>$ cat justfile
 mod foo
@@ -3087,9 +3453,8 @@ test build
 </code></pre>
 <p>The setting is per-module, so invoking a module path with <code>default-list</code>
 enabled lists that module’s recipes.</p>
-<p>You can also default to listing recipes this behavior by settting the
-environment variable <code>JUST_DEFAULT_LIST=true</code> or passing
-<code>--default-list</code><sup>1.52.0</sup>.</p>
+<p>You can also default to listing recipes by setting the environment variable
+<code>JUST_DEFAULT_LIST=true</code> or passing <code>--default-list</code><sup>1.52.0</sup>.</p>
 <p>The heading text can be customized with <code>--list-heading</code>:</p>
 <pre><code class="language-console">$ just --list --list-heading $'Cool stuff…\n'
 Cool stuff…
@@ -3109,7 +3474,9 @@ you can suppress the heading line entirely by passing the empty string:</p>
     test
     build
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="invoking-multiple-recipes"><a class="header" href="#invoking-multiple-recipes">Invoking Multiple Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="invoking-multiple-recipes-1"><a href="#invoking-multiple-recipes-1" class="header">Invoking Multiple Recipes</a></h1>
+<h3 id="invoking-multiple-recipes"><a class="header" href="#invoking-multiple-recipes">Invoking Multiple Recipes</a></h3>
 <p>Multiple recipes may be invoked on the command line at once:</p>
 <pre><code class="language-just">build:
   make web
@@ -3137,7 +3504,9 @@ recipe:</p>
 <pre><code class="language-console">$ just --one build serve
 error: Expected 1 command-line recipe invocation but found 2.
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="setting-variables-from-the-command-line"><a class="header" href="#setting-variables-from-the-command-line">Setting Variables from the Command Line</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="setting-variables-from-the-command-line-1"><a href="#setting-variables-from-the-command-line-1" class="header">Setting Variables from the Command Line</a></h1>
+<h3 id="setting-variables-from-the-command-line"><a class="header" href="#setting-variables-from-the-command-line">Setting Variables from the Command Line</a></h3>
 <p>Variables can be overridden from the command line.</p>
 <pre><code class="language-just">os := "linux"
 
@@ -3164,7 +3533,9 @@ build:
 <p>Variables in submodules can be overridden using the <code>::</code>-separated path to the
 variable. A variable named <code>bar</code> in a submodule named <code>foo</code> may be overridden
 with <code>foo::bar=VALUE</code> or <code>--set foo::bar VALUE</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="command-line-options"><a class="header" href="#command-line-options">Command-line Options</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="command-line-options-1"><a href="#command-line-options-1" class="header">Command-line Options</a></h1>
+<h3 id="command-line-options"><a class="header" href="#command-line-options">Command-line Options</a></h3>
 <p><code>just</code> supports a number of useful command-line options for listing, dumping,
 and debugging recipes and variables:</p>
 <pre><code class="language-console">$ just --list
@@ -3195,7 +3566,9 @@ $ just
 options set with environment variables are inherited by recursive invocations
 of <code>just</code>, whereas command-line options set with arguments are not.</p>
 <p>Consult <code>just --help</code> for which options can be set with environment variables.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="selecting-recipes-to-run-with-an-interactive-chooser"><a class="header" href="#selecting-recipes-to-run-with-an-interactive-chooser">Selecting Recipes to Run With an Interactive Chooser</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="selecting-recipes-to-run-with-an-interactive-chooser-1"><a href="#selecting-recipes-to-run-with-an-interactive-chooser-1" class="header">Selecting Recipes to Run With an Interactive Chooser</a></h1>
+<h3 id="selecting-recipes-to-run-with-an-interactive-chooser"><a class="header" href="#selecting-recipes-to-run-with-an-interactive-chooser">Selecting Recipes to Run With an Interactive Chooser</a></h3>
 <p>The <code>--choose</code> subcommand makes <code>just</code> invoke a chooser to select which recipes
 to run. Choosers should read lines containing recipe names from standard input
 and print one or more of those names separated by spaces to standard output.</p>
@@ -3215,7 +3588,9 @@ use this as your default recipe:</p>
 <pre><code class="language-just">default:
   @just --choose
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="requiring-confirmation-for-recipes"><a class="header" href="#requiring-confirmation-for-recipes">Requiring Confirmation for Recipes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="requiring-confirmation-for-recipes-1"><a href="#requiring-confirmation-for-recipes-1" class="header">Requiring Confirmation for Recipes</a></h1>
+<h3 id="requiring-confirmation-for-recipes"><a class="header" href="#requiring-confirmation-for-recipes">Requiring Confirmation for Recipes</a></h3>
 <p><code>just</code> normally executes all recipes unless there is an error. The <code>[confirm]</code>
 attribute<sup>1.17.0</sup> allows recipes to require confirmation in the terminal
 prior to running. This can be overridden by passing <code>--yes</code> to <code>just</code>, which
@@ -3240,7 +3615,9 @@ reference assignments or recipe arguments:</p>
 deploy env:
   echo 'Deploying to {{env}}...'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="timestamps"><a class="header" href="#timestamps">Timestamps</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="timestamps-1"><a href="#timestamps-1" class="header">Timestamps</a></h1>
+<h3 id="timestamps"><a class="header" href="#timestamps">Timestamps</a></h3>
 <p><code>just</code> can print timestamps before each recipe command:</p>
 <pre><code class="language-just">recipe:
   echo one
@@ -3256,11 +3633,11 @@ two
 </code></pre>
 <p>By default, timestamps are formatted as <code>HH:MM:SS</code>. The format can be changed
 with <code>--timestamp-format</code>:</p>
-<pre><code>$ just --timestamp recipe --timestamp-format '%H:%M:%S%.3f %Z'
-[07:32:11:.349 UTC] echo one
+<pre><code>$ just --timestamp recipe --timestamp-format '%H:%M:%S%.3f %z'
+[07:32:11.349 +0000] echo one
 one
-[07:32:11:.350 UTC] sleep 2
-[07:32:13:.352 UTC] echo two
+[07:32:11.350 +0000] sleep 2
+[07:32:13.352 +0000] echo two
 two
 </code></pre>
 <p>The argument to <code>--timestamp-format</code> is a <code>strftime</code>-style format string, see
@@ -3286,7 +3663,9 @@ foo:
 [07:28:46.487] echo hello
 hello
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="signal-handling"><a class="header" href="#signal-handling">Signal Handling</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="signal-handling-1"><a href="#signal-handling-1" class="header">Signal Handling</a></h1>
+<h3 id="signal-handling"><a class="header" href="#signal-handling">Signal Handling</a></h3>
 <p><a href="https://en.wikipedia.org/wiki/Signal_(IPC)">Signals</a> are messages sent to
 running programs to trigger specific behavior. For example, <code>SIGINT</code> is sent to
 all processes in the terminal foreground process group when <code>ctrl-c</code> is pressed.</p>
@@ -3338,7 +3717,9 @@ commands<sup>1.41.0</sup>.</p>
 <h4 id="windows-2"><a class="header" href="#windows-2">Windows</a></h4>
 <p>On Windows, <code>just</code> behaves as if it had received <code>SIGINT</code> when the user types
 <code>ctrl-c</code>. Other signals are unsupported.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shell-completion-scripts"><a class="header" href="#shell-completion-scripts">Shell Completion Scripts</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shell-completion-scripts-1"><a href="#shell-completion-scripts-1" class="header">Shell Completion Scripts</a></h1>
+<h3 id="shell-completion-scripts"><a class="header" href="#shell-completion-scripts">Shell Completion Scripts</a></h3>
 <p>Shell completion scripts for Bash, Elvish, Fish, Nushell, PowerShell, and Zsh
 are available in <a href="https://github.com/casey/just/releases">release archives</a>.</p>
 <p>The <code>just</code> binary can also generate the same completion scripts at runtime
@@ -3346,12 +3727,12 @@ using <code>just --completions SHELL</code>:</p>
 <pre><code class="language-console">$ just --completions bash &gt; just
 </code></pre>
 <h4 id="bash-1"><a class="header" href="#bash-1">Bash</a></h4>
-<p>The recommended approach is to use the <code>bash-completions</code> package to lazy-load
+<p>The recommended approach is to use the <code>bash-completion</code> package to lazy-load
 the completion script:</p>
 <pre><code class="language-bash">mkdir -p ~/.local/share/bash-completion/completions
 just --completions bash &gt; ~/.local/share/bash-completion/completions/just
 </code></pre>
-<p>If <code>bash-completions</code> is not installed, you can source the completion script in
+<p>If <code>bash-completion</code> is not installed, you can source the completion script in
 your <code>.bashrc</code>:</p>
 <pre><code class="language-bash">source &lt;(just --completions bash)
 </code></pre>
@@ -3397,13 +3778,17 @@ just --completions zsh &gt; ~/.zsh/completions/_just
 autoload -U compinit
 compinit
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="man-page"><a class="header" href="#man-page">Man Page</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="man-page-1"><a href="#man-page-1" class="header">Man Page</a></h1>
+<h3 id="man-page"><a class="header" href="#man-page">Man Page</a></h3>
 <p><code>just</code> can print its own man page with <code>just --man</code>. Man pages are written in
 <a href="https://en.wikipedia.org/wiki/Roff_%28software%29"><code>roff</code></a>, a venerable markup
 language and one of the first practical applications of Unix. If you have
 <a href="https://www.gnu.org/software/groff/"><code>groff</code></a> installed you can view the man
 page with <code>just --man | groff -mandoc -Tascii | less</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="formatting-and-dumping-justfiles"><a class="header" href="#formatting-and-dumping-justfiles">Formatting and dumping <code>justfile</code>s</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="formatting-and-dumping-justfiles-1"><a href="#formatting-and-dumping-justfiles-1" class="header">Formatting and dumping justfiles</a></h1>
+<h3 id="formatting-and-dumping-justfiles"><a class="header" href="#formatting-and-dumping-justfiles">Formatting and dumping <code>justfile</code>s</a></h3>
 <p>Each <code>justfile</code> has a canonical formatting with respect to whitespace and
 newlines.</p>
 <p>You can overwrite the current justfile with a canonically-formatted version
@@ -3443,14 +3828,26 @@ formatted correctly, and will exit with 1 and print a diff if it is not.</p>
 </code></pre>
 <p>The <code>--dump</code> command can be used with <code>--dump-format json</code> to print a JSON
 representation of a <code>justfile</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="cached-recipes"><a class="header" href="#cached-recipes">Cached Recipes</a></h2>
+<p>Comments inside delimiters, such as <code>[]</code> and <code>()</code> are ignored.<sup>1.60.0</sup>
+However, they are not preserved by the formatter. To prevent comments from being
+silently dropped, the formatter will return an error if the justfile has
+comments which it cannot preserve.</p>
+<p>Files other than the current justfile can be formatted by passing them as
+arguments to <code>--fmt-files</code><sup>1.60.0</sup>:</p>
+<pre><code class="language-console">$ just --fmt-files foo bar
+wrote justfile to `foo`
+wrote justfile to `bar`
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="cached-recipes-1"><a href="#cached-recipes-1" class="header">Cached Recipes</a></h1>
+<h2 id="cached-recipes"><a class="header" href="#cached-recipes">Cached Recipes</a></h2>
 <p><code>just</code> will skip invocations of recipes with the <code>[cache]</code>
 attribute<sup>1.54.0</sup> if it finds an entry matching the invocation in the
 cache. The <code>[cache]</code> attribute may only be used with script recipes and is
 currently unstable.</p>
-<p>For example, this recipe will be skipped if <code>image.jpg</code> exists and the contents
-of <code>image.png</code> and the output of <code>convert -version</code> haven’t changed since the
-last run:</p>
+<p>For example, this recipe will be skipped if the contents of <code>image.png</code> and
+<code>image.jpg</code> and the output of <code>convert -version</code> haven’t changed since the last
+run:</p>
 <pre><code class="language-just">set unstable
 
 [script]
@@ -3462,20 +3859,25 @@ convert:
 and user-friendly, cached recipes are inherently fragile. It is important to
 understand their limitations before relying on them. Please read this section
 thoroughly, including the friendly admonitions below.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="friendly-admonitions"><a class="header" href="#friendly-admonitions">Friendly Admonitions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="friendly-admonitions-1"><a href="#friendly-admonitions-1" class="header">Friendly Admonitions</a></h1>
+<h3 id="friendly-admonitions"><a class="header" href="#friendly-admonitions">Friendly Admonitions</a></h3>
 <p><code>just</code> will happily skip cached recipes, but it is your responsibility to make
 sure that this is safe, and that the contents of the cache key capture enough
 information about recipe invocations for caching to make sense in the first
 place.</p>
 <p>In particular, there are many details about the context in which a recipe runs
 that are not captured by cache keys.</p>
-<p>These include the time, input files, output files, system binaries, operating
-system version, databases, systems over the network, the DNS, and any of the
-myriad other things which may change the execution of a computer program.</p>
+<p>These include the time, unlisted input and output files, system binaries,
+operating system version, databases, systems over the network, the DNS, and any
+of the myriad other things which may change the execution of a computer
+program.</p>
 <p>Attempting to skip execution based on the type of crude heuristics that <code>just</code>
 employs has a long and sordid history. However, it is an undeniably convenient
 and powerful tool, and it is provided in the hopes that you find it useful.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="implementation"><a class="header" href="#implementation">Implementation</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="implementation-1"><a href="#implementation-1" class="header">Implementation</a></h1>
+<h3 id="implementation"><a class="header" href="#implementation">Implementation</a></h3>
 <p>The cache is a directory named <code>.justcache</code> alongside the <code>justfile</code> and should
 not be committed to version control systems. It contains cache entries named
 <code>HASH.json</code>, where <code>HASH</code> is the BLAKE3 hash of a serialized cache key JSON
@@ -3487,7 +3889,7 @@ object.</p>
 <li><code>executor</code>: script interpreter or shebang</li>
 <li><code>extension</code>: script file extension</li>
 <li><code>extra</code>: user-supplied value</li>
-<li><code>inputs</code>: map of file paths to content hashs</li>
+<li><code>inputs</code>: map of file paths to content hashes</li>
 <li><code>positional</code>: positional arguments</li>
 <li><code>recipe</code>: <code>::</code>-separated module path to invoked recipe</li>
 <li><code>working_directory</code>: current working directory</li>
@@ -3496,23 +3898,30 @@ object.</p>
 <p>Cache key objects for invoked recipes can be printed to standard error with
 <code>just -vv</code>.</p>
 <p>The environment variables included in <code>environment</code> may be controlled with
-<code>[cache(environment = EXPRESSION])</code><sup>1.59.0<sup>.</p>
+<code>[cache(environment = EXPRESSION)]</code><sup>1.59.0</sup>.</p>
 <p>The value of <code>extra</code> may be supplied with <code>[cache(extra = EXPRESSION)]</code>, where
 <code>EXPRESSION</code> is an arbitrary expression evaluated with recipe arguments in
 scope. Changes to the value of <code>extra</code> will cause a cache miss.</p>
 <p>Before <code>just</code> runs a cached recipe, it creates a cache key, hashes it, and
 looks for the corresponding cache entry.</p>
-<p>If the cache entry is non-empty, it skips the invocation.</p>
-<p>If the cache entry does not exist or is empty, it runs the invocation and
-writes <code>{}</code> to the cache entry.</p>
+<p>If the cache entry is non-empty and outputs in the cache entry match their
+current state, it skips the invocation. Otherwise it runs the invocation and
+writes a JSON object with the following keys:</p>
+<ul>
+<li><code>outputs</code>: map of output path to state</li>
+<li><code>recipe</code>: recipe path</li>
+</ul>
 <p>File locks are taken on cache entries, so concurrent execution of cached
 recipes by multiple <code>just</code> processes is safe. If two processes run a recipe
 invocation with the same cache key, the first will take the lock, run the
 recipe, write to the cache entry, and relinquish the lock. The second will
-block until the first relinquishes the lock, see that the entry is non-empty,
-and skip the invocation.</p>
+block until the first relinquishes the lock, see that the entry is non-empty
+and that outputs in the entry match their current state, and skip the
+invocation.</p>
 <p>The cache can be bypassed entirely with the <code>--no-cache</code> flag.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="clearing-the-cache"><a class="header" href="#clearing-the-cache">Clearing the Cache</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="clearing-the-cache-1"><a href="#clearing-the-cache-1" class="header">Clearing the Cache</a></h1>
+<h3 id="clearing-the-cache"><a class="header" href="#clearing-the-cache">Clearing the Cache</a></h3>
 <p>The recipe cache is stored in a directory named <code>.justcache</code> alongside the
 <code>justfile</code>. Deleting it will clear the cache.</p>
 <p>The cache can also be cleared with <code>just --clean</code>, which can selectively clear
@@ -3535,7 +3944,9 @@ just --clean bar bob
 # '::'-separated paths may also be used
 just --clean bar::bob
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="adding-and-removing-environment-variables"><a class="header" href="#adding-and-removing-environment-variables">Adding and Removing Environment Variables</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="adding-and-removing-environment-variables-1"><a href="#adding-and-removing-environment-variables-1" class="header">Adding and Removing Environment Variables</a></h1>
+<h3 id="adding-and-removing-environment-variables"><a class="header" href="#adding-and-removing-environment-variables">Adding and Removing Environment Variables</a></h3>
 <p>By default, environment variables which are exported or unexported in the
 <code>justfile</code> are included in the cache key, and environment variables exported
 outside the <code>justfile</code> and inherited by <code>just</code> are not included.</p>
@@ -3553,7 +3964,9 @@ export foo := 'bar'
 build:
   cc lib.c main.c -o main
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="input-files"><a class="header" href="#input-files">Input Files</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="input-files-1"><a href="#input-files-1" class="header">Input Files</a></h1>
+<h3 id="input-files"><a class="header" href="#input-files">Input Files</a></h3>
 <p>Input files can be provided with <code>[cache(inputs = FILES)]</code>, where <code>FILES</code> is an
 expression that is evaluated with recipe arguments in scope and whose evaluated
 elements are paths. Paths may be absolute or relative to the recipe’s working
@@ -3572,16 +3985,21 @@ set lists
 build:
   cc lib.c main.c -o main
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="output-files"><a class="header" href="#output-files">Output Files</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="output-files-1"><a href="#output-files-1" class="header">Output Files</a></h1>
+<h3 id="output-files"><a class="header" href="#output-files">Output Files</a></h3>
 <p>Output files can be provided with <code>[cache(outputs = FILES)]</code>, where <code>FILES</code> is
 an expression that is evaluated with recipe arguments in scope and whose
 evaluated elements are paths. Paths may be absolute or relative to the recipe’s
 working directory.</p>
-<p>Outputs are not part of the cache key.</p>
-<p>All output files must exist for an invocation to be skipped, and after an
-invocation runs successfully, it is an error if any output file does not exist.</p>
-<p>In this example, <code>build</code> re-runs whenever <code>main</code> is missing, and errors if it
-runs without producing <code>main</code>:</p>
+<p>After an invocation, the current state of outputs is recorded in the
+invocation’s cache entry. This includes whether they are files or directories,
+and for files, the BLAKE3 hash of their contents.</p>
+<p>All outputs must exist and match their recorded state in the cache entry for an
+invocation to be skipped, and after an invocation runs successfully, it is an
+error if any outputs do not exist.</p>
+<p>In this example, <code>build</code> re-runs whenever <code>main</code> is missing or modified, and
+errors if it runs without producing <code>main</code>:</p>
 <pre><code class="language-just">set unstable
 set lists
 
@@ -3594,11 +4012,20 @@ clean:
   rm -f main
 </code></pre>
 <p>This forces <code>build</code> to re-run if <code>main</code> is deleted by <code>clean</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="reference"><a class="header" href="#reference">Reference</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="attributes-1"><a class="header" href="#attributes-1">Attributes</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="reference-1"><a href="#reference-1" class="header">Reference</a></h1>
+<h2 id="reference"><a class="header" href="#reference">Reference</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="attributes-2"><a href="#attributes-2" class="header">Attributes</a></h1>
+<h3 id="attributes-1"><a class="header" href="#attributes-1">Attributes</a></h3>
 <p>Recipes, <code>mod</code> statements, and aliases may be annotated with attributes that
 change their behavior.</p>
-<div class="table-wrapper"><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+</thead>
+<tbody>
 <tr><td><code>[arg(ARG, help="HELP")]</code><sup>1.46.0</sup></td><td>recipe</td><td>Print help string <code>HELP</code> for <code>ARG</code> in usage messages. May be a const expression<sup>1.55.0</sup>.</td></tr>
 <tr><td><code>[arg(ARG, long="LONG")]</code><sup>1.46.0</sup></td><td>recipe</td><td>Require values of argument <code>ARG</code> to be passed as <code>--LONG</code> option. If the parameter is variadic, the option is repeatable<sup>1.55.0master</sup>.</td></tr>
 <tr><td><code>[arg(ARG, max="MAX")]</code><sup>1.56.0</sup></td><td>recipe</td><td>Allow at most <code>MAX</code> values to be passed to argument <code>ARG</code>. Requires <code>multiple</code> or a variadic parameter.</td></tr>
@@ -3606,18 +4033,19 @@ change their behavior.</p>
 <tr><td><code>[arg(ARG, pattern="PATTERN")]</code><sup>1.45.0</sup></td><td>recipe</td><td>Require values of argument <code>ARG</code> to match regular expression <code>PATTERN</code>. May be a const expression<sup>1.55.0</sup>.</td></tr>
 <tr><td><code>[arg(ARG, short="S")]</code><sup>1.46.0</sup></td><td>recipe</td><td>Require values of argument <code>ARG</code> to be passed as short <code>-S</code> option. If the parameter is variadic, the option is repeatable<sup>1.55.0</sup>.</td></tr>
 <tr><td><code>[arg(ARG, value=VALUE)]</code><sup>1.46.0</sup></td><td>recipe</td><td>Makes option <code>ARG</code> a flag which does not take a value.</td></tr>
-<tr><td><code>[cache]</code><sup>1.54.0</sup></td><td>recipe</td><td>Skip recipe invocations when a matching entry exists in the cache. See <a href="cached-recipes.html">cached recipes</a> for details. Currently unstable.</td></tr>
+<tr><td><code>[cache]</code><sup>1.54.0</sup></td><td>recipe</td><td>Skip recipe invocations when a matching entry exists in the cache. See <a href="#cached-recipes-1">cached recipes</a> for details. Currently unstable.</td></tr>
 <tr><td><code>[confirm(PROMPT)]</code><sup>1.23.0</sup></td><td>recipe</td><td>Require confirmation prior to executing recipe with a custom prompt.</td></tr>
 <tr><td><code>[confirm]</code><sup>1.17.0</sup></td><td>recipe</td><td>Require confirmation prior to executing recipe.</td></tr>
 <tr><td><code>[continue(SIGNALS)]</code><sup>1.54.0</sup></td><td>recipe</td><td>Continue execution normally if a command is interrupted by any of <code>SIGNALS</code> and exits successfully. Defaults to <code>SIGINT</code>.</td></tr>
 <tr><td><code>[default]</code><sup>1.43.0</sup></td><td>recipe</td><td>Use recipe as module’s default recipe.</td></tr>
-<tr><td><code>[doc(DOC)]</code><sup>1.27.0</sup></td><td>module, recipe</td><td>Set recipe or module’s <a href="documentation-comments.html">documentation comment</a> to <code>DOC</code>. May be a const expression<sup>1.56.0</sup>.</td></tr>
+<tr><td><code>[doc(DOC)]</code><sup>1.27.0</sup></td><td>module, recipe</td><td>Set recipe or module’s <a href="#documentation-comments-1">documentation comment</a> to <code>DOC</code>. May be a const expression<sup>1.56.0</sup>.</td></tr>
+<tr><td><code>[dotenv(path=PATH)]</code><sup>1.60.0</sup></td><td>recipe</td><td>Load environment variables from the dotenv file at <code>PATH</code>.</td></tr>
 <tr><td><code>[dragonfly]</code><sup>1.47.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on DragonFly BSD.</td></tr>
 <tr><td><code>[env(NAME, VALUE)]</code> <sup>1.47.0</sup></td><td>recipe</td><td>Set environment variable <code>NAME</code> to <code>VALUE</code> for recipe. <code>NAME</code> and <code>VALUE</code> may be expressions<sup>1.51.0</sup>.</td></tr>
 <tr><td><code>[extension(EXT)]</code><sup>1.32.0</sup></td><td>recipe</td><td>Set shebang recipe script’s file extension to <code>EXT</code>. <code>EXT</code> should include a period if one is desired.</td></tr>
 <tr><td><code>[exit-message]</code><sup>1.39.0</sup></td><td>recipe</td><td>Print error message if recipe fails regardless of <code>set no-exit-message</code>.</td></tr>
 <tr><td><code>[freebsd]</code><sup>1.47.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on FreeBSD.</td></tr>
-<tr><td><code>[group(NAME)]</code><sup>1.27.0</sup></td><td>module, recipe</td><td>Put recipe or module in <a href="groups.html">group</a> <code>NAME</code>.</td></tr>
+<tr><td><code>[group(NAME)]</code><sup>1.27.0</sup></td><td>module, recipe</td><td>Put recipe or module in <a href="#groups-1">group</a> <code>NAME</code>.</td></tr>
 <tr><td><code>[android]</code><sup>1.50.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on Android.</td></tr>
 <tr><td><code>[linux]</code><sup>1.8.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on Linux.</td></tr>
 <tr><td><code>[macos]</code><sup>1.8.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on macOS.</td></tr>
@@ -3628,17 +4056,18 @@ change their behavior.</p>
 <tr><td><code>[no-quiet]</code><sup>1.23.0</sup></td><td>recipe</td><td>Override globally quiet recipes and always echo out the recipe.</td></tr>
 <tr><td><code>[openbsd]</code><sup>1.38.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on OpenBSD.</td></tr>
 <tr><td><code>[parallel]</code><sup>1.42.0</sup></td><td>recipe</td><td>Run this recipe’s dependencies in parallel.</td></tr>
-<tr><td><code>[positional-arguments]</code><sup>1.29.0</sup></td><td>recipe</td><td>Turn on <a href="positional-arguments.html">positional arguments</a> for this recipe.</td></tr>
-<tr><td><code>[private]</code><sup>1.10.0</sup></td><td>alias, recipe</td><td>Make recipe, alias, or variable private. See <a href="private-recipes.html">Private Recipes</a>.</td></tr>
-<tr><td><code>[script(COMMAND)]</code><sup>1.32.0</sup></td><td>recipe</td><td>Execute recipe as a script interpreted by <code>COMMAND</code>. See <a href="script-recipes.html">script recipes</a> for more details.</td></tr>
-<tr><td><code>[script]</code><sup>1.33.0</sup></td><td>recipe</td><td>Execute recipe as script. See <a href="script-recipes.html">script recipes</a> for more details.</td></tr>
+<tr><td><code>[positional-arguments]</code><sup>1.29.0</sup></td><td>recipe</td><td>Turn on <a href="#positional-arguments-2">positional arguments</a> for this recipe.</td></tr>
+<tr><td><code>[private]</code><sup>1.10.0</sup></td><td>alias, recipe</td><td>Make recipe, alias, or variable private. See <a href="#private-recipes-1">Private Recipes</a>.</td></tr>
+<tr><td><code>[script(COMMAND)]</code><sup>1.32.0</sup></td><td>recipe</td><td>Execute recipe as a script interpreted by <code>COMMAND</code>. See <a href="#script-recipes-1">script recipes</a> for more details.</td></tr>
+<tr><td><code>[script]</code><sup>1.33.0</sup></td><td>recipe</td><td>Execute recipe as script. See <a href="#script-recipes-1">script recipes</a> for more details.</td></tr>
 <tr><td><code>[shell]</code><sup>1.52.0</sup></td><td>recipe</td><td>Execute recipe as a shell recipe, overriding <code>set default-script</code>.</td></tr>
 <tr><td><code>[timestamp(FORMAT)]</code><sup>1.58.0</sup></td><td>recipe</td><td>Print command timestamps with format <code>FORMAT</code>. <code>FORMAT</code> may be an expression.</td></tr>
 <tr><td><code>[timestamp]</code><sup>1.58.0</sup></td><td>recipe</td><td>Print command timestamps.</td></tr>
 <tr><td><code>[unix]</code><sup>1.8.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on unixes. (Includes macOS).</td></tr>
 <tr><td><code>[windows]</code><sup>1.8.0</sup></td><td>any<sup>1.56.0</sup></td><td>Enable item on Windows.</td></tr>
 <tr><td><code>[working-directory(PATH)]</code><sup>1.38.0</sup></td><td>recipe</td><td>Set recipe working directory. <code>PATH</code> may be an expression<sup>1.51.0</sup> whose value is relative or absolute. If relative, it is interpreted relative to the default working directory.</td></tr>
-</tbody></table>
+</tbody>
+</table>
 </div>
 <p>A recipe can have multiple attributes, either on multiple lines:</p>
 <pre><code class="language-just">[no-cd]
@@ -3655,7 +4084,9 @@ foo:
 <pre><code class="language-just">[group: 'bar']
 foo:
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="settings-1"><a class="header" href="#settings-1">Settings</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="settings-3"><a href="#settings-3" class="header">Settings</a></h1>
+<h3 id="settings-2"><a class="header" href="#settings-2">Settings</a></h3>
 <p>Settings control interpretation and execution. Each setting may be specified at
 most once, anywhere in the <code>justfile</code>.</p>
 <p>For example:</p>
@@ -3666,7 +4097,12 @@ foo:
   ls **/*.txt
 </code></pre>
 <h4 id="table-of-settings"><a class="header" href="#table-of-settings">Table of Settings</a></h4>
-<div class="table-wrapper"><table><thead><tr><th>Name</th><th>Value</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Value</th><th>Default</th><th>Description</th></tr>
+</thead>
+<tbody>
 <tr><td><code>allow-duplicate-recipes</code></td><td>boolean</td><td><code>false</code></td><td>Allow recipes appearing later in a <code>justfile</code> to override earlier recipes with the same name.</td></tr>
 <tr><td><code>allow-duplicate-variables</code></td><td>boolean</td><td><code>false</code></td><td>Allow variables appearing later in a <code>justfile</code> to override earlier variables with the same name.</td></tr>
 <tr><td><code>default-list</code></td><td>boolean</td><td><code>false</code></td><td>List recipes instead of running the default recipe.</td></tr>
@@ -3677,9 +4113,10 @@ foo:
 <tr><td><code>dotenv-override</code></td><td>boolean</td><td><code>false</code></td><td>Override existing environment variables with values from the <code>.env</code> file.</td></tr>
 <tr><td><code>dotenv-path</code></td><td>string</td><td>-</td><td>Load a <code>.env</code> file from a custom path and error if not present. Overrides <code>dotenv-filename</code>.</td></tr>
 <tr><td><code>dotenv-required</code></td><td>boolean</td><td><code>false</code></td><td>Error if a <code>.env</code> file isn’t found.</td></tr>
+<tr><td><code>dry-run</code><sup>1.60.0</sup></td><td>string</td><td><code>"all"</code></td><td>What to skip when invoked with <code>--dry-run</code>. <code>"all"</code> skips recipe bodies, backticks, <code>shell()</code>, and <code>dotenv-command</code>. <code>"recipes"</code> only skips recipe bodies.</td></tr>
 <tr><td><code>export</code></td><td>boolean</td><td><code>false</code></td><td>Export all variables as environment variables.</td></tr>
 <tr><td><code>fallback</code></td><td>boolean</td><td><code>false</code></td><td>Search for <code>justfile</code> in parent directory if the first recipe on the command line is not found.</td></tr>
-<tr><td><code>guards</code><sup>1.47.0</sup></td><td>boolean</td><td><code>false</code></td><td>Enable the <code>?</code> guard sigil on recipe lines. See <a href="sigils.html">sigils</a>.</td></tr>
+<tr><td><code>guards</code><sup>1.47.0</sup></td><td>boolean</td><td><code>false</code></td><td>Enable the <code>?</code> guard sigil on recipe lines. See <a href="#sigils-1">sigils</a>.</td></tr>
 <tr><td><code>ignore-comments</code></td><td>boolean</td><td><code>false</code></td><td>Ignore shell recipe lines beginning with <code>#</code>. Does not apply to script recipes.</td></tr>
 <tr><td><code>indentation</code><sup>1.56.0</sup></td><td>string</td><td>-</td><td>Set recipe body indentation used when formatting with <code>--fmt</code> or <code>--dump</code>.</td></tr>
 <tr><td><code>lazy</code><sup>1.47.0</sup></td><td>boolean</td><td><code>false</code></td><td>Don’t evaluate unused variables.</td></tr>
@@ -3696,7 +4133,8 @@ foo:
 <tr><td><code>windows-powershell</code></td><td>boolean</td><td><code>false</code></td><td>Use PowerShell on Windows as default shell. (Deprecated. Use the <code>[windows]</code> attribute on <code>set shell</code>.)</td></tr>
 <tr><td><code>windows-shell</code></td><td><code>[COMMAND, ARGS…]</code></td><td>-</td><td>Set the command used to invoke recipes and evaluate backticks. (Deprecated. Use the <code>[windows]</code> attribute on <code>set shell</code>.)</td></tr>
 <tr><td><code>working-directory</code><sup>1.33.0</sup></td><td>string</td><td>-</td><td>Set the working directory for recipes and backticks, relative to the default working directory.</td></tr>
-</tbody></table>
+</tbody>
+</table>
 </div>
 <p>Boolean settings can be written as:</p>
 <pre><code class="language-justfile">set NAME
@@ -3709,7 +4147,9 @@ expressions<sup>1.46.0</sup>.</p>
 <p>However, because settings affect the behavior of backticks and many functions,
 those expressions may not contain backticks or function calls, directly or
 transitively via reference.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="functions-1"><a class="header" href="#functions-1">Functions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="functions-2"><a href="#functions-2" class="header">Functions</a></h1>
+<h3 id="functions-1"><a class="header" href="#functions-1">Functions</a></h3>
 <h4 id="system-information"><a class="header" href="#system-information">System Information</a></h4>
 <ul>
 <li><code>arch()</code> — Instruction set architecture. Possible values are: <code>"aarch64"</code>,
@@ -4185,9 +4625,16 @@ do:</p>
   home_directory() / '.config'
 }
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="constants"><a class="header" href="#constants">Constants</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="constants-1"><a href="#constants-1" class="header">Constants</a></h1>
+<h3 id="constants"><a class="header" href="#constants">Constants</a></h3>
 <p>A number of constants are predefined:</p>
-<div class="table-wrapper"><table><thead><tr><th>Name</th><th>Value</th><th>Value on Windows</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Value</th><th>Value on Windows</th></tr>
+</thead>
+<tbody>
 <tr><td><code>HEX</code><sup>1.27.0</sup></td><td><code>"0123456789abcdef"</code></td><td></td></tr>
 <tr><td><code>HEXLOWER</code><sup>1.27.0</sup></td><td><code>"0123456789abcdef"</code></td><td></td></tr>
 <tr><td><code>HEXUPPER</code><sup>1.27.0</sup></td><td><code>"0123456789ABCDEF"</code></td><td></td></tr>
@@ -4217,7 +4664,8 @@ do:</p>
 <tr><td><code>BG_MAGENTA</code><sup>1.37.0</sup></td><td><code>"\e[45m"</code></td><td></td></tr>
 <tr><td><code>BG_CYAN</code><sup>1.37.0</sup></td><td><code>"\e[46m"</code></td><td></td></tr>
 <tr><td><code>BG_WHITE</code><sup>1.37.0</sup></td><td><code>"\e[47m"</code></td><td></td></tr>
-</tbody></table>
+</tbody>
+</table>
 </div>
 <pre><code class="language-just">@foo:
   echo {{HEX}}
@@ -4238,14 +4686,20 @@ by some shells.</p>
 <pre><code class="language-just">@foo:
   echo '{{BOLD + STRIKETHROUGH + CYAN + BG_BLUE}}Hi!{{NORMAL}}'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="changelog"><a class="header" href="#changelog">Changelog</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="changelog-1"><a href="#changelog-1" class="header">Changelog</a></h1>
+<h2 id="changelog"><a class="header" href="#changelog">Changelog</a></h2>
 <p>A changelog for the latest release is available in
 <a href="https://raw.githubusercontent.com/casey/just/master/CHANGELOG.md">CHANGELOG.md</a>.
 Changelogs for previous releases are available on
 <a href="https://github.com/casey/just/releases">the releases page</a>. <code>just --changelog</code>
 can also be used to make a <code>just</code> binary print its changelog.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="miscellanea"><a class="header" href="#miscellanea">Miscellanea</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="re-running-recipes-when-files-change"><a class="header" href="#re-running-recipes-when-files-change">Re-running recipes when files change</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="miscellanea-1"><a href="#miscellanea-1" class="header">Miscellanea</a></h1>
+<h2 id="miscellanea"><a class="header" href="#miscellanea">Miscellanea</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="re-running-recipes-when-files-change-1"><a href="#re-running-recipes-when-files-change-1" class="header">Re-running recipes when files change</a></h1>
+<h3 id="re-running-recipes-when-files-change"><a class="header" href="#re-running-recipes-when-files-change">Re-running recipes when files change</a></h3>
 <p><a href="https://github.com/mattgreen/watchexec"><code>watchexec</code></a> can re-run any command
 when files change.</p>
 <p>To re-run the recipe <code>foo</code> when any file changes:</p>
@@ -4253,23 +4707,33 @@ when files change.</p>
 </code></pre>
 <p>See <code>watchexec --help</code> for more info, including how to specify which files
 should be watched for changes.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shell-alias"><a class="header" href="#shell-alias">Shell Alias</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shell-alias-1"><a href="#shell-alias-1" class="header">Shell Alias</a></h1>
+<h3 id="shell-alias"><a class="header" href="#shell-alias">Shell Alias</a></h3>
 <p>For lightning-fast command running, put <code>alias j=just</code> in your shell’s
 configuration file.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="grammar"><a class="header" href="#grammar">Grammar</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="grammar-1"><a href="#grammar-1" class="header">Grammar</a></h1>
+<h3 id="grammar"><a class="header" href="#grammar">Grammar</a></h3>
 <p>A non-normative grammar of <code>justfile</code>s can be found in
 <a href="https://github.com/casey/just/blob/master/GRAMMAR.md">GRAMMAR.md</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="justsh"><a class="header" href="#justsh">just.sh</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="justsh-1"><a href="#justsh-1" class="header">just.sh</a></h1>
+<h3 id="justsh"><a class="header" href="#justsh">just.sh</a></h3>
 <p>Before <code>just</code> was a fancy Rust program it was a tiny shell script that called
 <code>make</code>. You can find the old version in
 <a href="https://github.com/casey/just/blob/master/contrib/just.sh">contrib/just.sh</a>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="nodejs-packagejson-script-compatibility"><a class="header" href="#nodejs-packagejson-script-compatibility">Node.js <code>package.json</code> Script Compatibility</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nodejs-packagejson-script-compatibility-1"><a href="#nodejs-packagejson-script-compatibility-1" class="header">Node.js package.json Script Compatibility</a></h1>
+<h3 id="nodejs-packagejson-script-compatibility"><a class="header" href="#nodejs-packagejson-script-compatibility">Node.js <code>package.json</code> Script Compatibility</a></h3>
 <p>The following export statement gives <code>just</code> recipes access to local Node module
 binaries, and makes <code>just</code> recipe commands behave more like <code>script</code> entries in
 Node.js <code>package.json</code> files:</p>
 <pre><code class="language-just">export PATH := "./node_modules/.bin:" + env_var('PATH')
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="paths-on-windows"><a class="header" href="#paths-on-windows">Paths on Windows</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="paths-on-windows-1"><a href="#paths-on-windows-1" class="header">Paths on Windows</a></h1>
+<h3 id="paths-on-windows"><a class="header" href="#paths-on-windows">Paths on Windows</a></h3>
 <p>On Windows, all functions that return paths, except <code>invocation_directory()</code>,
 will return <code>\</code>-separated paths. When not using PowerShell or <code>cmd.exe</code>, these
 paths should be quoted to prevent the <code>\</code>s from being interpreted as character
@@ -4296,7 +4760,9 @@ foo_windows := shell('cygpath --windows $1', foo_unix)
 bar_windows := 'C:\hello\world'
 bar_unix := shell('cygpath --unix $1', bar_windows)
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="printing-complex-strings"><a class="header" href="#printing-complex-strings">Printing Complex Strings</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="printing-complex-strings-1"><a href="#printing-complex-strings-1" class="header">Printing Complex Strings</a></h1>
+<h3 id="printing-complex-strings"><a class="header" href="#printing-complex-strings">Printing Complex Strings</a></h3>
 <p><code>echo</code> can be used to print strings, but because it processes escape sequences,
 like <code>\n</code>, and different implementations of <code>echo</code> recognize different escape
 sequences, using <code>printf</code> is often a better choice.</p>
@@ -4320,11 +4786,15 @@ all its various escape sequences and quotes undisturbed:</p>
 bar:
   printf %s "$FOO"
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="skill-for-agents"><a class="header" href="#skill-for-agents">Skill for Agents</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="skill-for-agents-1"><a href="#skill-for-agents-1" class="header">Skill for Agents</a></h1>
+<h3 id="skill-for-agents"><a class="header" href="#skill-for-agents">Skill for Agents</a></h3>
 <p>A skill for agents is available in
 <a href="https://github.com/casey/just/blob/master/skills/just/">skills/just</a> and may
 be installed manually or with <code>npx skills add casey/just --global</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="alternatives-and-prior-art"><a class="header" href="#alternatives-and-prior-art">Alternatives and Prior Art</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="alternatives-and-prior-art-1"><a href="#alternatives-and-prior-art-1" class="header">Alternatives and Prior Art</a></h1>
+<h3 id="alternatives-and-prior-art"><a class="header" href="#alternatives-and-prior-art">Alternatives and Prior Art</a></h3>
 <p>There is no shortage of command runners! Some more or less similar alternatives
 to <code>just</code> include:</p>
 <ul>
@@ -4354,14 +4824,18 @@ written in Rust.</li>
 <li><a href="https://mise.jdx.dev/">mise</a>: A development environment tool manager written
 in Rust supporting tasks in TOML files and standalone scripts.</li>
 </ul>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="metadata"><a class="header" href="#metadata">Metadata</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="metadata-1"><a href="#metadata-1" class="header">Metadata</a></h1>
+<h3 id="metadata"><a class="header" href="#metadata">Metadata</a></h3>
 <p>Metadata in the form of lists of strings may be attached to recipes with the
 <code>[metadata(METADATA)]</code> attribute<sup>1.42.0</sup>:</p>
 <pre><code class="language-just">[metadata("hello", "goodbye")]
 foo:
 </code></pre>
 <p>Metadata can be read using <code>just --dump --dump-format json</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="python-recipes-with-uv"><a class="header" href="#python-recipes-with-uv">Python Recipes with <code>uv</code></a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="python-recipes-with-uv-1"><a href="#python-recipes-with-uv-1" class="header">Python Recipes with uv</a></h1>
+<h3 id="python-recipes-with-uv"><a class="header" href="#python-recipes-with-uv">Python Recipes with <code>uv</code></a></h3>
 <p><a href="https://github.com/astral-sh/uv"><code>uv</code></a> is an excellent cross-platform python
 project manager, written in Rust.</p>
 <p>Using the <code>[script]</code> attribute and <code>script-interpreter</code> setting, <code>just</code> can
@@ -4386,7 +4860,62 @@ goodbye:
   #!/usr/bin/env -S uv run --script
   print("Hello from Python!")
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="activating-environments"><a class="header" href="#activating-environments">Activating Environments</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="integrating-with-mise-1"><a href="#integrating-with-mise-1" class="header">Integrating with mise</a></h1>
+<h3 id="integrating-with-mise"><a class="header" href="#integrating-with-mise">Integrating with <code>mise</code></a></h3>
+<p><a href="https://mise.jdx.dev/"><code>mise</code></a> is a tool for installing development tools,
+managing the environment, and running tasks.</p>
+<p><code>just</code> and <code>mise</code> work well together, with <code>just</code> defining and running tasks
+and <code>mise</code> installing and managing development tools.</p>
+<p>To load the <code>mise</code> environment within <code>just</code>:</p>
+<pre><code class="language-just">set dotenv-command := 'mise env'
+set dotenv-override
+
+test:
+  node --version
+  echo $FOO
+</code></pre>
+<p>The environment is loaded once, when <code>just</code> starts, and is available in all
+recipes. <code>set dotenv-override</code> is required, since <code>mise env</code> returns a value
+for the <code>PATH</code> variable, which is always already set.</p>
+<p><code>mise</code> will interactively prompt and ask if <code>mise.toml</code> should be trusted. In
+non-interactive environments, <code>mise trust</code> should be run first.</p>
+<p><code>mise env</code> does not install missing tools, so run <code>mise install</code> first, or
+install missing tools automatically with:</p>
+<pre><code class="language-just">set dotenv-command := 'mise install -q &amp;&amp; mise env'
+</code></pre>
+<p>Tool versions can be overridden for the entire justfile:</p>
+<pre><code class="language-just">set dotenv-command := 'mise env node@22'
+</code></pre>
+<p>Or for individual recipes:</p>
+<pre><code class="language-just">[script('mise', 'exec', 'node@22', '--', 'node')]
+version:
+  console.log(process.version);
+
+[script('mise', 'exec', 'python@3.13', '--', 'sh', '-eu')]
+test:
+  python -m pytest
+</code></pre>
+<p>Alternatively, <code>set shell</code> can be used to run every line of every shell recipe
+with <code>mise exec</code>:</p>
+<pre><code class="language-just">set shell := ['mise', 'exec', '--', 'sh', '-cu']
+
+test:
+  node --version
+</code></pre>
+<p>And the <code>[env]</code> attribute can be used to override tool versions on a per-recipe
+basis:</p>
+<pre><code class="language-just">set shell := ['mise', 'exec', '--', 'sh', '-cu']
+
+[env('MISE_NODE_VERSION', '22')]
+test:
+  node --version
+</code></pre>
+<p>Note that <code>mise exec</code> takes longer to run than <code>sh</code>, so <code>set shell</code> may make
+shell recipes with many commands noticeably slower.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="activating-environments-1"><a href="#activating-environments-1" class="header">Activating Environments</a></h1>
+<h3 id="activating-environments"><a class="header" href="#activating-environments">Activating Environments</a></h3>
 <p>Some tools require an activation step, such as Python virtual environments:</p>
 <pre><code class="language-sh">. .venv/bin/activate
 </code></pre>
@@ -4411,7 +4940,9 @@ run:
 </code></pre>
 <p>This workaround doesn’t work with shell recipes, which spawn a new shell for
 each command.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="contributing"><a class="header" href="#contributing">Contributing</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="contributing-1"><a href="#contributing-1" class="header">Contributing</a></h1>
+<h2 id="contributing"><a class="header" href="#contributing">Contributing</a></h2>
 <blockquote>
 <p>[!NOTE]
 <code>just</code> is not currently accepting pull requests. The contributing section is
@@ -4422,7 +4953,9 @@ permissive
 <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt">CC0</a> public
 domain dedication and fallback license, so your changes must also be released
 under this license.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="getting-started"><a class="header" href="#getting-started">Getting Started</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="getting-started-1"><a href="#getting-started-1" class="header">Getting Started</a></h1>
+<h3 id="getting-started"><a class="header" href="#getting-started">Getting Started</a></h3>
 <p><code>just</code> is written in Rust. Use
 <a href="https://www.rust-lang.org/tools/install">rustup</a> to install a Rust toolchain.</p>
 <p><code>just</code> is extensively tested. All new features must be covered by unit or
@@ -4450,7 +4983,9 @@ cases. These are covered by faster, more concise unit tests that call
 <p>Integration tests use the <code>Test</code> struct, a builder which allows for easily
 invoking <code>just</code> with a given <code>justfile</code>, arguments, and environment variables,
 and checking the program’s stdout, stderr, and exit code.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="contribution-workflow"><a class="header" href="#contribution-workflow">Contribution Workflow</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="contribution-workflow-1"><a href="#contribution-workflow-1" class="header">Contribution Workflow</a></h1>
+<h3 id="contribution-workflow"><a class="header" href="#contribution-workflow">Contribution Workflow</a></h3>
 <ol>
 <li>
 <p>Make sure the feature is wanted. There should be an open issue about the
@@ -4467,10 +5002,12 @@ implementations or syntaxes, make sure to nail down the details in the
 issue.</p>
 </li>
 <li>
-<p>Clone <code>just</code> and start hacking. The best workflow is to have the code you’re
-working on in an editor alongside a job that re-runs tests whenever a file
-changes. You can run such a job by installing
-<a href="https://github.com/watchexec/cargo-watch">cargo-watch</a> with <code>cargo install cargo-watch</code> and running <code>just watch test</code>.</p>
+<p>Clone <code>just</code> and start hacking. Note that the recipes in <code>just</code>’s own
+justfile require <a href="https://github.com/cargo-limit/cargo-limit">cargo-limit</a>.
+The best workflow is to have the code you’re working on in an editor
+alongside a job that re-runs tests whenever a file changes. You can run such
+a job by installing <a href="https://github.com/watchexec/cargo-watch">cargo-watch</a>
+with <code>cargo install cargo-watch</code> and running <code>just watch test</code>.</p>
 </li>
 <li>
 <p>Add a failing test for your feature. Most of the time this will be an
@@ -4487,7 +5024,7 @@ statement importing that file in
 <li>
 <p>Run <code>just ci</code> to make sure that all tests, lints, and checks pass. Requires
 <a href="https://github.com/rust-lang/mdBook">mdBook</a> and
-<a href="https://github.com/Michael-F-Bryan/mdbook-linkcheck">mdbook-linkcheck</a>.</p>
+<a href="https://github.com/marxin/mdbook-linkcheck2">mdbook-linkcheck2</a>.</p>
 </li>
 <li>
 <p>Open a PR with the new code that is editable by maintainers. PRs often
@@ -4503,7 +5040,9 @@ be summarily closed if it is not editable by maintainers.</p>
 </li>
 </ol>
 <p>Feel free to open a draft PR at any time for discussion and feedback.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="hints"><a class="header" href="#hints">Hints</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="hints-1"><a href="#hints-1" class="header">Hints</a></h1>
+<h3 id="hints"><a class="header" href="#hints">Hints</a></h3>
 <p>Here are some hints to get you started with specific kinds of new features,
 which you can use in addition to the contribution workflow above.</p>
 <h4 id="adding-a-new-attribute"><a class="header" href="#adding-a-new-attribute">Adding a New Attribute</a></h4>
@@ -4524,17 +5063,23 @@ enum.</p>
 <p>Run <code>just ci</code> to make sure that all tests pass.</p>
 </li>
 </ol>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="janus"><a class="header" href="#janus">Janus</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="janus-1"><a href="#janus-1" class="header">Janus</a></h1>
+<h3 id="janus"><a class="header" href="#janus">Janus</a></h3>
 <p><a href="https://github.com/casey/janus">Janus</a> is a tool for checking whether a change
 to <code>just</code> breaks or changes the interpretation of existing <code>justfile</code>s. It
 collects and analyzes public <code>justfile</code>s on GitHub.</p>
 <p>Before merging a particularly large or gruesome change, Janus should be run to
 make sure that nothing breaks. Don’t worry about running Janus yourself, Casey
 will happily run it for you on changes that need it.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="minimum-supported-rust-version"><a class="header" href="#minimum-supported-rust-version">Minimum Supported Rust Version</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="minimum-supported-rust-version-1"><a href="#minimum-supported-rust-version-1" class="header">Minimum Supported Rust Version</a></h1>
+<h3 id="minimum-supported-rust-version"><a class="header" href="#minimum-supported-rust-version">Minimum Supported Rust Version</a></h3>
 <p>The minimum supported Rust version, or MSRV, is current stable Rust. It may
 build on older versions of Rust, but this is not guaranteed.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="new-releases"><a class="header" href="#new-releases">New Releases</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="new-releases-1"><a href="#new-releases-1" class="header">New Releases</a></h1>
+<h3 id="new-releases"><a class="header" href="#new-releases">New Releases</a></h3>
 <p>New releases of <code>just</code> are made frequently so that users quickly get access to
 new features.</p>
 <p>Release commit messages use the following template:</p>
@@ -4546,8 +5091,12 @@ new features.</p>
 - Update dependencies
 - Update version references in readme
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="frequently-asked-questions"><a class="header" href="#frequently-asked-questions">Frequently Asked Questions</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="what-are-the-idiosyncrasies-of-make-that-just-avoids"><a class="header" href="#what-are-the-idiosyncrasies-of-make-that-just-avoids">What are the idiosyncrasies of Make that Just avoids?</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="frequently-asked-questions-1"><a href="#frequently-asked-questions-1" class="header">Frequently Asked Questions</a></h1>
+<h2 id="frequently-asked-questions"><a class="header" href="#frequently-asked-questions">Frequently Asked Questions</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="what-are-the-idiosyncrasies-of-make-that-just-avoids-1"><a href="#what-are-the-idiosyncrasies-of-make-that-just-avoids-1" class="header">What are the idiosyncrasies of Make that Just avoids?</a></h1>
+<h3 id="what-are-the-idiosyncrasies-of-make-that-just-avoids"><a class="header" href="#what-are-the-idiosyncrasies-of-make-that-just-avoids">What are the idiosyncrasies of Make that Just avoids?</a></h3>
 <p><code>make</code> has some behaviors which are confusing, complicated, or make it
 unsuitable for use as a general command runner.</p>
 <p>One example is that under some circumstances, <code>make</code> won’t actually run the
@@ -4575,7 +5124,9 @@ recipes are treated as if they were phony.</p>
 and <code>:=</code> in assignments, the confusing error messages that are produced if you
 mess up your makefile, needing <code>$$</code> to use environment variables in recipes,
 and incompatibilities between different flavors of <code>make</code>.</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="whats-the-relationship-between-just-and-cargo-build-scripts"><a class="header" href="#whats-the-relationship-between-just-and-cargo-build-scripts">What’s the relationship between Just and Cargo build scripts?</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="whats-the-relationship-between-just-and-cargo-build-scripts-1"><a href="#whats-the-relationship-between-just-and-cargo-build-scripts-1" class="header">What’s the relationship between Just and Cargo build scripts?</a></h1>
+<h3 id="whats-the-relationship-between-just-and-cargo-build-scripts"><a class="header" href="#whats-the-relationship-between-just-and-cargo-build-scripts">What’s the relationship between Just and Cargo build scripts?</a></h3>
 <p><a href="http://doc.crates.io/build-script.html"><code>cargo</code> build scripts</a> have a pretty
 specific use, which is to control how <code>cargo</code> builds your Rust project. This
 might include adding flags to <code>rustc</code> invocations, building an external
@@ -4586,7 +5137,9 @@ configurations, linting your code, pushing build artifacts to a server,
 removing temporary files, and the like.</p>
 <p>Also, although <code>just</code> is written in Rust, it can be used regardless of the
 language or build system your project uses.</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="further-ramblings"><a class="header" href="#further-ramblings">Further Ramblings</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="further-ramblings-1"><a href="#further-ramblings-1" class="header">Further Ramblings</a></h1>
+<h2 id="further-ramblings"><a class="header" href="#further-ramblings">Further Ramblings</a></h2>
 <p>I personally find it very useful to write a <code>justfile</code> for almost every
 project, big or small.</p>
 <p>On a big project with multiple contributors, it’s very useful to have a file
@@ -4641,7 +5194,7 @@ or some of the
 <p>I hope you enjoy using <code>just</code> and find great success and satisfaction in all
 your computational endeavors!</p>
 <p>😸</p>
-<p><a href="further-ramblings.html#just">🔼 Back to the top!</a></p>
+<p><a href="#just">🔼 Back to the top!</a></p>
 
                     </main>
 
@@ -4660,6 +5213,11 @@ your computational endeavors!</p>
 
         </div>
 
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
 
 
@@ -4668,13 +5226,13 @@ your computational endeavors!</p>
         </script>
 
 
-        <script src="elasticlunr.min.js"></script>
-        <script src="mark.min.js"></script>
-        <script src="searcher.js"></script>
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
-        <script src="clipboard.min.js"></script>
-        <script src="highlight.js"></script>
-        <script src="book.js"></script>
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

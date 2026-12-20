@@ -13,21 +13,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon.svg">
-        <link rel="shortcut icon" href="favicon.png">
-        <link rel="stylesheet" href="css/variables.css">
-        <link rel="stylesheet" href="css/general.css">
-        <link rel="stylesheet" href="css/chrome.css">
-        <link rel="stylesheet" href="css/print.css" media="print">
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
-        <link rel="stylesheet" href="fonts/fonts.css">
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
 
@@ -37,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            window.path_to_searchindex_js = "searchindex-d4f73635.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc.js"></script>
+        <script src="toc-9a656b5d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -54,7 +53,7 @@
             </div>
         </div>
     </div>
-    <div id="body-container">
+    <div id="mdbook-body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
@@ -83,12 +82,12 @@
             html.classList.add("js");
         </script>
 
-        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
             let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
@@ -103,39 +102,39 @@
             }
         </script>
 
-        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
             <!-- populated by js -->
             <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
             <noscript>
                 <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
             </noscript>
-            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
                 <div class="sidebar-resize-indicator"></div>
             </div>
         </nav>
 
-        <div id="page-wrapper" class="page-wrapper">
+        <div id="mdbook-page-wrapper" class="page-wrapper">
 
             <div class="page">
-                <div id="menu-bar-hover-placeholder"></div>
-                <div id="menu-bar" class="menu-bar sticky">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
-                            <i class="fa fa-bars"></i>
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
                         </label>
-                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
-                            <i class="fa fa-paint-brush"></i>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
                         </button>
-                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
-                            <i class="fa fa-search"></i>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
                         </button>
                     </div>
 
@@ -143,43 +142,45 @@
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
-                            <i id="print-button" class="fa fa-print"></i>
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
                         <a href="https://github.com/casey/just" title="Git repository" aria-label="Git repository">
-                            <i id="git-repository-button" class="fa fa-github"></i>
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
                         </a>
 
                     </div>
                 </div>
 
-                <div id="search-wrapper" class="hidden">
-                    <form id="searchbar-outer" class="searchbar-outer">
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
                         <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
                             <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
                             </div>
                         </div>
                     </form>
-                    <div id="searchresults-outer" class="searchresults-outer hidden">
-                        <div id="searchresults-header" class="searchresults-header"></div>
-                        <ul id="searchresults">
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
                         </ul>
                     </div>
                 </div>
 
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
-                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
-                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
-                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
                     });
                 </script>
 
-                <div id="content" class="content">
+                <div id="mdbook-content" class="content">
                     <main>
-                        <h1 align="center"><code>just</code></h1>
+                        <h1 id="说明"><a href="#说明" class="header">说明</a></h1>
+<h1 align="center"><code>just</code></h1>
+
 <div align="center">
   <a href="https://crates.io/crates/just">
     <img src="https://img.shields.io/crates/v/just.svg" alt="crates.io version">
@@ -197,11 +198,12 @@
     <img src="https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg" alt="say thanks">
   </a>
 </div>
+
 <br>
 <p><code>just</code> 为您提供一种保存和运行项目特有命令的便捷方式。</p>
 <p>本指南同时也可以以 <a href="https://just.systems/man/zh/">书</a> 的形式提供在线阅读。</p>
 <p>命令，在此也称为配方，存储在一个名为 <code>justfile</code> 的文件中，其语法受 <code>make</code> 启发：</p>
-<p><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot" /></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/casey/just/master/etc/screenshot.png" alt="screenshot"></span></label></p>
 <p>然后你可以用 <code>just RECIPE</code> 运行它们：</p>
 <pre><code class="language-sh">$ just test-all
 cc *.c -o main
@@ -211,31 +213,31 @@ Yay, all your tests passed!
 <p><code>just</code> 有很多很棒的特性，而且相比 <code>make</code> 有很多改进：</p>
 <ul>
 <li>
-<p><code>just</code> 是一个命令运行器，而不是一个构建系统，所以它避免了许多 <a href="just-%E9%81%BF%E5%85%8D%E4%BA%86-make-%E7%9A%84%E5%93%AA%E4%BA%9B%E7%89%B9%E5%BC%82%E6%80%A7.html"><code>make</code> 的复杂性和特异性</a>。不需要 <code>.PHONY</code> 配方!</p>
+<p><code>just</code> 是一个命令运行器，而不是一个构建系统，所以它避免了许多 <a href="#just-避免了-make-的哪些特异性-1"><code>make</code> 的复杂性和特异性</a>。不需要 <code>.PHONY</code> 配方!</p>
 </li>
 <li>
-<p>支持 Linux、MacOS 和 Windows，而且无需额外的依赖。(尽管如果你的系统没有 <code>sh</code>，你需要 <a href="%E8%AE%BE%E7%BD%AE.html#shell">选择一个不同的 Shell</a>)。</p>
+<p>支持 Linux、MacOS 和 Windows，而且无需额外的依赖。(尽管如果你的系统没有 <code>sh</code>，你需要 <a href="#shell">选择一个不同的 Shell</a>)。</p>
 </li>
 <li>
 <p>错误具体且富有参考价值，语法错误将会与产生它们的上下文一起被报告。</p>
 </li>
 <li>
-<p>配方可以接受 <a href="%E9%85%8D%E6%96%B9%E5%8F%82%E6%95%B0.html">命令行参数</a>。</p>
+<p>配方可以接受 <a href="#配方参数-1">命令行参数</a>。</p>
 </li>
 <li>
 <p>错误会尽可能被静态地解决。未知的配方和循环依赖关系会在运行之前被报告。</p>
 </li>
 <li>
-<p><code>just</code> 可以 <a href="%E8%AE%BE%E7%BD%AE.html#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E5%8A%A0%E8%BD%BD">加载<code>.env</code>文件</a>，简化环境变量注入。</p>
+<p><code>just</code> 可以 <a href="#环境变量加载">加载<code>.env</code>文件</a>，简化环境变量注入。</p>
 </li>
 <li>
-<p>配方可以在 <a href="%E5%88%97%E5%87%BA%E5%8F%AF%E7%94%A8%E7%9A%84%E9%85%8D%E6%96%B9.html">命令行中列出</a>。</p>
+<p>配方可以在 <a href="#列出可用的配方-1">命令行中列出</a>。</p>
 </li>
 <li>
-<p>命令行自动补全脚本 <a href="shell-%E8%87%AA%E5%8A%A8%E8%A1%A5%E5%85%A8%E8%84%9A%E6%9C%AC.html">支持大多数流行的 Shell</a>。</p>
+<p>命令行自动补全脚本 <a href="#shell-自动补全脚本-1">支持大多数流行的 Shell</a>。</p>
 </li>
 <li>
-<p>配方可以用 <a href="%E7%94%A8%E5%85%B6%E4%BB%96%E8%AF%AD%E8%A8%80%E4%B9%A6%E5%86%99%E9%85%8D%E6%96%B9.html">任意语言</a> 编写，如 Python 或 NodeJS。</p>
+<p>配方可以用 <a href="#用其他语言书写配方-1">任意语言</a> 编写，如 Python 或 NodeJS。</p>
 </li>
 <li>
 <p><code>just</code> 可以从任何子目录中调用，而不仅仅是包含 <code>justfile</code> 的目录。</p>
@@ -245,8 +247,12 @@ Yay, all your tests passed!
 </li>
 </ul>
 <p>如果你在使用 <code>just</code> 方面需要帮助，请随时创建一个 Issue 或在 <a href="https://discord.gg/ezYScXR">Discord</a> 上与我联系。我们随时欢迎功能请求和错误报告！</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="安装"><a class="header" href="#安装">安装</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="预备知识"><a class="header" href="#预备知识">预备知识</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="安装-1"><a href="#安装-1" class="header">安装</a></h1>
+<h2 id="安装"><a class="header" href="#安装">安装</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="预备知识-1"><a href="#预备知识-1" class="header">预备知识</a></h1>
+<h3 id="预备知识"><a class="header" href="#预备知识">预备知识</a></h3>
 <p><code>just</code> 应该可以在任何有合适的 <code>sh</code> 的系统上运行，包括 Linux、MacOS 和 BSD。</p>
 <p>在 Windows 上，<code>just</code> 可以使用 <a href="https://git-scm.com">Git for Windows</a>、<a href="https://desktop.github.com">GitHub Desktop</a> 或 <a href="http://www.cygwin.com">Cygwin</a> 所提供的 <code>sh</code>。</p>
 <p>如果你不愿意安装 <code>sh</code>，也可以使用 <code>shell</code> 设置来指定你要使用的 Shell。</p>
@@ -266,90 +272,122 @@ list:
 </code></pre>
 <p>你也可以使用命令行参数来设置 Shell。例如，若要使用 PowerShell 也可以用 <code>--shell powershell.exe --shell-arg -c</code> 启动<code>just</code>。</p>
 <p>(PowerShell 默认安装在 Windows 7 SP1 和 Windows Server 2008 R2 S1 及更高版本上，而 <code>cmd.exe</code> 相当麻烦，所以 PowerShell 被推荐给大多数 Windows 用户)</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="安装包"><a class="header" href="#安装包">安装包</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="安装包-1"><a href="#安装包-1" class="header">安装包</a></h1>
+<h3 id="安装包"><a class="header" href="#安装包">安装包</a></h3>
 <table>
-  <thead>
-    <tr>
+  
+<thead>
+    
+<tr>
       <th>操作系统</th>
       <th>包管理器</th>
       <th>安装包</th>
       <th>命令</th>
     </tr>
+
   </thead>
-  <tbody>
-  <tr>
+
+  
+<tbody>
+  
+<tr>
     <td><a href="https://forge.rust-lang.org/release/platform-support.html">Various</a></td>
     <td><a href="https://www.rust-lang.org">Cargo</a></td>
     <td><a href="https://crates.io/crates/just">just</a></td>
     <td><code>cargo install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://en.wikipedia.org/wiki/Microsoft_Windows">Microsoft Windows</a></td>
     <td><a href="https://scoop.sh">Scoop</a></td>
     <td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/just.json">just</a></td>
     <td><code>scoop install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://docs.brew.sh/Installation">Various</a></td>
     <td><a href="https://brew.sh">Homebrew</a></td>
     <td><a href="https://formulae.brew.sh/formula/just">just</a></td>
     <td><code>brew install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://en.wikipedia.org/wiki/MacOS">macOS</a></td>
     <td><a href="https://www.macports.org">MacPorts</a></td>
     <td><a href="https://ports.macports.org/port/just/summary">just</a></td>
     <td><code>port install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://www.archlinux.org">Arch Linux</a></td>
     <td><a href="https://wiki.archlinux.org/title/Pacman">pacman</a></td>
     <td><a href="https://archlinux.org/packages/community/x86_64/just/">just</a></td>
     <td><code>pacman -S just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://nixos.org/download.html#download-nix">Various</a></td>
     <td><a href="https://nixos.org/nix/">Nix</a></td>
     <td><a href="https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix">just</a></td>
     <td><code>nix-env -iA nixpkgs.just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://nixos.org/nixos/">NixOS</a></td>
     <td><a href="https://nixos.org/nix/">Nix</a></td>
     <td><a href="https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ju/just/package.nix">just</a></td>
     <td><code>nix-env -iA nixos.just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://getsol.us">Solus</a></td>
     <td><a href="https://getsol.us/articles/package-management/basics/en">eopkg</a></td>
     <td><a href="https://dev.getsol.us/source/just/">just</a></td>
     <td><code>eopkg install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://voidlinux.org">Void Linux</a></td>
     <td><a href="https://wiki.voidlinux.org/XBPS">XBPS</a></td>
     <td><a href="https://github.com/void-linux/void-packages/blob/master/srcpkgs/just/template">just</a></td>
     <td><code>xbps-install -S just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://www.freebsd.org">FreeBSD</a></td>
     <td><a href="https://www.freebsd.org/doc/handbook/pkgng-intro.html">pkg</a></td>
     <td><a href="https://www.freshports.org/deskutils/just/">just</a></td>
     <td><code>pkg install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://alpinelinux.org">Alpine Linux</a></td>
     <td><a href="https://wiki.alpinelinux.org/wiki/Alpine_Linux_package_management">apk-tools</a></td>
     <td><a href="https://pkgs.alpinelinux.org/package/edge/community/x86_64/just">just</a></td>
     <td><code>apk add just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://getfedora.org">Fedora Linux</a></td>
     <td><a href="https://dnf.readthedocs.io/en/latest/">DNF</a></td>
     <td><a href="https://src.fedoraproject.org/rpms/rust-just">just</a></td>
     <td><code>dnf install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://www.gentoo.org">Gentoo Linux</a></td>
     <td><a href="https://wiki.gentoo.org/wiki/Portage">Portage</a></td>
     <td><a href="https://github.com/gentoo-mirror/guru/tree/master/sys-devel/just">guru/sys-devel/just</a></td>
@@ -359,25 +397,33 @@ list:
       <code>emerge sys-devel/just</code>
     </td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://docs.conda.io/en/latest/miniconda.html#system-requirements">Various</a></td>
     <td><a href="https://docs.conda.io/projects/conda/en/latest/index.html">Conda</a></td>
     <td><a href="https://anaconda.org/conda-forge/just">just</a></td>
     <td><code>conda install -c conda-forge just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://en.wikipedia.org/wiki/Microsoft_Windows">Microsoft Windows</a></td>
     <td><a href="https://chocolatey.org">Chocolatey</a></td>
     <td><a href="https://github.com/michidk/just-choco">just</a></td>
     <td><code>choco install just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://snapcraft.io/docs/installing-snapd">Various</a></td>
     <td><a href="https://snapcraft.io">Snap</a></td>
     <td><a href="https://snapcraft.io/just">just</a></td>
     <td><code>snap install --edge --classic just</code></td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://github.com/casey/just/releases">Various</a></td>
     <td><a href="https://asdf-vm.com">asdf</a></td>
     <td><a href="https://github.com/olofvndrhr/asdf-just">just</a></td>
@@ -386,7 +432,9 @@ list:
       <code>asdf install just &lt;version&gt;</code>
     </td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://packaging.python.org/tutorials/installing-packages">Various</a></td>
     <td><a href="https://pypi.org">PyPI</a></td>
     <td><a href="https://pypi.org/project/rust-just">rust-just</a></td>
@@ -394,7 +442,9 @@ list:
       <code>pipx install rust-just</code><br>
     </td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://docs.npmjs.com/packages-and-modules/getting-packages-from-the-registry">Various</a></td>
     <td><a href="https://www.npmjs.com">npm</a></td>
     <td><a href="https://www.npmjs.com/package/rust-just">rust-just</a></td>
@@ -402,7 +452,9 @@ list:
       <code>npm install -g rust-just</code><br>
     </td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://debian.org">Debian</a> and <a href="https://ubuntu.com">Ubuntu</a> derivatives</td>
     <td><a href="https://mpr.makedeb.org">MPR</a></td>
     <td><a href="https://mpr.makedeb.org/packages/just">just</a></td>
@@ -412,7 +464,9 @@ list:
       <code>makedeb -si</code>
     </td>
   </tr>
-  <tr>
+
+  
+<tr>
     <td><a href="https://debian.org">Debian</a> and <a href="https://ubuntu.com">Ubuntu</a> derivatives</td>
     <td><a href="https://docs.makedeb.org/prebuilt-mpr">Prebuilt-MPR</a></td>
     <td><a href="https://mpr.makedeb.org/packages/just">just</a></td>
@@ -421,10 +475,15 @@ list:
       <code>sudo apt install just</code>
     </td>
   </tr>
+
   </tbody>
+
 </table>
-<p><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="package version table" /></p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="预制二进制文件"><a class="header" href="#预制二进制文件">预制二进制文件</a></h3>
+
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="package version table"><span class="img-wrapper"><img src="https://repology.org/badge/vertical-allrepos/just.svg" alt="package version table"></span></label></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="预制二进制文件-1"><a href="#预制二进制文件-1" class="header">预制二进制文件</a></h1>
+<h3 id="预制二进制文件"><a class="header" href="#预制二进制文件">预制二进制文件</a></h3>
 <p>Linux、MacOS 和 Windows 的预制二进制文件可以在 <a href="https://github.com/casey/just/releases">发布页</a> 上找到。</p>
 <p>你也可以在 Linux、MacOS 或 Windows 上使用下面的命令来下载最新的版本，只需将 <code>DEST</code> 替换为你想安装 <code>just</code> 的目录即可：</p>
 <pre><code class="language-sh">curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to DEST
@@ -443,7 +502,9 @@ export PATH="$PATH:$HOME/bin"
 # 现在 just 应该就可以执行了
 just --help
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="github-actions"><a class="header" href="#github-actions">GitHub Actions</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="github-actions-1"><a href="#github-actions-1" class="header">GitHub Actions</a></h1>
+<h3 id="github-actions"><a class="header" href="#github-actions">GitHub Actions</a></h3>
 <p>使用 <a href="https://github.com/extractions/setup-just">extractions/setup-just</a>:</p>
 <pre><code class="language-yaml">- uses: extractions/setup-just@v1
   with:
@@ -452,21 +513,31 @@ just --help
 <p>使用 <a href="https://github.com/taiki-e/install-action">taiki-e/install-action</a>:</p>
 <pre><code class="language-yaml">- uses: taiki-e/install-action@just
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="发布-rss-订阅"><a class="header" href="#发布-rss-订阅">发布 RSS 订阅</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="发布-rss-订阅-1"><a href="#发布-rss-订阅-1" class="header">发布 RSS 订阅</a></h1>
+<h3 id="发布-rss-订阅"><a class="header" href="#发布-rss-订阅">发布 RSS 订阅</a></h3>
 <p><code>just</code> 的发布 <a href="https://en.wikipedia.org/wiki/RSS">RSS 订阅</a> 可以在 <a href="https://github.com/casey/just/releases.atom">这里</a> 找到。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="nodejs-安装"><a class="header" href="#nodejs-安装">Node.js 安装</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nodejs-安装-1"><a href="#nodejs-安装-1" class="header">Node.js 安装</a></h1>
+<h3 id="nodejs-安装"><a class="header" href="#nodejs-安装">Node.js 安装</a></h3>
 <p><a href="https://npmjs.com/package/just-install">just-install</a> 可用于在 Node.js 应用程序中自动安装 <code>just</code>。</p>
 <p><code>just</code> 是一个很赞的比 npm 脚本更强大的替代品。如果你想在 Node.js 应用程序的依赖中包含 <code>just</code>，可以通过 <code>just-install</code>，它将在本机安装一个针对特定平台的二进制文件作为 <code>npm install</code> 安装结果的一部分。这样就不需要每个开发者使用上述提到的步骤独立安装 <code>just</code>。安装后，<code>just</code> 命令将在 npm 脚本或 npx 中工作。这对那些想让项目的设置过程尽可能简单的团队来说是很有用的。</p>
 <p>想了解更多信息, 请查看 <a href="https://github.com/brombal/just-install#readme">just-install 说明文件</a>。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="向后兼容性"><a class="header" href="#向后兼容性">向后兼容性</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="向后兼容性-1"><a href="#向后兼容性-1" class="header">向后兼容性</a></h1>
+<h2 id="向后兼容性"><a class="header" href="#向后兼容性">向后兼容性</a></h2>
 <p>随着 1.0 版本的发布，<code>just</code> 突出对向后兼容性和稳定性的强烈承诺。</p>
 <p>未来的版本将不会引入向后不兼容的变化，不会使现有的 <code>justfile</code> 停止工作，或破坏命令行界面的正常调用。</p>
 <p>然而，这并不排除修复全面的错误，即使这样做可能会破坏依赖其行为的 <code>justfiles</code>。</p>
 <p>永远不会有一个 <code>just</code> 2.0。任何理想的向后兼容的变化都是在每个 <code>justfile</code> 的基础上选择性加入的，所以用户可以在他们的闲暇时间进行迁移。</p>
 <p>还没有准备好稳定化的功能将在 <code>--unstable</code> 标志后被选择性启用。由 <code>--unstable</code> 启用的功能可能会在任何时候以不兼容的方式发生变化。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="编辑器支持"><a class="header" href="#编辑器支持">编辑器支持</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="编辑器支持-1"><a href="#编辑器支持-1" class="header">编辑器支持</a></h1>
+<h2 id="编辑器支持"><a class="header" href="#编辑器支持">编辑器支持</a></h2>
 <p><code>justfile</code> 的语法与 <code>make</code> 非常接近，你可以让你的编辑器对 <code>just</code> 使用 <code>make</code> 语法高亮。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="vim-和-neovim"><a class="header" href="#vim-和-neovim">Vim 和 Neovim</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="vim-和-neovim-1"><a href="#vim-和-neovim-1" class="header">Vim 和 Neovim</a></h1>
+<h3 id="vim-和-neovim"><a class="header" href="#vim-和-neovim">Vim 和 Neovim</a></h3>
 <h4 id="vim-just"><a class="header" href="#vim-just"><code>vim-just</code></a></h4>
 <p><a href="https://github.com/NoahTheDuke/vim-just">vim-just</a> 插件可以为 vim 提供 <code>justfile</code> 语法高亮显示。</p>
 <p>你可以用你喜欢的软件包管理器安装它，如 <a href="https://github.com/junegunn/vim-plug">Plug</a>：</p>
@@ -496,7 +567,9 @@ augroup END
 <p>或者在单个 <code>justfile</code> 中添加以下内容，以在每个文件的基础上启用 <code>make</code> 模式：</p>
 <pre><code class="language-text"># vim: set ft=make :
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="emacs"><a class="header" href="#emacs">Emacs</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="emacs-1"><a href="#emacs-1" class="header">Emacs</a></h1>
+<h3 id="emacs"><a class="header" href="#emacs">Emacs</a></h3>
 <p><a href="https://github.com/leon-barrett/just-mode.el">just-mode</a> 可以为 <code>justfile</code> 提供语法高亮和自动缩进。它可以在 <a href="https://melpa.org/">MELPA</a> 上通过 <a href="https://melpa.org/#/just-mode">just-mode</a> 获得。</p>
 <p><a href="https://github.com/psibi/justl.el">justl</a> 提供了执行和列出配方的命令。</p>
 <p>你可以在一个单独的 <code>justfile</code> 中添加以下内容，以便对每个文件启用 <code>make</code> 模式：</p>
@@ -504,19 +577,31 @@ augroup END
 # mode: makefile
 # End:
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="visual-studio-code"><a class="header" href="#visual-studio-code">Visual Studio Code</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="visual-studio-code-1"><a href="#visual-studio-code-1" class="header">Visual Studio Code</a></h1>
+<h3 id="visual-studio-code"><a class="header" href="#visual-studio-code">Visual Studio Code</a></h3>
 <p>VS Code 的一个插件可以在 <a href="https://github.com/nefrob/vscode-just">这里</a> 找到。</p>
 <p>不再维护的 VS Code 插件有 <a href="https://github.com/skellock/vscode-just">skellock/vscode-just</a> 和 <a href="https://github.com/sclu1034/vscode-just">sclu1034/vscode-just</a>。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="jetbrains-ides"><a class="header" href="#jetbrains-ides">JetBrains IDEs</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="jetbrains-ides-1"><a href="#jetbrains-ides-1" class="header">JetBrains IDEs</a></h1>
+<h3 id="jetbrains-ides"><a class="header" href="#jetbrains-ides">JetBrains IDEs</a></h3>
 <p>由 <a href="https://github.com/linux-china">linux_china</a> 为 JetBrains IDEs 提供的插件可 <a href="https://plugins.jetbrains.com/plugin/18658-just">由此获得</a>。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="kakoune"><a class="header" href="#kakoune">Kakoune</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="kakoune-1"><a href="#kakoune-1" class="header">Kakoune</a></h1>
+<h3 id="kakoune"><a class="header" href="#kakoune">Kakoune</a></h3>
 <p>Kakoune 已经内置支持 <code>justfile</code> 语法高亮，这要感谢 TeddyDD。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="sublime-text"><a class="header" href="#sublime-text">Sublime Text</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="sublime-text-1"><a href="#sublime-text-1" class="header">Sublime Text</a></h1>
+<h3 id="sublime-text"><a class="header" href="#sublime-text">Sublime Text</a></h3>
 <p>由 <a href="https://github.com/nk9">nk9</a> 提供的 <a href="https://github.com/nk9/just_sublime">Just 包</a> 支持 <code>just</code> 语法高亮，同时还有其它工具，这些可以在 <a href="https://packagecontrol.io/packages/Just">PackageControl</a> 上找到。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="其它编辑器"><a class="header" href="#其它编辑器">其它编辑器</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="其它编辑器-1"><a href="#其它编辑器-1" class="header">其它编辑器</a></h1>
+<h3 id="其它编辑器"><a class="header" href="#其它编辑器">其它编辑器</a></h3>
 <p>欢迎给我发送必要的命令，以便在你选择的编辑器中实现语法高亮，这样我就可以把它们放在这里。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="快速开始"><a class="header" href="#快速开始">快速开始</a></h2>
-<p>参见 <a href="%E5%AE%89%E8%A3%85.html">安装部分</a> 了解如何在你的电脑上安装 <code>just</code>。试着运行 <code>just --version</code> 以确保它被正确安装。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="快速开始-1"><a href="#快速开始-1" class="header">快速开始</a></h1>
+<h2 id="快速开始"><a class="header" href="#快速开始">快速开始</a></h2>
+<p>参见 <a href="#安装-1">安装部分</a> 了解如何在你的电脑上安装 <code>just</code>。试着运行 <code>just --version</code> 以确保它被正确安装。</p>
 <p>关于语法的概述，请查看这个 <a href="https://cheatography.com/linux-china/cheat-sheets/justfile/">速查表</a>。</p>
 <p>一旦 <code>just</code> 安装完毕并开始工作，在你的项目根目录创建一个名为 <code>justfile</code> 的文件，内容如下：</p>
 <pre><code class="language-just">recipe-name:
@@ -570,10 +655,16 @@ cc main.c foo.c bar.c -o main
 ./test
 testing… all tests passed!
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="示例"><a class="header" href="#示例">示例</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="示例-1"><a href="#示例-1" class="header">示例</a></h1>
+<h2 id="示例"><a class="header" href="#示例">示例</a></h2>
 <p>在 <a href="https://github.com/casey/just/tree/master/examples">Examples 目录</a> 中可以找到各种 <code>justfile</code> 的例子。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="特性介绍"><a class="header" href="#特性介绍">特性介绍</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="默认配方"><a class="header" href="#默认配方">默认配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="特性介绍-1"><a href="#特性介绍-1" class="header">特性介绍</a></h1>
+<h2 id="特性介绍"><a class="header" href="#特性介绍">特性介绍</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="默认配方-1"><a href="#默认配方-1" class="header">默认配方</a></h1>
+<h3 id="默认配方"><a class="header" href="#默认配方">默认配方</a></h3>
 <p>当 <code>just</code> 被调用而没有传入任何配方时，它会运行 <code>justfile</code> 中的第一个配方。这个配方可能是项目中最常运行的命令，比如运行测试：</p>
 <pre><code class="language-just">test:
   cargo test
@@ -594,7 +685,9 @@ lint:
 <pre><code class="language-just">default:
   just --list
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="列出可用的配方"><a class="header" href="#列出可用的配方">列出可用的配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="列出可用的配方-1"><a href="#列出可用的配方-1" class="header">列出可用的配方</a></h1>
+<h3 id="列出可用的配方"><a class="header" href="#列出可用的配方">列出可用的配方</a></h3>
 <p>可以用 <code>just --list</code> 按字母顺序列出配方：</p>
 <pre><code class="language-sh">$ just --list
 Available recipes:
@@ -644,7 +737,9 @@ Available recipes:
     test
     build
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="别名"><a class="header" href="#别名">别名</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="别名-1"><a href="#别名-1" class="header">别名</a></h1>
+<h3 id="别名"><a class="header" href="#别名">别名</a></h3>
 <p>别名允许你用其他名称来调用配方：</p>
 <pre><code class="language-just">alias b := build
 
@@ -656,7 +751,9 @@ build
 echo 'Building!'
 Building!
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="设置"><a class="header" href="#设置">设置</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="设置-1"><a href="#设置-1" class="header">设置</a></h1>
+<h3 id="设置"><a class="header" href="#设置">设置</a></h3>
 <p>设置控制解释和执行。每个设置最多可以指定一次，可以出现在 <code>justfile</code> 的任何地方。</p>
 <p>例如：</p>
 <pre><code class="language-just">set shell := ["zsh", "-cu"]
@@ -666,7 +763,12 @@ foo:
   ls **/*.txt
 </code></pre>
 <h4 id="设置一览表"><a class="header" href="#设置一览表">设置一览表</a></h4>
-<div class="table-wrapper"><table><thead><tr><th>名称</th><th>值</th><th>默认</th><th>描述</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>名称</th><th>值</th><th>默认</th><th>描述</th></tr>
+</thead>
+<tbody>
 <tr><td><code>allow-duplicate-recipes</code></td><td>boolean</td><td>False</td><td>允许在 <code>justfile</code> 后面出现的配方覆盖之前的同名配方</td></tr>
 <tr><td><code>allow-duplicate-variables</code></td><td>boolean</td><td>False</td><td>允许在 <code>justfile</code> 后面出现的变量覆盖之前的同名变量</td></tr>
 <tr><td><code>dotenv-filename</code></td><td>string</td><td>-</td><td>如果有自定义名称的 <code>.env</code> 环境变量文件的话，则将其加载</td></tr>
@@ -681,7 +783,8 @@ foo:
 <tr><td><code>tempdir</code></td><td>string</td><td>-</td><td>在 <code>tempdir</code> 位置创建临时目录，而不是系统默认的临时目录</td></tr>
 <tr><td><code>windows-powershell</code></td><td>boolean</td><td>False</td><td>在 Windows 上使用 PowerShell 作为默认 Shell(废弃，建议使用 <code>windows-shell</code>)</td></tr>
 <tr><td><code>windows-shell</code></td><td><code>[COMMAND, ARGS…]</code></td><td>-</td><td>设置用于调用配方和评估反引号内包裹内容的命令</td></tr>
-</tbody></table>
+</tbody>
+</table>
 </div>
 <p>Bool 类型设置可以写成：</p>
 <pre><code class="language-justfile">set NAME
@@ -832,7 +935,9 @@ hello:
 <pre><code class="language-just">set shell := ['nu', '-m', 'light', '-c']
 </code></pre>
 <p><em><a href="https://github.com/nushell/nushell">Nushell</a> 使用 Rust 开发并且具备良好的跨平台能力，<strong>支持 Windows / macOS 和各种 Linux 发行版</strong></em></p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="文档注释"><a class="header" href="#文档注释">文档注释</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="文档注释-1"><a href="#文档注释-1" class="header">文档注释</a></h1>
+<h3 id="文档注释"><a class="header" href="#文档注释">文档注释</a></h3>
 <p>紧接着配方前面的注释将出现在 <code>just --list</code> 中：</p>
 <pre><code class="language-just"># build stuff
 build:
@@ -847,7 +952,9 @@ Available recipes:
     build # build stuff
     test # test stuff
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="变量和替换"><a class="header" href="#变量和替换">变量和替换</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="变量和替换-1"><a href="#变量和替换-1" class="header">变量和替换</a></h1>
+<h3 id="变量和替换"><a class="header" href="#变量和替换">变量和替换</a></h3>
 <p>支持在变量、字符串、拼接、路径连接和替换中使用 <code>{{…}}</code> ：</p>
 <pre><code class="language-just">tmpdir  := `mktemp -d`
 version := "0.2.7"
@@ -897,7 +1004,9 @@ a//b
 <pre><code class="language-just">braces:
   echo 'I {{ "{{" }}LOVE}} curly braces!'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="字符串"><a class="header" href="#字符串">字符串</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="字符串-1"><a href="#字符串-1" class="header">字符串</a></h1>
+<h3 id="字符串"><a class="header" href="#字符串">字符串</a></h3>
 <p>双引号字符串支持转义序列：</p>
 <pre><code class="language-just">string-with-tab             := "\t"
 string-with-newline         := "\n"
@@ -946,7 +1055,9 @@ y := """
 """
 </code></pre>
 <p>与未缩进的字符串类似，缩进的双引号字符串处理转义序列，而缩进的单引号字符串则忽略转义序列。转义序列的处理是在取消缩进后进行的。取消缩进的算法不考虑转义序列产生的空白或换行。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="错误忽略"><a class="header" href="#错误忽略">错误忽略</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="错误忽略-1"><a href="#错误忽略-1" class="header">错误忽略</a></h1>
+<h3 id="错误忽略"><a class="header" href="#错误忽略">错误忽略</a></h3>
 <p>通常情况下，如果一个命令返回一个非零的退出状态，将停止执行。要想在一个命令之后继续执行，即使它失败了，需要在命令前加上 <code>-</code>：</p>
 <pre><code class="language-just">foo:
   -cat foo
@@ -958,7 +1069,9 @@ cat: foo: No such file or directory
 echo 'Done!'
 Done!
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="函数"><a class="header" href="#函数">函数</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="函数-1"><a href="#函数-1" class="header">函数</a></h1>
+<h3 id="函数"><a class="header" href="#函数">函数</a></h3>
 <p><code>just</code> 提供了一些内置函数，在编写配方时可能很有用。</p>
 <h4 id="系统信息"><a class="header" href="#系统信息">系统信息</a></h4>
 <ul>
@@ -1081,17 +1194,25 @@ The executable is at: /bin/just
 <li><code>sha256_file(path)</code> - 以十六进制字符串形式返回 <code>path</code> 处的文件的 SHA-256 哈希值。</li>
 <li><code>uuid()</code> - 返回一个随机生成的 UUID。</li>
 </ul>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="配方属性"><a class="header" href="#配方属性">配方属性</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="配方属性-1"><a href="#配方属性-1" class="header">配方属性</a></h1>
+<h3 id="配方属性"><a class="header" href="#配方属性">配方属性</a></h3>
 <p>配方可以通过添加属性注释来改变其行为。</p>
-<div class="table-wrapper"><table><thead><tr><th>名称</th><th>描述</th></tr></thead><tbody>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>名称</th><th>描述</th></tr>
+</thead>
+<tbody>
 <tr><td><code>[no-cd]</code><sup>1.9.0</sup></td><td>在执行配方之前不要改变目录。</td></tr>
 <tr><td><code>[no-exit-message]</code><sup>1.7.0</sup></td><td>如果配方执行失败，不要打印错误信息。</td></tr>
 <tr><td><code>[linux]</code><sup>1.8.0</sup></td><td>在Linux上启用配方。</td></tr>
 <tr><td><code>[macos]</code><sup>1.8.0</sup></td><td>在MacOS上启用配方。</td></tr>
 <tr><td><code>[unix]</code><sup>1.8.0</sup></td><td>在Unixes上启用配方。</td></tr>
 <tr><td><code>[windows]</code><sup>1.8.0</sup></td><td>在Windows上启用配方。</td></tr>
-<tr><td><code>[private]</code><sup>1.10.0</sup></td><td>参见 <a href="%E7%A7%81%E6%9C%89%E9%85%8D%E6%96%B9.html">私有配方</a>.</td></tr>
-</tbody></table>
+<tr><td><code>[private]</code><sup>1.10.0</sup></td><td>参见 <a href="#私有配方-1">私有配方</a>.</td></tr>
+</tbody>
+</table>
 </div>
 <h4 id="启用和禁用配方180"><a class="header" href="#启用和禁用配方180">启用和禁用配方<sup>1.8.0</sup></a></h4>
 <p><code>[linux]</code>, <code>[macos]</code>, <code>[unix]</code> 和 <code>[windows]</code> 属性是配置属性。默认情况下，配方总是被启用。一个带有一个或多个配置属性的配方只有在其中一个或多个配置处于激活状态时才会被启用。</p>
@@ -1115,7 +1236,9 @@ commit file:
   git commit
 </code></pre>
 <p>可以使用相对于当前目录的路径，因为 <code>[no-cd]</code> 可以防止 <code>just</code> 在执行 <code>commit</code> 配方时改变当前目录。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="使用反引号的命令求值"><a class="header" href="#使用反引号的命令求值">使用反引号的命令求值</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="使用反引号的命令求值-1"><a href="#使用反引号的命令求值-1" class="header">使用反引号的命令求值</a></h1>
+<h3 id="使用反引号的命令求值"><a class="header" href="#使用反引号的命令求值">使用反引号的命令求值</a></h3>
 <p>反引号可以用来存储命令的求值结果：</p>
 <pre><code class="language-just">localhost := `dumpinterfaces | cut -d: -f2 | sed 's/\/.*//' | sed 's/ //g'`
 
@@ -1129,9 +1252,11 @@ stuff := ```
     echo bar
   ```
 </code></pre>
-<p>参见 <a href="%E5%AD%97%E7%AC%A6%E4%B8%B2.html">字符串</a> 部分，了解去除缩进的细节。</p>
+<p>参见 <a href="#字符串-1">字符串</a> 部分，了解去除缩进的细节。</p>
 <p>反引号内不能以 <code>#!</code> 开头。这种语法是为将来的升级而保留的。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="条件表达式"><a class="header" href="#条件表达式">条件表达式</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="条件表达式-1"><a href="#条件表达式-1" class="header">条件表达式</a></h1>
+<h3 id="条件表达式"><a class="header" href="#条件表达式">条件表达式</a></h3>
 <p><code>if</code> / <code>else</code> 表达式评估不同的分支，取决于两个表达式是否评估为相同的值：</p>
 <pre><code class="language-just">foo := if "2" == "2" { "Good!" } else { "1984" }
 
@@ -1183,7 +1308,9 @@ bar:
 <pre><code class="language-sh">$ just bar
 abc
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="出现错误停止执行"><a class="header" href="#出现错误停止执行">出现错误停止执行</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="出现错误停止执行-1"><a href="#出现错误停止执行-1" class="header">出现错误停止执行</a></h1>
+<h3 id="出现错误停止执行"><a class="header" href="#出现错误停止执行">出现错误停止执行</a></h3>
 <p>可以用 <code>error</code> 函数停止执行。比如：</p>
 <pre><code class="language-just">foo := if "hello" == "goodbye" {
   "xyz"
@@ -1198,7 +1325,9 @@ abc
    |
 16 |   error("123")
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="从命令行设置变量"><a class="header" href="#从命令行设置变量">从命令行设置变量</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="从命令行设置变量-1"><a href="#从命令行设置变量-1" class="header">从命令行设置变量</a></h1>
+<h3 id="从命令行设置变量"><a class="header" href="#从命令行设置变量">从命令行设置变量</a></h3>
 <p>变量可以从命令行进行覆盖。</p>
 <pre><code class="language-just">os := "linux"
 
@@ -1222,7 +1351,9 @@ build:
 ./build bsd
 ./test --test bsd
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="获取和设置环境变量"><a class="header" href="#获取和设置环境变量">获取和设置环境变量</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="获取和设置环境变量-1"><a href="#获取和设置环境变量-1" class="header">获取和设置环境变量</a></h1>
+<h3 id="获取和设置环境变量"><a class="header" href="#获取和设置环境变量">获取和设置环境变量</a></h3>
 <h4 id="导出-just-变量"><a class="header" href="#导出-just-变量">导出 <code>just</code> 变量</a></h4>
 <p>以 <code>export</code> 关键字为前缀的赋值将作为环境变量导出到配方中：</p>
 <pre><code class="language-just">export RUST_BACKTRACE := "1"
@@ -1245,7 +1376,7 @@ BAR := `echo hello $WORLD`
 a $A $B=`echo $A`:
   echo $A $B
 </code></pre>
-<p>当 <a href="%E8%AE%BE%E7%BD%AE.html#%E5%AF%BC%E5%87%BA">export</a> 被设置时，所有的 <code>just</code> 变量都将作为环境变量被导出。</p>
+<p>当 <a href="#导出">export</a> 被设置时，所有的 <code>just</code> 变量都将作为环境变量被导出。</p>
 <h4 id="从环境中获取环境变量"><a class="header" href="#从环境中获取环境变量">从环境中获取环境变量</a></h4>
 <p>来自环境的环境变量会自动传递给配方：</p>
 <pre><code class="language-just">print_home_folder:
@@ -1255,11 +1386,13 @@ a $A $B=`echo $A`:
 HOME is '/home/myuser'
 </code></pre>
 <h4 id="从-env-文件加载环境变量"><a class="header" href="#从-env-文件加载环境变量">从 <code>.env</code> 文件加载环境变量</a></h4>
-<p>如果 <a href="%E8%AE%BE%E7%BD%AE.html#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E5%8A%A0%E8%BD%BD">dotenv-load</a> 被设置，<code>just</code> 将从 <code>.env</code> 文件中加载环境变量。该文件中的变量将作为环境变量提供给配方。参见 <a href="%E8%AE%BE%E7%BD%AE.html#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E5%8A%A0%E8%BD%BD">环境变量集成</a> 以获得更多信息。</p>
+<p>如果 <a href="#环境变量加载">dotenv-load</a> 被设置，<code>just</code> 将从 <code>.env</code> 文件中加载环境变量。该文件中的变量将作为环境变量提供给配方。参见 <a href="#环境变量加载">环境变量集成</a> 以获得更多信息。</p>
 <h4 id="从环境变量中设置-just-变量"><a class="header" href="#从环境变量中设置-just-变量">从环境变量中设置 <code>just</code> 变量</a></h4>
 <p>环境变量可以通过函数 <code>env_var()</code> 和 <code>env_var_or_default()</code> 传入到 <code>just</code> 变量。
-参见 <a href="%E5%87%BD%E6%95%B0.html#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">environment-variables</a>。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="配方参数"><a class="header" href="#配方参数">配方参数</a></h3>
+参见 <a href="#环境变量">environment-variables</a>。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="配方参数-1"><a href="#配方参数-1" class="header">配方参数</a></h1>
+<h3 id="配方参数"><a class="header" href="#配方参数">配方参数</a></h3>
 <p>配方可以有参数。这里的配方 <code>build</code> 有一个参数叫 <code>target</code>:</p>
 <pre><code class="language-just">build target:
   @echo 'Building {{target}}…'
@@ -1350,7 +1483,9 @@ GRAMMAR.md              100% 1666     1.6KB/s   00:00
 <pre><code class="language-just">foo $bar:
   echo $bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="在配方的末尾运行配方"><a class="header" href="#在配方的末尾运行配方">在配方的末尾运行配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="在配方的末尾运行配方-1"><a href="#在配方的末尾运行配方-1" class="header">在配方的末尾运行配方</a></h1>
+<h3 id="在配方的末尾运行配方"><a class="header" href="#在配方的末尾运行配方">在配方的末尾运行配方</a></h3>
 <p>一个配方的正常依赖总是在配方开始之前运行。也就是说，被依赖方总是在依赖方之前运行。这些依赖被称为 “前期依赖”。</p>
 <p>一个配方也可以有后续的依赖，它们在配方之后运行，用 <code>&amp;&amp;</code> 表示：</p>
 <pre><code class="language-just">a:
@@ -1376,7 +1511,9 @@ C!
 echo 'D!'
 D!
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="在配方中间运行配方"><a class="header" href="#在配方中间运行配方">在配方中间运行配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="在配方中间运行配方-1"><a href="#在配方中间运行配方-1" class="header">在配方中间运行配方</a></h1>
+<h3 id="在配方中间运行配方"><a class="header" href="#在配方中间运行配方">在配方中间运行配方</a></h3>
 <p><code>just</code> 不支持在配方的中间运行另一个配方，但你可以在一个配方的中间递归调用 <code>just</code>。例如以下 <code>justfile</code>：</p>
 <pre><code class="language-just">a:
   echo 'A!'
@@ -1401,7 +1538,9 @@ echo 'B end!'
 B end!
 </code></pre>
 <p>这有局限性，因为配方 <code>c</code> 是以一个全新的 <code>just</code> 调用来运行的，赋值将被重新计算，依赖可能会运行两次，命令行参数不会被传入到子 <code>just</code> 进程。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="用其他语言书写配方"><a class="header" href="#用其他语言书写配方">用其他语言书写配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="用其他语言书写配方-1"><a href="#用其他语言书写配方-1" class="header">用其他语言书写配方</a></h1>
+<h3 id="用其他语言书写配方"><a class="header" href="#用其他语言书写配方">用其他语言书写配方</a></h3>
 <p>以 <code>#!</code> 开头的配方被称为 Shebang 配方，它通过将配方主体保存到文件中并运行它来执行。这让你可以用不同的语言来编写配方：</p>
 <pre><code class="language-just">polyglot: python js perl sh ruby nu
 
@@ -1441,7 +1580,9 @@ Hello from ruby!
 </code></pre>
 <p>在类似 Unix 的操作系统中，包括 Linux 和 MacOS，Shebang 配方的执行方式是将配方主体保存到临时目录下的一个文件中，将该文件标记为可执行文件，然后执行它。操作系统将 Shebang 行解析为一个命令行并调用它，包括文件的路径。例如，如果一个配方以 <code>#!/usr/bin/env bash</code> 开头，操作系统运行的最终命令将是 <code>/usr/bin/env bash /tmp/PATH_TO_SAVED_RECIPE_BODY</code> 之类。请记住，不同的操作系统对 Shebang 行的分割方式不同。</p>
 <p>Windows 不支持 Shebang 行。在 Windows 上，<code>just</code> 将 Shebang 行分割成命令和参数，将配方主体保存到一个文件中，并调用分割后的命令和参数，同时将保存的配方主体的路径作为最后一个参数。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="更加安全的-bash-shebang-配方"><a class="header" href="#更加安全的-bash-shebang-配方">更加安全的 Bash Shebang 配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="更加安全的-bash-shebang-配方-1"><a href="#更加安全的-bash-shebang-配方-1" class="header">更加安全的 Bash Shebang 配方</a></h1>
+<h3 id="更加安全的-bash-shebang-配方"><a class="header" href="#更加安全的-bash-shebang-配方">更加安全的 Bash Shebang 配方</a></h3>
 <p>如果你正在写一个 <code>bash</code> Shebang 配方，考虑加入 <code>set -euxo pipefail</code>：</p>
 <pre><code class="language-just">foo:
   #!/usr/bin/env bash
@@ -1474,7 +1615,9 @@ Hello from ruby!
 </code></pre>
 <p>解释器路径 <code>/bin/sh</code> 在执行前将被 <code>cygpath</code> 翻译成 Windows 风格的路径。</p>
 <p>如果解释器路径不包含 <code>/</code>，它将被执行而不被翻译。这主要用于 <code>cygpath</code> 不可用或者你希望向解释器传递一个 Windows 风格的路径的情况下。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="在配方中设置变量"><a class="header" href="#在配方中设置变量">在配方中设置变量</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="在配方中设置变量-1"><a href="#在配方中设置变量-1" class="header">在配方中设置变量</a></h1>
+<h3 id="在配方中设置变量"><a class="header" href="#在配方中设置变量">在配方中设置变量</a></h3>
 <p>配方代码行是由 Shell 解释的，而不是 <code>just</code>，所以不可能在配方中设置 <code>just</code> 变量：</p>
 <pre><code class="language-mf">foo:
   x := "hello" # This doesn't work!
@@ -1493,7 +1636,9 @@ Hello from ruby!
   x=hello
   echo $x
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="在配方之间共享环境变量"><a class="header" href="#在配方之间共享环境变量">在配方之间共享环境变量</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="在配方之间共享环境变量-1"><a href="#在配方之间共享环境变量-1" class="header">在配方之间共享环境变量</a></h1>
+<h3 id="在配方之间共享环境变量"><a class="header" href="#在配方之间共享环境变量">在配方之间共享环境变量</a></h3>
 <p>每个配方的每一行都由一个新的shell执行，所以不可能在配方之间共享环境变量。</p>
 <h4 id="使用-python-虚拟环境"><a class="header" href="#使用-python-虚拟环境">使用 Python 虚拟环境</a></h4>
 <p>一些工具，像 <a href="https://docs.python.org/3/library/venv.html">Python 的 venv</a>，需要加载环境变量才能工作，这使得它们在使用 <code>just</code> 时具有挑战性。作为一种变通方法，你可以直接执行虚拟环境二进制文件：</p>
@@ -1503,7 +1648,9 @@ Hello from ruby!
 run: venv
   ./foo/bin/python3 main.py
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="改变配方中的工作目录"><a class="header" href="#改变配方中的工作目录">改变配方中的工作目录</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="改变配方中的工作目录-1"><a href="#改变配方中的工作目录-1" class="header">改变配方中的工作目录</a></h1>
+<h3 id="改变配方中的工作目录"><a class="header" href="#改变配方中的工作目录">改变配方中的工作目录</a></h3>
 <p>每一行配方都由一个新的 Shell 执行，所以如果你在某一行改变了工作目录，对后面的行不会有影响：</p>
 <pre><code class="language-just">foo:
   pwd    # This `pwd` will print the same directory…
@@ -1521,9 +1668,13 @@ run: venv
   cd bar
   pwd
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="缩进"><a class="header" href="#缩进">缩进</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="缩进-1"><a href="#缩进-1" class="header">缩进</a></h1>
+<h3 id="缩进"><a class="header" href="#缩进">缩进</a></h3>
 <p>配方代码行可以用空格或制表符缩进，但不能两者混合使用。一个配方的所有行必须有相同的缩进，但同一 <code>justfile</code> 中的不同配方可以使用不同的缩进。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="多行结构"><a class="header" href="#多行结构">多行结构</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="多行结构-1"><a href="#多行结构-1" class="header">多行结构</a></h1>
+<h3 id="多行结构"><a class="header" href="#多行结构">多行结构</a></h3>
 <p>没有初始 Shebang 的配方会被逐行评估和运行，这意味着多行结构可能不会像你预期的那样工作。</p>
 <p>例如对于下面的 <code>justfile</code>：</p>
 <pre><code class="language-mf">conditional:
@@ -1584,7 +1735,9 @@ error: Recipe line has extra leading whitespace
     ping -c 1 server
   done
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="命令行选项"><a class="header" href="#命令行选项">命令行选项</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="命令行选项-1"><a href="#命令行选项-1" class="header">命令行选项</a></h1>
+<h3 id="命令行选项"><a class="header" href="#命令行选项">命令行选项</a></h3>
 <p><code>just</code> 提供了一些有用的命令行选项，用于列出、Dump 和调试配方以及变量：</p>
 <pre><code class="language-sh">$ just --list
 Available recipes:
@@ -1601,7 +1754,9 @@ $ just --show polyglot
 polyglot: python js perl sh ruby
 </code></pre>
 <p>可以通过 <code>just --help</code> 命令查看所有选项。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="私有配方"><a class="header" href="#私有配方">私有配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="私有配方-1"><a href="#私有配方-1" class="header">私有配方</a></h1>
+<h3 id="私有配方"><a class="header" href="#私有配方">私有配方</a></h3>
 <p>名字以 <code>_</code> 开头的配方和别名将在 <code>just --list</code> 中被忽略：</p>
 <pre><code class="language-just">test: _test-helper
   ./bin/test
@@ -1631,7 +1786,9 @@ Available recipes:
     bar
 </code></pre>
 <p>这对那些只作为其他配方的依赖使用的辅助配方很有用。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="安静配方"><a class="header" href="#安静配方">安静配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="安静配方-1"><a href="#安静配方-1" class="header">安静配方</a></h1>
+<h3 id="安静配方"><a class="header" href="#安静配方">安静配方</a></h3>
 <p>配方名称可在前面加上 <code>@</code>，可以在每行反转行首 <code>@</code> 的含义：</p>
 <pre><code class="language-just">@quiet:
   echo hello
@@ -1678,7 +1835,9 @@ git *args:
 <pre><code class="language-sh">$ just git status
 fatal: not a git repository (or any of the parent directories): .git
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="通过交互式选择器选择要运行的配方"><a class="header" href="#通过交互式选择器选择要运行的配方">通过交互式选择器选择要运行的配方</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="通过交互式选择器选择要运行的配方-1"><a href="#通过交互式选择器选择要运行的配方-1" class="header">通过交互式选择器选择要运行的配方</a></h1>
+<h3 id="通过交互式选择器选择要运行的配方"><a class="header" href="#通过交互式选择器选择要运行的配方">通过交互式选择器选择要运行的配方</a></h3>
 <p><code>--choose</code> 子命令可以使 <code>just</code> 唤起一个选择器来让您选择要运行的配方。选择器应该从标准输入中读取包含配方名称的行，并将其中一个或多个用空格分隔的名称打印到标准输出。</p>
 <p>因为目前没有办法通过 <code>--choose</code> 运行一个需要传入参数的配方，所以这样的配方将不会在选择器中列出。另外，私有配方和别名也会被忽略。</p>
 <p>选择器可以用 <code>--chooser</code> 标志来覆写。如果 <code>--chooser</code> 没有给出，那么 <code>just</code> 首先检查 <code>$JUST_CHOOSER</code> 是否被设置。如果没有，那么将使用默认选择器 <code>fzf</code>，这是一个流行的模糊查找器。</p>
@@ -1688,7 +1847,9 @@ fatal: not a git repository (or any of the parent directories): .git
 <pre><code class="language-just">default:
   @just --choose
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="在其他目录下调用-justfile"><a class="header" href="#在其他目录下调用-justfile">在其他目录下调用 <code>justfile</code></a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="在其他目录下调用-justfile-1"><a href="#在其他目录下调用-justfile-1" class="header">在其他目录下调用 justfile</a></h1>
+<h3 id="在其他目录下调用-justfile"><a class="header" href="#在其他目录下调用-justfile">在其他目录下调用 <code>justfile</code></a></h3>
 <p>如果传递给 <code>just</code> 的第一个参数包含 <code>/</code>，那么就会发生以下情况：</p>
 <ol>
 <li>
@@ -1707,9 +1868,13 @@ fatal: not a git repository (or any of the parent directories): .git
 $ just foo/build
 $ just foo/
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="隐藏-justfile"><a class="header" href="#隐藏-justfile">隐藏 <code>justfile</code></a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="隐藏-justfile-1"><a href="#隐藏-justfile-1" class="header">隐藏 justfile</a></h1>
+<h3 id="隐藏-justfile"><a class="header" href="#隐藏-justfile">隐藏 <code>justfile</code></a></h3>
 <p><code>just</code> 会寻找名为 <code>justfile</code> 和 <code>.justfile</code> 的 <code>justfile</code>，因此你也可以使用隐藏的 <code>justfile</code>（即 <code>.justfile</code>）。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="just-脚本"><a class="header" href="#just-脚本">Just 脚本</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="just-脚本-1"><a href="#just-脚本-1" class="header">Just 脚本</a></h1>
+<h3 id="just-脚本"><a class="header" href="#just-脚本">Just 脚本</a></h3>
 <p>通过在 <code>justfile</code> 的顶部添加 Shebang 行并使其可执行，<code>just</code> 可以作为脚本的解释器使用：</p>
 <pre><code class="language-sh">$ cat &gt; script &lt;&lt;EOF
 #!/usr/bin/env just --justfile
@@ -1730,9 +1895,13 @@ foo
 default:
   echo foo
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="将-justfile-转为json文件"><a class="header" href="#将-justfile-转为json文件">将 <code>justfile</code> 转为JSON文件</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="将-justfile-转为json文件-1"><a href="#将-justfile-转为json文件-1" class="header">将 justfile 转为JSON文件</a></h1>
+<h3 id="将-justfile-转为json文件"><a class="header" href="#将-justfile-转为json文件">将 <code>justfile</code> 转为JSON文件</a></h3>
 <p><code>--dump</code> 命令可以和 <code>--dump-format json</code> 一起使用，以打印一个 <code>justfile</code> 的JSON表示。JSON格式目前还不稳定，所以需要添加 <code>--unstable</code> 标志。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="回退到父-justfile"><a class="header" href="#回退到父-justfile">回退到父 <code>justfile</code></a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="回退到父-justfile-1"><a href="#回退到父-justfile-1" class="header">回退到父 justfile</a></h1>
+<h3 id="回退到父-justfile"><a class="header" href="#回退到父-justfile">回退到父 <code>justfile</code></a></h3>
 <p>如果在 <code>justfile</code> 中没有找到配方，并且设置了 <code>fallback</code>，<code>just</code> 将在父目录及其上级目录寻找<code>justfile</code>，直到到达根目录。<code>just</code> 在找到其中的 <code>fallback</code> 设置为<code>false</code> 或未设置的 <code>justfile</code> 时将停止。</p>
 <p>举个例子，假设当前目录包含这个 <code>justfile</code>：</p>
 <pre><code class="language-just">set fallback
@@ -1748,7 +1917,9 @@ Trying ../justfile
 echo bar
 bar
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="避免参数分割"><a class="header" href="#避免参数分割">避免参数分割</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="避免参数分割-1"><a href="#避免参数分割-1" class="header">避免参数分割</a></h1>
+<h3 id="避免参数分割"><a class="header" href="#避免参数分割">避免参数分割</a></h3>
 <p>考虑这个 <code>justfile</code>:</p>
 <pre><code class="language-just">foo argument:
   touch {{argument}}
@@ -1784,7 +1955,9 @@ foo argument:
   touch "$argument"
 </code></pre>
 <p>这就破坏了 <code>just</code> 捕捉拼写错误的能力，例如你输入 <code>$argumant</code>，但对 <code>argument</code> 的所有可能的值都有效，包括那些带双引号的。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="配置-shell"><a class="header" href="#配置-shell">配置 Shell</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="配置-shell-1"><a href="#配置-shell-1" class="header">配置 Shell</a></h1>
+<h3 id="配置-shell"><a class="header" href="#配置-shell">配置 Shell</a></h3>
 <p>有许多方法可以为行式配方配置 Shell，当配方不以 <code>#！</code> Shebang 开头时，这些配方的 Shell 为默认的。它们的优先级，从高到低为：</p>
 <ol>
 <li><code>--shell</code> 和 <code>--shell-arg</code> 命令行选项。传入这两个选项中的任何一个，都会使 <code>just</code> 忽略当前 justfile 中的任何设置</li>
@@ -1793,15 +1966,23 @@ foo argument:
 <li><code>set shell := [...]</code></li>
 </ol>
 <p>由于 <code>set windows-shell</code> 比 <code>set shell</code> 有更高的优先级，你可以用 <code>set windows-shell</code> 在 Windows 上选择一个 Shell，而 <code>set shell</code> 则为所有其他平台选择一个 Shell。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="更新日志"><a class="header" href="#更新日志">更新日志</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="更新日志-1"><a href="#更新日志-1" class="header">更新日志</a></h1>
+<h2 id="更新日志"><a class="header" href="#更新日志">更新日志</a></h2>
 <p>最新版本的更新日志可以在 <a href="https://raw.githubusercontent.com/casey/just/master/CHANGELOG.md">CHANGELOG.md</a> 中找到。以前版本的更新日志可在 <a href="https://github.com/casey/just/releases">发布页</a> 找到。<code>just --changelog</code> 也可以用来使 <code>just</code> 二进制文件打印其更新日志。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="杂项"><a class="header" href="#杂项">杂项</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="配套工具"><a class="header" href="#配套工具">配套工具</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="杂项-1"><a href="#杂项-1" class="header">杂项</a></h1>
+<h2 id="杂项"><a class="header" href="#杂项">杂项</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="配套工具-1"><a href="#配套工具-1" class="header">配套工具</a></h1>
+<h3 id="配套工具"><a class="header" href="#配套工具">配套工具</a></h3>
 <p>与 <code>just</code> 搭配得很好的工具包括：</p>
 <ul>
 <li><a href="https://github.com/mattgreen/watchexec"><code>watchexec</code></a> — 一个简单的工具，它监控一个路径，并在检测到修改时运行一个命令。</li>
 </ul>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="并行运行任务"><a class="header" href="#并行运行任务">并行运行任务</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="并行运行任务-1"><a href="#并行运行任务-1" class="header">并行运行任务</a></h1>
+<h3 id="并行运行任务"><a class="header" href="#并行运行任务">并行运行任务</a></h3>
 <p>GNU parallel 可以用来同时运行多个任务：</p>
 <pre><code class="language-just">parallel:
   #!/usr/bin/env -S parallel --shebang --ungroup --jobs {{ num_cpus() }}
@@ -1810,12 +1991,16 @@ foo argument:
   echo task 3 start; sleep 3; echo task 3 done
   echo task 4 start; sleep 3; echo task 4 done
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shell-别名"><a class="header" href="#shell-别名">Shell 别名</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shell-别名-1"><a href="#shell-别名-1" class="header">Shell 别名</a></h1>
+<h3 id="shell-别名"><a class="header" href="#shell-别名">Shell 别名</a></h3>
 <p>为了快速运行命令, 可以把 <code>alias j=just</code> 放在你的 Shell 配置文件中。</p>
 <p>在 <code>bash</code> 中，别名的命令可能不会保留下一节中描述的 Shell 自动补全功能。可以在你的 <code>.bashrc</code> 中添加以下一行，以便在你的别名命令中使用与 <code>just</code> 相同的自动补全功能：</p>
 <pre><code class="language-sh">complete -F _just -o bashdefault -o default j
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="shell-自动补全脚本"><a class="header" href="#shell-自动补全脚本">Shell 自动补全脚本</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="shell-自动补全脚本-1"><a href="#shell-自动补全脚本-1" class="header">Shell 自动补全脚本</a></h1>
+<h3 id="shell-自动补全脚本"><a class="header" href="#shell-自动补全脚本">Shell 自动补全脚本</a></h3>
 <p>Bash、Zsh、Fish、PowerShell 和 Elvish 的 Shell 自动补全脚本可以在 <a href="https://github.com/casey/just/tree/master/completions">自动补全</a> 目录下找到。关于如何安装它们，请参考你的 Shell 文档。</p>
 <p><code>just</code> 二进制文件也可以在运行时生成相同的自动补全脚本，使用 <code>--completions</code> 命令即可，如下：</p>
 <pre><code class="language-sh">$ just --completions zsh &gt; just.zsh
@@ -1834,11 +2019,17 @@ fpath=($HOMEBREW_PREFIX/share/zsh/site-functions $fpath)
 # autoload -U compinit
 # compinit
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="语法"><a class="header" href="#语法">语法</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="语法-1"><a href="#语法-1" class="header">语法</a></h1>
+<h3 id="语法"><a class="header" href="#语法">语法</a></h3>
 <p>在 <a href="https://github.com/casey/just/blob/master/GRAMMAR.md">GRAMMAR.md</a> 中可以找到一个非正式的 <code>justfile</code> 语法说明。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="justsh"><a class="header" href="#justsh">just.sh</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="justsh-1"><a href="#justsh-1" class="header">just.sh</a></h1>
+<h3 id="justsh"><a class="header" href="#justsh">just.sh</a></h3>
 <p>在 <code>just</code> 成为一个精致的 Rust 程序之前，它是一个很小的 Shell 脚本，叫 <code>make</code>。你可以在 <a href="https://github.com/casey/just/blob/master/contrib/just.sh">contrib/just.sh</a> 中找到旧版本。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="用户-justfile"><a class="header" href="#用户-justfile">用户 <code>justfile</code></a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="用户-justfile-1"><a href="#用户-justfile-1" class="header">用户 justfile</a></h1>
+<h3 id="用户-justfile"><a class="header" href="#用户-justfile">用户 <code>justfile</code></a></h3>
 <p>如果你想让一些配方在任何地方都能使用，你有几个选择。</p>
 <p>首先，在 <code>~/.user.justfile</code> 中创建一个带有一些配方的 <code>justfile</code>。</p>
 <h4 id="配方别名"><a class="header" href="#配方别名">配方别名</a></h4>
@@ -1860,11 +2051,15 @@ done
 <p>你可以用额外的选项来定制上述别名。例如，如果你想让你的 <code>justfile</code> 中的配方在你的主目录中运行，而不是在当前目录中运行：</p>
 <pre><code class="language-sh">alias .j='just --justfile ~/.user.justfile --working-directory ~'
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="nodejs-packagejson-脚本兼容性"><a class="header" href="#nodejs-packagejson-脚本兼容性">Node.js <code>package.json</code> 脚本兼容性</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nodejs-packagejson-脚本兼容性-1"><a href="#nodejs-packagejson-脚本兼容性-1" class="header">Node.js package.json 脚本兼容性</a></h1>
+<h3 id="nodejs-packagejson-脚本兼容性"><a class="header" href="#nodejs-packagejson-脚本兼容性">Node.js <code>package.json</code> 脚本兼容性</a></h3>
 <p>下面的导出语句使 <code>just</code> 配方能够访问本地 Node 模块二进制文件，并使 <code>just</code> 配方命令的行为更像 Node.js <code>package.json</code> 文件中的 <code>script</code> 条目：</p>
 <pre><code class="language-just">export PATH := "./node_modules/.bin:" + env_var('PATH')
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="替代方案"><a class="header" href="#替代方案">替代方案</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="替代方案-1"><a href="#替代方案-1" class="header">替代方案</a></h1>
+<h3 id="替代方案"><a class="header" href="#替代方案">替代方案</a></h3>
 <p>现在并不缺少命令运行器！在这里，有一些或多或少比较类似于 <code>just</code> 的替代方案，包括：</p>
 <ul>
 <li><a href="https://en.wikipedia.org/wiki/Make_(software)">make</a>: 启发了 <code>just</code> 的 Unix 构建工具。最初的 <code>make</code> 有几个不同的现代后裔, 包括 <a href="https://www.freebsd.org/cgi/man.cgi?make(1)">FreeBSD Make</a> 和 <a href="https://www.gnu.org/software/make/">GNU Make</a>。</li>
@@ -1878,14 +2073,22 @@ done
 <li><a href="https://github.com/xonixx/makesure">makesure</a>: 一个用 AWK 和 Shell 编写的简单而便携的命令运行器。</li>
 <li><a href="https://github.com/VladimirMarkelov/haku">haku</a>: 一个用 Rust 编写的类似 make 的命令运行器。</li>
 </ul>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="贡献"><a class="header" href="#贡献">贡献</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="贡献-1"><a href="#贡献-1" class="header">贡献</a></h1>
+<h2 id="贡献"><a class="header" href="#贡献">贡献</a></h2>
 <p><code>just</code> 欢迎你的贡献! <code>just</code> 是在最大许可的 <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt">CC0</a> 公共领域奉献和后备许可下发布的，所以你的修改也必须在这个许可下发布。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="janus"><a class="header" href="#janus">Janus</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="janus-1"><a href="#janus-1" class="header">Janus</a></h1>
+<h3 id="janus"><a class="header" href="#janus">Janus</a></h3>
 <p><a href="https://github.com/casey/janus">Janus</a> 是一个收集和分析 <code>justfile</code> 的工具，可以确定新版本的 <code>just</code> 是否会破坏或改变现有 <code>justfile</code> 的解析。</p>
 <p>在合并一个特别大的或可怕的变化之前，应该运行 <code>Janus</code> 以确保没有任何破坏。不要担心自己运行 <code>Janus</code>，Casey 会很乐意在需要时为你运行它。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="最小支持的-rust-版本"><a class="header" href="#最小支持的-rust-版本">最小支持的 Rust 版本</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="最小支持的-rust-版本-1"><a href="#最小支持的-rust-版本-1" class="header">最小支持的 Rust 版本</a></h1>
+<h3 id="最小支持的-rust-版本"><a class="header" href="#最小支持的-rust-版本">最小支持的 Rust 版本</a></h3>
 <p>最低支持的 Rust 版本，或 MSRV，是当前稳定的(current stable) Rust。它可能可以在旧版本的 Rust 上构建，但这并不保证。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="新版本"><a class="header" href="#新版本">新版本</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="新版本-1"><a href="#新版本-1" class="header">新版本</a></h1>
+<h3 id="新版本"><a class="header" href="#新版本">新版本</a></h3>
 <p><code>just</code> 会经常发布新版本，以便用户快速获得新功能。</p>
 <p>发布的提交信息使用如下模板：</p>
 <pre><code>Release x.y.z
@@ -1897,8 +2100,12 @@ done
 - Update man page
 - Update version references in readme
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="常见问题"><a class="header" href="#常见问题">常见问题</a></h2>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="just-避免了-make-的哪些特异性"><a class="header" href="#just-避免了-make-的哪些特异性">Just 避免了 Make 的哪些特异性？</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="常见问题-1"><a href="#常见问题-1" class="header">常见问题</a></h1>
+<h2 id="常见问题"><a class="header" href="#常见问题">常见问题</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="just-避免了-make-的哪些特异性-1"><a href="#just-避免了-make-的哪些特异性-1" class="header">Just 避免了 Make 的哪些特异性？</a></h1>
+<h3 id="just-避免了-make-的哪些特异性"><a class="header" href="#just-避免了-make-的哪些特异性">Just 避免了 Make 的哪些特异性？</a></h3>
 <p><code>make</code> 有一些行为令人感到困惑、复杂，或者使它不适合作为通用的命令运行器。</p>
 <p>一个例子是，在某些情况下，<code>make</code> 不会实际运行配方中的命令。例如，如果你有一个名为 <code>test</code> 的文件和以下 makefile：</p>
 <pre><code class="language-just">test:
@@ -1911,11 +2118,15 @@ make: `test' is up to date.
 <p><code>make</code> 假定 <code>test</code> 配方产生一个名为 <code>test</code> 的文件。由于这个文件已经存在，而且由于配方没有其他依赖，<code>make</code> 认为它没有任何事情可做并退出。</p>
 <p>公平地说，当把 <code>make</code> 作为一个构建系统时，这种行为是可取的，但当把它作为一个命令运行器时就不可取了。你可以使用 <code>make</code> 内置的 <a href="https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html"><code>.PHONY</code> 目标名称</a> 为特定的目标禁用这种行为，但其语法很冗长，而且很难记住。明确的虚假目标列表与配方定义分开写，也带来了意外定义新的非虚假目标的风险。在 <code>just</code> 中，所有的配方都被当作是虚假的。</p>
 <p>其他 <code>make</code> 特异行为的例子包括赋值中 <code>=</code> 和 <code>:=</code> 的区别；如果你弄乱了你的 makefile，将会产生混乱的错误信息；需要 <code>$$</code> 在配方中使用环境变量；以及不同口味的 <code>make</code> 之间的不相容性。</p>
-<div style="break-before: page; page-break-before: always;"></div><h3 id="just-和-cargo-构建脚本之间有什么关系"><a class="header" href="#just-和-cargo-构建脚本之间有什么关系">Just 和 Cargo 构建脚本之间有什么关系？</a></h3>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="just-和-cargo-构建脚本之间有什么关系-1"><a href="#just-和-cargo-构建脚本之间有什么关系-1" class="header">Just 和 Cargo 构建脚本之间有什么关系？</a></h1>
+<h3 id="just-和-cargo-构建脚本之间有什么关系"><a class="header" href="#just-和-cargo-构建脚本之间有什么关系">Just 和 Cargo 构建脚本之间有什么关系？</a></h3>
 <p><a href="http://doc.crates.io/build-script.html"><code>cargo</code> 构建脚本</a> 有一个相当特定的用途，就是控制 <code>cargo</code> 如何构建你的 Rust 项目。这可能包括给 <code>rustc</code> 调用添加标志，构建外部依赖，或运行某种 codegen 步骤。</p>
 <p>另一方面，<code>just</code> 是用于你可能在开发中会运行的所有其他的杂项命令。比如在不同的配置下运行测试，对代码进行检查，将构建的产出推送到服务器，删除临时文件，等等。</p>
 <p>另外，尽管 <code>just</code> 是用 Rust 编写的，但它可以被用于任何语言或项目使用的构建系统。</p>
-<div style="break-before: page; page-break-before: always;"></div><h2 id="进一步漫谈"><a class="header" href="#进一步漫谈">进一步漫谈</a></h2>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="进一步漫谈-1"><a href="#进一步漫谈-1" class="header">进一步漫谈</a></h1>
+<h2 id="进一步漫谈"><a class="header" href="#进一步漫谈">进一步漫谈</a></h2>
 <p>我个人认为为几乎每个项目写一个 <code>justfile</code> 非常有用，无论大小。</p>
 <p>在一个有多个贡献者的大项目中，有一个包含项目工作所需的所有命令的文件是非常有用的，这样所有命令唾手可得。</p>
 <p>可能有不同的命令来测试、构建、检查、部署等等，把它们都放在一个地方是很方便的，可以减少你花在告诉人们要运行哪些命令和如何输入这些命令的时间。</p>
@@ -1967,6 +2178,11 @@ make: `test' is up to date.
 
         </div>
 
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
 
 
@@ -1975,13 +2191,13 @@ make: `test' is up to date.
         </script>
 
 
-        <script src="elasticlunr.min.js"></script>
-        <script src="mark.min.js"></script>
-        <script src="searcher.js"></script>
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
 
-        <script src="clipboard.min.js"></script>
-        <script src="highlight.js"></script>
-        <script src="book.js"></script>
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 
