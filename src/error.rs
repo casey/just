@@ -188,6 +188,10 @@ pub(crate) enum Error {
   GetConfirmation {
     io_error: io::Error,
   },
+  GlobImportNotFile {
+    path: Utf8PathBuf,
+    pattern: Token,
+  },
   GuardCode {
     recipe: String,
     line_number: usize,
@@ -413,6 +417,7 @@ impl Error {
       Self::Compile { compile_error } => Some(compile_error.context()),
       Self::Const { const_error } => Some(const_error.context()),
       Self::FunctionCall { function, .. } => Some(&function.token),
+      Self::GlobImportNotFile { pattern, .. } => Some(pattern),
       Self::ListInStringContext { context, .. } => Some(context.token()),
       Self::ListOperation { token, .. } => Some(token),
       Self::MissingImportFile { path } => Some(path),
@@ -862,6 +867,9 @@ impl ColorDisplay for Error {
       }
       GetConfirmation { io_error } => {
         write!(f, "failed to read confirmation from stdin: {io_error}")?;
+      }
+      GlobImportNotFile { path, .. } => {
+        write!(f, "glob import matched non-file `{path}`")?;
       }
       GuardCode {
         recipe,

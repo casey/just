@@ -129,6 +129,10 @@ pub(crate) enum CompileErrorKind {
     expected: RangeInclusive<usize>,
     function: String,
   },
+  GlobParse {
+    source: glob::ParseError,
+  },
+  GlobShellExpanded,
   GuardAndInfallibleSigil,
   IncompatibleSettings {
     first: Keyword,

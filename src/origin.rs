@@ -4,7 +4,7 @@ use super::*;
 pub(crate) struct Origin {
   pub(crate) file_depth: u32,
   pub(crate) file_path: Vec<Utf8PathBuf>,
-  pub(crate) import_offsets: Vec<usize>,
+  pub(crate) import_offsets: Vec<ImportOffset>,
   pub(crate) namepath: Option<Namepath>,
   pub(crate) path: Utf8PathBuf,
   pub(crate) working_directory: Utf8PathBuf,
@@ -22,7 +22,7 @@ impl Origin {
     }
   }
 
-  pub(crate) fn import(&self, path: Utf8PathBuf, import_offset: usize) -> Self {
+  pub(crate) fn import(&self, path: Utf8PathBuf, import_offset: ImportOffset) -> Self {
     Self {
       file_depth: self.file_depth + 1,
       file_path: self

@@ -10,7 +10,7 @@ pub(crate) struct Recipe<D = Dependency> {
   #[serde(skip)]
   pub(crate) file_depth: u32,
   #[serde(skip)]
-  pub(crate) import_offsets: Vec<usize>,
+  pub(crate) import_offsets: Vec<ImportOffset>,
   #[serde(skip)]
   pub(crate) module_path: Option<Modulepath>,
   pub(crate) name: Name,

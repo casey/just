@@ -27,7 +27,7 @@ pub(crate) struct Parser<'a> {
   dropped_comment: Option<Token>,
   expected_tokens: BTreeSet<TokenKind>,
   file_depth: u32,
-  import_offsets: Vec<usize>,
+  import_offsets: Vec<ImportOffset>,
   items: Vec<Item>,
   list_features: Vec<(ListFeature, Token)>,
   module_namepath: Option<&'a Namepath>,
@@ -43,7 +43,7 @@ impl<'a> Parser<'a> {
   /// Parse `lex` into an `Ast`
   pub(crate) fn parse(
     file_depth: u32,
-    import_offsets: &[usize],
+    import_offsets: &[ImportOffset],
     lex: &'a Lex,
     module_namepath: Option<&'a Namepath>,
     numerator: &'a mut Numerator,
@@ -555,18 +555,27 @@ impl<'a> Parser<'a> {
           Item::Unexport { attributes, name }
         }
         Some(Keyword::Import)
-          if self.next_are(&[Identifier, Identifier, StringToken])
+          if self.next_are(&[Identifier, Identifier, Identifier, StringToken])
+            || self.next_are(&[Identifier, Identifier, StringToken])
             || self.next_are(&[Identifier, QuestionMark])
             || self.next_are(&[Identifier, StringToken]) =>
         {
           self.presume_keyword(Keyword::Import)?;
           let optional = self.accepted(QuestionMark)?;
+          let glob = self.accepted_keyword(Keyword::Glob)?;
           let relative = self.parse_string_literal()?;
+          if glob {
+            self.unstable_features.insert(UnstableFeature::GlobImports);
+            if relative.expand {
+              return Err(relative.token.error(CompileErrorKind::GlobShellExpanded));
+            }
+          }
           let attributes = take_attributes();
           attributes.ensure_valid_attributes(ItemKind::Import, &relative.token)?;
           Item::Import {
-            absolute: None,
+            absolute: Vec::new(),
             attributes,
+            glob,
             optional,
             relative,
           }
@@ -3192,6 +3201,12 @@ mod tests {
     name: optional_import,
     text: "import? \"some/file/path.txt\"     \n",
     tree: (justfile (import ? "some/file/path.txt")),
+  }
+
+  test! {
+    name: glob_import,
+    text: "import? glob \"some/*.txt\"",
+    tree: (justfile (import ? glob "some/*.txt")),
   }
 
   test! {

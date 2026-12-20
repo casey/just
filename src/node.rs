@@ -28,12 +28,19 @@ impl Node for Item {
       Self::Assignment(assignment) => assignment.tree(),
       Self::Comment(comment) => comment.tree(),
       Self::Import {
-        relative, optional, ..
+        glob,
+        optional,
+        relative,
+        ..
       } => {
         let mut tree = Tree::atom("import");
 
         if *optional {
           tree = tree.push("?");
+        }
+
+        if *glob {
+          tree = tree.push("glob");
         }
 
         tree.push(format!("{relative}"))
