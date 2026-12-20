@@ -2,11 +2,10 @@ use {super::*, std::os::unix::ffi::OsStrExt};
 
 #[test]
 fn non_unicode_invocation_directory_is_an_error() {
-  let dir = std::ffi::OsStr::from_bytes(b"foo\xff");
-  let tempdir = tempdir();
-  fs::create_dir(tempdir.path().join(dir)).unwrap();
+  let dir = OsStr::from_bytes(b"foo\xff");
 
-  Test::with_tempdir(tempdir)
+  Test::new()
+    .create_dir(dir)
     .current_dir(dir)
     .stderr_regex("^error: current directory is not valid unicode: `.*/foo\u{FFFD}`\n$")
     .failure();
@@ -14,15 +13,9 @@ fn non_unicode_invocation_directory_is_an_error() {
 
 #[test]
 fn non_unicode_sibling_files_are_ignored() {
-  let tempdir = tempdir();
-  fs::write(
-    tempdir.path().join(std::ffi::OsStr::from_bytes(b"foo\xff")),
-    "",
-  )
-  .unwrap();
-
-  Test::with_tempdir(tempdir)
+  Test::new()
     .justfile("foo:\n echo bar")
+    .write(OsStr::from_bytes(b"foo\xff"), "")
     .stdout("bar\n")
     .stderr("echo bar\n")
     .success();

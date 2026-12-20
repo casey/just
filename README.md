@@ -3720,6 +3720,36 @@ bar: baz
 baz:
 ```
 
+#### Glob Imports
+
+The `glob` keyword<sup>master</sup>, which is currently unstable, may be used to
+import one or more files:
+
+```just
+set unstable
+
+import glob 'foo/*.just'
+```
+
+Or with `?` to import zero or more files:
+
+```just
+set unstable
+
+import? glob 'plugins/*.just'
+```
+
+Glob patterns are relative to the directory of the importing file.
+
+`*` matches zero or more characters, aside from `/`. A component that begins
+with `*` does not match path components starting with `.`. To match files
+starting with `.`, use `.*`. A leading `~/` is expanded.
+
+Within glob patterns, the only allowed component separator is `/`, and the
+characters `?`, `[`, `]`, `{`, `}`, and `\`, as well as `**`, are reserved.
+
+Glob patterns do not match non-Unicode paths.
+
 ### Modules
 
 A `justfile` can declare modules using `mod` statements<sup>1.19.0</sup>.

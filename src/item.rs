@@ -11,8 +11,9 @@ pub(crate) enum Item {
   Comment(String),
   Function(FunctionDefinition),
   Import {
-    absolute: Option<Utf8PathBuf>,
+    absolute: Vec<Utf8PathBuf>,
     attributes: AttributeSet,
+    glob: bool,
     optional: bool,
     relative: StringLiteral,
   },
@@ -112,12 +113,19 @@ impl ColorDisplay for Item {
         write!(f, ") := {}", function.body)
       }
       Self::Import {
-        relative, optional, ..
+        glob,
+        optional,
+        relative,
+        ..
       } => {
         write!(f, "import")?;
 
         if *optional {
           write!(f, "?")?;
+        }
+
+        if *glob {
+          write!(f, " glob")?;
         }
 
         write!(f, " {relative}")

@@ -81,6 +81,10 @@ fn readme() {
 
     fs::write(path, justfile).unwrap();
 
+    fs::create_dir(tmp.path().join("foo")).unwrap();
+
+    fs::write(tmp.path().join("foo/bar.just"), "").unwrap();
+
     let output = just()
       .current_dir(tmp.path())
       .arg("--dump")

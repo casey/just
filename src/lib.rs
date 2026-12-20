@@ -63,7 +63,9 @@ pub(crate) use {
     fragment::Fragment,
     function::Function,
     function_definition::FunctionDefinition,
+    glob::Glob,
     hash::Hash,
+    import_offset::ImportOffset,
     indentation::Indentation,
     interpreter::Interpreter,
     invocation::Invocation,
@@ -307,7 +309,9 @@ mod format_string_part;
 mod fragment;
 mod function;
 mod function_definition;
+mod glob;
 mod hash;
+mod import_offset;
 mod indentation;
 mod interpreter;
 mod invocation;

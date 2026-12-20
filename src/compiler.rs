@@ -74,31 +74,52 @@ impl Compiler {
             }
           }
           Item::Import {
-            relative,
             absolute,
+            glob,
             optional,
+            relative,
             ..
           } => {
-            let import = current
-              .path
-              .parent()
-              .unwrap()
-              .join(Self::expand_tilde(&relative.cooked)?)
-              .clean();
+            let parent = current.path.parent().unwrap();
 
-            if filesystem::is_file(&import)? {
+            let imports = if *glob {
+              let glob = Glob::parse(&relative.cooked)
+                .map_err(|source| relative.token.error(CompileErrorKind::GlobParse { source }))?;
+
+              let base = parent.join(Self::expand_tilde(&glob.prefix)?).clean();
+
+              glob.glob(&base, &relative.token)?
+            } else {
+              let import = parent.join(Self::expand_tilde(&relative.cooked)?).clean();
+
+              if filesystem::is_file(&import)? {
+                vec![import]
+              } else {
+                Vec::new()
+              }
+            };
+
+            if imports.is_empty() && !*optional {
+              return Err(Error::MissingImportFile {
+                path: relative.token.clone(),
+              });
+            }
+
+            for (index, import) in imports.into_iter().enumerate() {
               if current.file_path.contains(&import) {
                 return Err(Error::CircularImport {
                   current: current.path,
                   import,
                 });
               }
-              *absolute = Some(import.clone());
-              stack.push(current.import(import, relative.token.offset));
-            } else if !*optional {
-              return Err(Error::MissingImportFile {
-                path: relative.token.clone(),
-              });
+              absolute.push(import.clone());
+              stack.push(current.import(
+                import,
+                ImportOffset {
+                  index,
+                  offset: relative.token.offset,
+                },
+              ));
             }
           }
           _ => {}

@@ -89,10 +89,10 @@ impl<'a> Analyzer<'a> {
             self.functions.push(function);
           }
           Item::Import { absolute, .. } => {
-            if let Some(absolute) = absolute
-              && imports.insert(absolute)
-            {
-              stack.push(asts.get(&(module_path.clone(), absolute.clone())).unwrap());
+            for absolute in absolute {
+              if imports.insert(absolute) {
+                stack.push(asts.get(&(module_path.clone(), absolute.clone())).unwrap());
+              }
             }
           }
           Item::Module {

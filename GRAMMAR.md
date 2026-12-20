@@ -108,7 +108,7 @@ boolean       : ':=' ('true' | 'false')
 
 string_list   : '[' string (',' string)* ','? ']'
 
-import        : 'import' '?'? string? eol
+import        : 'import' '?'? 'glob'? string? eol
 
 module        : 'mod' '?'? NAME string? eol
 

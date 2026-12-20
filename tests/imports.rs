@@ -450,3 +450,195 @@ fn nested_multiply_imported_items_do_not_conflict() {
     .stdout("hello\n")
     .success();
 }
+
+#[test]
+fn glob_import() {
+  Test::new()
+    .justfile(
+      "
+        import glob 'foo/*.just'
+      ",
+    )
+    .write("foo/a.just", "d:\n\nc:")
+    .write("foo/b.just", "b:\n\na:")
+    .write("foo/c.txt", "^")
+    .write("foo/.d.just", "^")
+    .args(["--list", "--unsorted"])
+    .unstable()
+    .stdout(
+      "
+        Available recipes:
+            d
+            c
+            b
+            a
+      ",
+    )
+    .success();
+}
+
+#[test]
+fn glob_import_is_unstable() {
+  Test::new()
+    .justfile("import glob 'foo/*.just'")
+    .write("foo/a.just", "a:")
+    .stderr_regex("error: glob imports are currently unstable,.*")
+    .failure();
+}
+
+#[test]
+fn glob_import_star_directory() {
+  Test::new()
+    .justfile(
+      "
+        import glob 'foo/*/justfile'
+      ",
+    )
+    .write("foo/a/justfile", "a:")
+    .write("foo/b/bar", "^")
+    .write("foo/c", "^")
+    .write("foo/d/justfile", "d:")
+    .arg("--summary")
+    .unstable()
+    .stdout("a d\n")
+    .success();
+}
+
+#[test]
+fn glob_import_matching_importing_file_is_circular() {
+  Test::new()
+    .justfile("import glob '*'")
+    .unstable()
+    .stderr_regex(path_for_regex(
+      "error: import `.*/justfile` in `.*/justfile` is circular\n",
+    ))
+    .failure();
+}
+
+#[test]
+fn glob_import_without_matches_is_an_error() {
+  Test::new()
+    .justfile(
+      "
+        import glob 'foo/*.just'
+      ",
+    )
+    .unstable()
+    .stderr(
+      "
+        error: could not find source file for import
+         ——▶ justfile:1:13
+          │
+        1 │ import glob 'foo/*.just'
+          │             ^^^^^^^^^^^^
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn optional_glob_import_without_matches_is_ignored() {
+  Test::new()
+    .justfile(
+      "
+        import? glob 'foo/*.just'
+
+        foo:
+      ",
+    )
+    .arg("--summary")
+    .unstable()
+    .stdout("foo\n")
+    .success();
+}
+
+#[test]
+fn glob_import_matching_directory_is_an_error() {
+  Test::new()
+    .justfile(
+      "
+        import glob 'foo/*'
+      ",
+    )
+    .create_dir("foo/bar")
+    .unstable()
+    .stderr_regex(
+      "error: glob import matched non-file `.*foo.bar`\n(.|\n)*import glob 'foo/\\*'(.|\n)*",
+    )
+    .failure();
+}
+
+#[test]
+fn glob_import_parse_error() {
+  Test::new()
+    .justfile(
+      "
+        import glob 'foo/**/bar'
+      ",
+    )
+    .unstable()
+    .stderr(
+      "
+        error: failed to parse glob: `**` is reserved
+         ——▶ justfile:1:13
+          │
+        1 │ import glob 'foo/**/bar'
+          │             ^^^^^^^^^^^^
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn glob_imports_dump_correctly() {
+  Test::new()
+    .justfile(
+      "
+        import? glob 'foo/*.just'
+      ",
+    )
+    .arg("--dump")
+    .unstable()
+    .stdout("import? glob 'foo/*.just'\n")
+    .success();
+}
+
+#[test]
+fn glob_import_paths_beginning_with_tilde_are_expanded_to_homdir() {
+  if cfg!(windows) {
+    return;
+  }
+  Test::new()
+    .justfile(
+      "
+        import glob '~/*.just'
+      ",
+    )
+    .write("foobar/mod.just", "foo:")
+    .arg("--summary")
+    .env("HOME", "foobar")
+    .unstable()
+    .stdout("foo\n")
+    .success();
+}
+
+#[test]
+fn shell_expanded_glob_import_is_an_error() {
+  Test::new()
+    .justfile(
+      "
+        import glob x'foo/*.just'
+      ",
+    )
+    .unstable()
+    .stderr(
+      "
+        error: glob patterns cannot be shell-expanded strings
+         ——▶ justfile:1:14
+          │
+        1 │ import glob x'foo/*.just'
+          │              ^^^^^^^^^^^^
+      ",
+    )
+    .failure();
+}

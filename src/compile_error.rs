@@ -246,6 +246,8 @@ impl Display for CompileError {
         Count::numbered("argument", arguments),
         expected.display(),
       ),
+      GlobParse { source } => write!(f, "failed to parse glob: {source}"),
+      GlobShellExpanded => write!(f, "glob patterns cannot be shell-expanded strings"),
       GuardAndInfallibleSigil => write!(
         f,
         "the guard `?` and infallible `-` sigils may not be used together"

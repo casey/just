@@ -22,6 +22,7 @@ pub(crate) enum Keyword {
   F,
   Fallback,
   False,
+  Glob,
   Guards,
   If,
   IgnoreComments,
