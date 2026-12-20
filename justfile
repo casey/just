@@ -85,6 +85,7 @@ publish:
   git clone --depth 1 git@github.com:casey/just.git tmp/release
   cd tmp/release
   ! grep '<sup>master</sup>' README.md
+  cargo publish --dry-run
   VERSION=`sed -En 's/version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' Cargo.toml | head -1`
   git tag -a $VERSION -m "Release $VERSION"
   git push origin $VERSION
