@@ -1,6 +1,54 @@
 Changelog
 =========
 
+[1.60.0](https://github.com/casey/just/releases/tag/1.60.0) - 2026-12-19
+------------------------------------------------------------------------
+
+### Changed
+- Replace `dotenvy` with a recursive descent parser ([#3807](https://github.com/casey/just/pull/3807) by [casey](https://github.com/casey))
+- Preserve trailing comments on attributes ([#3776](https://github.com/casey/just/pull/3776) by [casey](https://github.com/casey))
+- Preserve trailing comments on recipes ([#3775](https://github.com/casey/just/pull/3775) by [casey](https://github.com/casey))
+- Invalidate cache when outputs are modified ([#3763](https://github.com/casey/just/pull/3763) by [casey](https://github.com/casey))
+- Print recipe usage when `--help` or `-h` is passed to a recipe with options ([#3755](https://github.com/casey/just/pull/3755) by [casey](https://github.com/casey))
+
+### Added
+- Add glob imports ([#3812](https://github.com/casey/just/pull/3812) by [casey](https://github.com/casey))
+- Allow defaults with `${FOO:-default}` in `.env` files ([#3811](https://github.com/casey/just/pull/3811) by [casey](https://github.com/casey))
+- Add `[dotenv(path)]` attribute ([#3803](https://github.com/casey/just/pull/3803) by [casey](https://github.com/casey))
+- Add `--include-private` to include private recipes in listings ([#3796](https://github.com/casey/just/pull/3796) by [casey](https://github.com/casey))
+- Format multiple files with `--fmt-files` ([#3786](https://github.com/casey/just/pull/3786) by [casey](https://github.com/casey))
+- Add `set dry-run` ([#3754](https://github.com/casey/just/pull/3754) by [casey](https://github.com/casey))
+- Print module usage with `just module --help` ([#3757](https://github.com/casey/just/pull/3757) by [casey](https://github.com/casey))
+
+### Misc
+- Improve dotenv variable substitution error messages ([#3810](https://github.com/casey/just/pull/3810) by [casey](https://github.com/casey))
+- Fix dotenv command parse error message ([#3809](https://github.com/casey/just/pull/3809) by [casey](https://github.com/casey))
+- Remove dev dependency on `dotenvy` ([#3808](https://github.com/casey/just/pull/3808) by [casey](https://github.com/casey))
+- Use `mdbook-linkcheck2` in release workflow ([#3806](https://github.com/casey/just/pull/3806) by [casey](https://github.com/casey))
+- Mention if working directory is inaccessible in spawn errors ([#3805](https://github.com/casey/just/pull/3805) by [casey](https://github.com/casey))
+- Switch to `mdbook-linkcheck2` ([#3804](https://github.com/casey/just/pull/3804) by [casey](https://github.com/casey))
+- Fix `bash-completion` package name in readme ([#3800](https://github.com/casey/just/pull/3800) by [casey](https://github.com/casey))
+- Fix readme typos ([#3798](https://github.com/casey/just/pull/3798) by [casey](https://github.com/casey))
+- Link to `cargo-limit` in contribution section of readme ([#3795](https://github.com/casey/just/pull/3795) by [casey](https://github.com/casey))
+- Fix `--timestamp-format` example ([#3793](https://github.com/casey/just/pull/3793) by [casey](https://github.com/casey))
+- Remove lifetime from `Token` ([#3792](https://github.com/casey/just/pull/3792) by [casey](https://github.com/casey))
+- Don't stop at the first error when formatting multiple files ([#3790](https://github.com/casey/just/pull/3790) by [casey](https://github.com/casey))
+- Only accept overrides, a search directory, or arguments when they are used ([#3788](https://github.com/casey/just/pull/3788) by [casey](https://github.com/casey))
+- Use kebab-case for subcommand names ([#3787](https://github.com/casey/just/pull/3787) by [casey](https://github.com/casey))
+- Remove unused `target_rustflags` variables from release workflow ([#3779](https://github.com/casey/just/pull/3779) by [casey](https://github.com/casey))
+- Ignore comments inside delimiters ([#3778](https://github.com/casey/just/pull/3778) by [casey](https://github.com/casey))
+- Use `just.systems` as homepage in Cargo.toml ([#3777](https://github.com/casey/just/pull/3777) by [casey](https://github.com/casey))
+- Various refactors ([#3768](https://github.com/casey/just/pull/3768) by [casey](https://github.com/casey))
+- Move caching into `Recipe::cache_status()` ([#3767](https://github.com/casey/just/pull/3767) by [casey](https://github.com/casey))
+- Store output paths on cache lock ([#3766](https://github.com/casey/just/pull/3766) by [casey](https://github.com/casey))
+- Serialize BLAKE3 hashes as hexadecimal ([#3765](https://github.com/casey/just/pull/3765) by [casey](https://github.com/casey))
+- Add more `filesystem` functions ([#3764](https://github.com/casey/just/pull/3764) by [casey](https://github.com/casey))
+- Add example using `eager` keyword to readme ([#3761](https://github.com/casey/just/pull/3761) by [casey](https://github.com/casey))
+- Note that recipe `-h` / `--help` options are unreleased ([#3756](https://github.com/casey/just/pull/3756) by [casey](https://github.com/casey))
+- Remove `JUST_` environment variables from the test environment ([#3753](https://github.com/casey/just/pull/3753) by [casey](https://github.com/casey))
+- Add global fallback justfile ([#3752](https://github.com/casey/just/pull/3752) by [casey](https://github.com/casey))
+- Add `mise` integration section to readme ([#3751](https://github.com/casey/just/pull/3751) by [casey](https://github.com/casey))
+
 [1.59.0](https://github.com/casey/just/releases/tag/1.59.0) - 2026-10-14
 ------------------------------------------------------------------------
 
