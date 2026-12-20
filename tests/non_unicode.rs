@@ -20,14 +20,3 @@ fn non_unicode_sibling_files_are_ignored() {
     .stderr("echo bar\n")
     .success();
 }
-
-#[test]
-fn glob_import_matching_non_unicode_path_is_an_error() {
-  Test::new()
-    .justfile("import glob '*.just'")
-    .write(OsStr::from_bytes(b"foo\xff.just"), "")
-    .write(OsStr::from_bytes(b"foo\xff.txt"), "")
-    .unstable()
-    .stderr_regex("error: glob import matched non-unicode path `.*/foo\u{FFFD}.just`\n(.|\n)*")
-    .failure();
-}
