@@ -42,7 +42,6 @@ pub(crate) struct Settings {
   pub(crate) no_exit_message: bool,
   pub(crate) positional_arguments: bool,
   pub(crate) quiet: bool,
-  #[serde(skip)]
   pub(crate) script_interpreter: Option<Interpreter<String>>,
   pub(crate) shell: Option<Interpreter<String>>,
   pub(crate) tempdir: Option<String>,

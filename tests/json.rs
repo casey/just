@@ -124,6 +124,7 @@ struct Settings<'a> {
   no_exit_message: bool,
   positional_arguments: bool,
   quiet: bool,
+  script_interpreter: Option<Interpreter<'a>>,
   shell: Option<Interpreter<'a>>,
   tempdir: Option<&'a str>,
   unstable: bool,
@@ -717,6 +718,7 @@ fn settings() {
       set indentation := \"  \"
       set positional-arguments
       set quiet
+      set script-interpreter := ['d', 'e', 'f']
       set shell := ['a', 'b', 'c']
       foo:
         #!bar
@@ -748,6 +750,10 @@ fn settings() {
         indentation: Some("  "),
         positional_arguments: true,
         quiet: true,
+        script_interpreter: Some(Interpreter {
+          arguments: ["e", "f"].into(),
+          command: "d",
+        }),
         shell: Some(Interpreter {
           arguments: ["b", "c"].into(),
           command: "a",
