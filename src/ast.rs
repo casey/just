@@ -37,10 +37,8 @@ impl Ast {
       }
     })
   }
-}
 
-impl ColorDisplay for Ast {
-  fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
+  pub(crate) fn fmt_items(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let mut newlines = 0;
     for (i, item) in self.items.iter().enumerate() {
       if matches!(item, Item::Newline) {
@@ -63,10 +61,20 @@ impl ColorDisplay for Ast {
         && !matches!(last, Item::Newline)
       {
         write!(f, " ")?;
+      } else {
+        write!(f, "{}", color.margin())?;
       }
 
       write!(f, "{}", item.color_display(color))?;
     }
+
+    Ok(())
+  }
+}
+
+impl ColorDisplay for Ast {
+  fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
+    self.fmt_items(f, color)?;
 
     if !self.items.is_empty() {
       writeln!(f)?;

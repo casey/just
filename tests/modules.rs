@@ -2201,3 +2201,181 @@ fn argument_count_mismatch_usage_hint_includes_module_path() {
     )
     .failure();
 }
+
+#[test]
+fn inline_modules_are_unstable() {
+  Test::new()
+    .justfile(
+      "
+        mod foo::
+          bar:
+      ",
+    )
+    .stderr_regex("error: inline modules are currently unstable,.*")
+    .failure();
+}
+
+#[test]
+fn inline_module_recipes_can_be_run() {
+  Test::new()
+    .justfile(
+      "
+        mod foo::
+          bar:
+            @echo bar
+      ",
+    )
+    .unstable()
+    .args(["foo", "bar"])
+    .stdout("bar\n")
+    .success();
+}
+
+#[test]
+fn inline_modules_can_be_nested() {
+  Test::new()
+    .justfile(
+      "
+        mod foo::
+          mod bar::
+            baz:
+              @echo {{ module_path() }}
+      ",
+    )
+    .unstable()
+    .args(["foo", "bar", "baz"])
+    .stdout("foo::bar\n")
+    .success();
+}
+
+#[test]
+fn inline_modules_use_directory_of_source_file() {
+  Test::new()
+    .justfile("import 'foo/bar.just'")
+    .write(
+      "foo/bar.just",
+      "
+        mod bar::
+          import 'baz.just'
+      ",
+    )
+    .write(
+      "foo/baz.just",
+      "
+        baz:
+          @cat qux
+      ",
+    )
+    .write("foo/qux", "ok\n")
+    .unstable()
+    .args(["bar", "baz"])
+    .stdout("ok\n")
+    .success();
+}
+
+#[test]
+fn inline_modules_require_body() {
+  Test::new()
+    .justfile(
+      "
+        mod foo::
+        bar:
+      ",
+    )
+    .unstable()
+    .stderr(
+      "
+        error: expected end of line or indent, but found identifier
+         ——▶ justfile:2:1
+          │
+        2 │ bar:
+          │ ^^^
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn inline_module_recipes_are_not_default_recipe_of_parent() {
+  Test::new()
+    .justfile(
+      "
+        mod foo::
+          bar:
+            @echo bar
+
+        baz:
+          @echo baz
+      ",
+    )
+    .unstable()
+    .stdout("baz\n")
+    .success();
+}
+
+#[test]
+fn inline_module_subcommand_runs_default_recipe() {
+  Test::new()
+    .justfile(
+      "
+        baz:
+          @echo baz
+
+        mod foo::
+          bar:
+            @echo bar
+      ",
+    )
+    .unstable()
+    .arg("foo")
+    .stdout("bar\n")
+    .success();
+}
+
+#[test]
+fn inline_modules_do_not_inherit_variables() {
+  Test::new()
+    .justfile(
+      "
+        x := 'a'
+
+        mod foo::
+          bar:
+            @echo {{ x }}
+      ",
+    )
+    .unstable()
+    .args(["foo", "bar"])
+    .stderr(
+      "
+        error: variable `x` not defined
+         ——▶ justfile:5:14
+          │
+        5 │     @echo {{ x }}
+          │              ^
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn inline_modules_with_same_name_can_be_conditionally_enabled() {
+  Test::new()
+    .justfile(
+      "
+        [unix]
+        mod foo::
+          bar:
+            @echo unix
+
+        [windows]
+        mod foo::
+          bar:
+            @echo windows
+      ",
+    )
+    .unstable()
+    .args(["foo", "bar"])
+    .stdout(if cfg!(windows) { "windows\n" } else { "unix\n" })
+    .success();
+}

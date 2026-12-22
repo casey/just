@@ -849,7 +849,7 @@ impl<D: Display> ColorDisplay for Recipe<D> {
       }
       for (j, fragment) in line.fragments.iter().enumerate() {
         if j == 0 {
-          write!(f, "{}", color.indentation())?;
+          write!(f, "{}{}", color.margin(), color.indentation())?;
         }
         match fragment {
           Fragment::Text { token } => write!(f, "{}", token.lexeme())?,
