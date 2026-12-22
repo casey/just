@@ -2274,25 +2274,18 @@ fn inline_modules_use_directory_of_source_file() {
 }
 
 #[test]
-fn inline_modules_require_body() {
+fn inline_modules_may_be_empty() {
   Test::new()
     .justfile(
       "
         mod foo::
         bar:
+          @echo bar
       ",
     )
     .unstable()
-    .stderr(
-      "
-        error: expected end of line or indent, but found identifier
-         ——▶ justfile:2:1
-          │
-        2 │ bar:
-          │ ^^^
-      ",
-    )
-    .failure();
+    .stdout("bar\n")
+    .success();
 }
 
 #[test]

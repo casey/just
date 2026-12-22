@@ -444,7 +444,7 @@ impl<'a> Parser<'a> {
       self.ast.items.push(item);
 
       let unterminated = match self.ast.items.last().unwrap() {
-        Item::Module { ast: Some(_), .. } => {
+        Item::Module { ast: Some(ast), .. } if !ast.items.is_empty() => {
           self.ast.items.push(Item::Newline);
           false
         }
@@ -502,12 +502,6 @@ impl<'a> Parser<'a> {
       return Err(self.error(CompileErrorKind::ParsingRecursionDepthExceeded)?);
     }
 
-    self.expect(Eol)?;
-
-    while self.accepted(Eol)? {}
-
-    self.expect(Indent)?;
-
     let origin = self
       .ast
       .origin
@@ -515,11 +509,21 @@ impl<'a> Parser<'a> {
 
     let outer = mem::replace(&mut self.ast, Ast::new(None, origin));
 
-    self.recursion_depth += 1;
+    if self
+      .rest()
+      .find(|token| token.kind != Eol)
+      .is_some_and(|token| token.kind == Indent)
+    {
+      while self.accepted(Eol)? {}
 
-    self.parse_items(true)?;
+      self.presume(Indent)?;
 
-    self.recursion_depth -= 1;
+      self.recursion_depth += 1;
+
+      self.parse_items(true)?;
+
+      self.recursion_depth -= 1;
+    }
 
     Ok(mem::replace(&mut self.ast, outer))
   }
@@ -607,6 +611,8 @@ impl<'a> Parser<'a> {
 
           let doc = self.take_doc_comment(&attributes);
 
+          let trailing_comment = self.accept_comment()?;
+
           let ast = self.parse_module_body(&name)?;
 
           Item::Module {
@@ -617,6 +623,7 @@ impl<'a> Parser<'a> {
             name,
             optional: false,
             relative: None,
+            trailing_comment,
           }
         }
         Some(Keyword::Mod)
@@ -651,6 +658,7 @@ impl<'a> Parser<'a> {
             name,
             optional,
             relative,
+            trailing_comment: None,
           }
         }
         Some(Keyword::Set)
@@ -3282,6 +3290,12 @@ mod tests {
     name: inline_module,
     text: "mod foo::\n\n  mod bar::\n    baz:\n  qux:",
     tree: (justfile (mod foo (justfile (mod bar (justfile (recipe baz))) (recipe qux)))),
+  }
+
+  test! {
+    name: empty_inline_module,
+    text: "mod foo::\n  mod bar::\n  baz:",
+    tree: (justfile (mod foo (justfile (mod bar (justfile)) (recipe baz)))),
   }
 
   test! {

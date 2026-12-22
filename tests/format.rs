@@ -1588,6 +1588,42 @@ fn dump_inline_module() {
 }
 
 #[test]
+fn dump_empty_inline_module() {
+  let justfile = "
+    mod foo::
+    bar:
+
+    mod baz:: # baz
+
+    mod qux::
+  ";
+
+  Test::new()
+    .arg("--dump")
+    .justfile(justfile)
+    .unstable()
+    .stdout(justfile)
+    .success();
+}
+
+#[test]
+fn dump_inline_module_trailing_comment() {
+  let justfile = "
+    mod foo:: # foo
+        bar:
+
+    baz:
+  ";
+
+  Test::new()
+    .arg("--dump")
+    .justfile(justfile)
+    .unstable()
+    .stdout(justfile)
+    .success();
+}
+
+#[test]
 fn dump_indentation_tab() {
   Test::new()
     .args(["--dump", "--indentation", "\t"])
