@@ -8,13 +8,23 @@ pub(crate) struct Ast {
   pub(crate) dropped_comment: Option<Token>,
   pub(crate) items: Vec<Item>,
   pub(crate) list_features: Vec<(ListFeature, Token)>,
-  pub(crate) module_path: Modulepath,
+  pub(crate) origin: Origin,
   pub(crate) unstable_features: BTreeSet<UnstableFeature>,
   pub(crate) warnings: Vec<Warning>,
-  pub(crate) working_directory: Utf8PathBuf,
 }
 
 impl Ast {
+  pub(crate) fn new(dropped_comment: Option<Token>, origin: Origin) -> Self {
+    Self {
+      dropped_comment,
+      items: Vec::new(),
+      list_features: Vec::new(),
+      origin,
+      unstable_features: BTreeSet::new(),
+      warnings: Vec::new(),
+    }
+  }
+
   pub(crate) fn indentation(&self) -> Option<Indentation> {
     self.items.iter().find_map(|item| {
       if let Item::Setting(set) = item

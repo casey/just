@@ -202,7 +202,7 @@ impl<'a> Analyzer<'a> {
     }
 
     for ((path, name), value) in &config.overrides {
-      if *path == ast.module_path
+      if path == module_path
         && let Some(assignment) = assignments.get(name)
       {
         overrides.insert(assignment.number, value.clone());
@@ -361,7 +361,7 @@ impl<'a> Analyzer<'a> {
     let (recipes, disabled_recipes) = RecipeResolver::resolve_recipes(
       &absent_modules,
       &mut evaluator,
-      &ast.module_path,
+      module_path,
       &self.modules,
       &settings,
       deduplicated_recipes,
@@ -478,7 +478,7 @@ impl<'a> Analyzer<'a> {
       groups: groups.into(),
       loaded: loaded.into(),
       module_aliases,
-      module_path: ast.module_path.clone(),
+      module_path: module_path.clone(),
       modules: self.modules,
       name,
       private,
@@ -489,7 +489,7 @@ impl<'a> Analyzer<'a> {
       unexports: self.unexports,
       unstable_features,
       warnings: self.warnings,
-      working_directory: ast.working_directory.clone(),
+      working_directory: ast.origin.working_directory.clone(),
     })
   }
 

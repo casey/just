@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct Origin {
   pub(crate) file_depth: u32,
   pub(crate) file_path: Vec<Utf8PathBuf>,
