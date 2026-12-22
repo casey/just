@@ -24,16 +24,12 @@ use {super::*, TokenKind::*};
 /// token, the set is cleared. If the parser finds a token which is unexpected,
 /// the elements of the set are printed in the resultant error message.
 pub(crate) struct Parser<'a> {
-  dropped_comment: Option<Token>,
+  ast: Ast,
   expected_tokens: BTreeSet<TokenKind>,
-  items: Vec<Item>,
-  list_features: Vec<(ListFeature, Token)>,
   next_token: usize,
   numerator: &'a mut Numerator,
-  origin: &'a Origin,
   recursion_depth: usize,
   tokens: &'a [Token],
-  unstable_features: BTreeSet<UnstableFeature>,
 }
 
 impl<'a> Parser<'a> {
@@ -41,19 +37,15 @@ impl<'a> Parser<'a> {
   pub(crate) fn parse(
     lex: &'a Lex,
     numerator: &'a mut Numerator,
-    origin: &'a Origin,
+    origin: &Origin,
   ) -> CompileResult<Ast> {
     Self {
-      dropped_comment: lex.dropped_comment.clone(),
+      ast: Ast::new(lex.dropped_comment.clone(), origin.clone()),
       expected_tokens: BTreeSet::new(),
-      items: Vec::new(),
-      list_features: Vec::new(),
       next_token: 0,
       numerator,
-      origin,
       recursion_depth: 0,
       tokens: &lex.tokens,
-      unstable_features: BTreeSet::new(),
     }
     .parse_ast()
   }
@@ -78,7 +70,7 @@ impl<'a> Parser<'a> {
   }
 
   fn list_feature(&mut self, feature: ListFeature, token: &Token) {
-    self.list_features.push((feature, token.clone()));
+    self.ast.list_features.push((feature, token.clone()));
   }
 
   /// Construct an unexpected token error with the token returned by
@@ -411,7 +403,7 @@ impl<'a> Parser<'a> {
       return None;
     }
 
-    let mut items = self.items.iter().rev();
+    let mut items = self.ast.items.iter().rev();
 
     if !matches!(items.next()?, Item::Newline) {
       return None;
@@ -437,8 +429,8 @@ impl<'a> Parser<'a> {
       return None;
     }
 
-    self.items.pop().unwrap();
-    self.items.pop().unwrap();
+    self.ast.items.pop().unwrap();
+    self.ast.items.pop().unwrap();
 
     Some(doc)
   }
@@ -451,15 +443,15 @@ impl<'a> Parser<'a> {
       let mut attributes = self.parse_attributes()?;
 
       let item = self.parse_item(&mut attributes)?;
-      self.items.push(item);
+      self.ast.items.push(item);
 
-      let unterminated = match self.items.last().unwrap() {
+      let unterminated = match self.ast.items.last().unwrap() {
         Item::Newline => false,
         Item::Recipe(recipe) => {
           if recipe.body.is_empty() {
             true
           } else {
-            self.items.push(Item::Newline);
+            self.ast.items.push(Item::Newline);
             false
           }
         }
@@ -474,12 +466,12 @@ impl<'a> Parser<'a> {
 
       if unterminated {
         if let Some(comment) = self.accept_comment()? {
-          self.items.push(Item::Comment(comment));
+          self.ast.items.push(Item::Comment(comment));
         }
 
         if !self.next_is(Eof) {
           self.expect(Eol)?;
-          self.items.push(Item::Newline);
+          self.ast.items.push(Item::Newline);
         }
       }
     }
@@ -491,20 +483,7 @@ impl<'a> Parser<'a> {
       ))?);
     }
 
-    Ok(Ast {
-      dropped_comment: self.dropped_comment,
-      items: self.items,
-      list_features: self.list_features,
-      module_path: self
-        .origin
-        .namepath
-        .as_ref()
-        .map(Into::into)
-        .unwrap_or_default(),
-      unstable_features: self.unstable_features,
-      warnings: Vec::new(),
-      working_directory: self.origin.working_directory.clone(),
-    })
+    Ok(self.ast)
   }
 
   fn parse_item(
@@ -554,7 +533,10 @@ impl<'a> Parser<'a> {
           let glob = self.accepted_keyword(Keyword::Glob)?;
           let relative = self.parse_string_literal()?;
           if glob {
-            self.unstable_features.insert(UnstableFeature::GlobImports);
+            self
+              .ast
+              .unstable_features
+              .insert(UnstableFeature::GlobImports);
             if relative.expand {
               return Err(relative.token.error(CompileErrorKind::GlobShellExpanded));
             }
@@ -648,6 +630,7 @@ impl<'a> Parser<'a> {
     attributes: AttributeSet,
   ) -> CompileResult<FunctionDefinition> {
     self
+      .ast
       .unstable_features
       .insert(UnstableFeature::UserDefinedFunctions);
 
@@ -698,7 +681,7 @@ impl<'a> Parser<'a> {
       attributes,
       eager,
       export,
-      file_depth: self.origin.file_depth,
+      file_depth: self.ast.origin.file_depth,
       name,
       number: self.numerator.next_binding(),
       prelude: false,
@@ -1462,8 +1445,8 @@ impl<'a> Parser<'a> {
       body,
       dependencies,
       doc,
-      file_depth: self.origin.file_depth,
-      import_offsets: self.origin.import_offsets.clone(),
+      file_depth: self.ast.origin.file_depth,
+      import_offsets: self.ast.origin.import_offsets.clone(),
       module_path: None,
       name,
       number: self.numerator.next_recipe(),
@@ -1641,7 +1624,10 @@ impl<'a> Parser<'a> {
       Keyword::IgnoreComments => Some(Setting::IgnoreComments(self.parse_set_bool()?)),
       Keyword::Lazy => Some(Setting::Lazy(self.parse_set_bool()?)),
       Keyword::Lists => {
-        self.unstable_features.insert(UnstableFeature::ListsSetting);
+        self
+          .ast
+          .unstable_features
+          .insert(UnstableFeature::ListsSetting);
         Some(Setting::Lists(self.parse_set_bool()?))
       }
       Keyword::NoCd => Some(Setting::NoCd(self.parse_set_bool()?)),
@@ -1801,6 +1787,7 @@ impl<'a> Parser<'a> {
 
         if kind == AttributeKind::Cache {
           self
+            .ast
             .unstable_features
             .insert(UnstableFeature::CachedRecipes);
         }
