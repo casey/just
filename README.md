@@ -3794,6 +3794,15 @@ If a module is named `foo`, `just` will search for the module file in `foo.just`
 `foo/mod.just`, `foo/justfile`, and `foo/.justfile`. In the latter two cases,
 the module file may have any capitalization.
 
+Modules may also be declared inline using `::`, followed by the indented module
+body:
+
+```justfile
+mod bar::
+  b:
+    @echo B
+```
+
 Module statements may be of the form:
 
 ```justfile

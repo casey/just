@@ -1565,6 +1565,29 @@ fn dump_indentation_two_spaces() {
 }
 
 #[test]
+fn dump_inline_module() {
+  let justfile = "
+    # foo
+    [private]
+    mod foo::
+        # bar
+        [no-cd]
+        bar:
+            echo bar
+
+        mod baz::
+            qux:
+  ";
+
+  Test::new()
+    .arg("--dump")
+    .justfile(justfile)
+    .unstable()
+    .stdout(justfile)
+    .success();
+}
+
+#[test]
 fn dump_indentation_tab() {
   Test::new()
     .args(["--dump", "--indentation", "\t"])

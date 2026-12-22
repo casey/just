@@ -10,6 +10,7 @@ use {
 
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Color {
+  depth: usize,
   indentation: Indentation,
   is_terminal: bool,
   style: Style,
@@ -93,8 +94,19 @@ impl Color {
     self.restyle(Style::new().fg(Yellow).bold())
   }
 
+  pub(crate) fn indent(self) -> Self {
+    Self {
+      depth: self.depth + 1,
+      ..self
+    }
+  }
+
   pub(crate) fn indentation(self) -> Indentation {
     self.indentation
+  }
+
+  pub(crate) fn margin(self) -> String {
+    self.indentation.to_string().repeat(self.depth)
   }
 
   pub(crate) fn message(self) -> Self {

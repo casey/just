@@ -111,6 +111,7 @@ string_list   : '[' string (',' string)* ','? ']'
 import        : 'import' '?'? 'glob'? string? eol
 
 module        : 'mod' '?'? NAME string? eol
+              | 'mod' NAME '::' NEWLINE+ INDENT item+ DEDENT
 
 expression    : disjunct || expression
               | disjunct

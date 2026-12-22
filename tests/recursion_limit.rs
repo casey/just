@@ -32,6 +32,19 @@ fn user_defined_function_recursion_limit() {
     .failure();
 }
 
+#[test]
+fn inline_module_recursion_limit() {
+  let mut justfile = String::new();
+  for i in 0..500 {
+    justfile.push_str(&" ".repeat(i));
+    justfile.push_str("mod foo::\n");
+  }
+  Test::new()
+    .justfile(&justfile)
+    .stderr_regex("error: parsing recursion depth exceeded\n.*")
+    .failure();
+}
+
 const RECURSION_LIMIT_REACHED: &str = if cfg!(windows) {
   "
 error: parsing recursion depth exceeded

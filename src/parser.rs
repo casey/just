@@ -47,7 +47,7 @@ impl<'a> Parser<'a> {
       recursion_depth: 0,
       tokens: &lex.tokens,
     }
-    .parse_ast()
+    .parse_justfile()
   }
 
   pub(crate) fn parse_source(
@@ -435,17 +435,19 @@ impl<'a> Parser<'a> {
     Some(doc)
   }
 
-  /// Parse a justfile, consumes self
-  fn parse_ast(mut self) -> CompileResult<Ast> {
-    self.accept(ByteOrderMark)?;
-
-    while !self.accepted(Eof)? {
+  fn parse_items(&mut self, inline: bool) -> CompileResult {
+    let terminator = if inline { Dedent } else { Eof };
+    while !self.accepted(terminator)? {
       let mut attributes = self.parse_attributes()?;
 
       let item = self.parse_item(&mut attributes)?;
       self.ast.items.push(item);
 
       let unterminated = match self.ast.items.last().unwrap() {
+        Item::Module { ast: Some(_), .. } => {
+          self.ast.items.push(Item::Newline);
+          false
+        }
         Item::Newline => false,
         Item::Recipe(recipe) => {
           if recipe.body.is_empty() {
@@ -469,12 +471,21 @@ impl<'a> Parser<'a> {
           self.ast.items.push(Item::Comment(comment));
         }
 
-        if !self.next_is(Eof) {
+        if !self.next_is(terminator) {
           self.expect(Eol)?;
           self.ast.items.push(Item::Newline);
         }
       }
     }
+
+    Ok(())
+  }
+
+  /// Parse a justfile
+  fn parse_justfile(mut self) -> CompileResult<Ast> {
+    self.accept(ByteOrderMark)?;
+
+    self.parse_items(false)?;
 
     if self.next_token != self.tokens.len() {
       return Err(self.internal_error(format!(
@@ -484,6 +495,33 @@ impl<'a> Parser<'a> {
     }
 
     Ok(self.ast)
+  }
+
+  fn parse_module_body(&mut self, name: &Name) -> CompileResult<Ast> {
+    if self.recursion_depth == RECURSION_LIMIT {
+      return Err(self.error(CompileErrorKind::ParsingRecursionDepthExceeded)?);
+    }
+
+    self.expect(Eol)?;
+
+    while self.accepted(Eol)? {}
+
+    self.expect(Indent)?;
+
+    let origin = self
+      .ast
+      .origin
+      .module(name.clone(), self.ast.origin.path.clone());
+
+    let outer = mem::replace(&mut self.ast, Ast::new(None, origin));
+
+    self.recursion_depth += 1;
+
+    self.parse_items(true)?;
+
+    self.recursion_depth -= 1;
+
+    Ok(mem::replace(&mut self.ast, outer))
   }
 
   fn parse_item(
@@ -551,6 +589,36 @@ impl<'a> Parser<'a> {
             relative,
           }
         }
+        Some(Keyword::Mod) if self.next_are(&[Identifier, Identifier, ColonColon]) => {
+          self.presume_keyword(Keyword::Mod)?;
+
+          let name = self.parse_name()?;
+
+          self.presume(ColonColon)?;
+
+          self
+            .ast
+            .unstable_features
+            .insert(UnstableFeature::InlineModules);
+
+          let attributes = take_attributes();
+
+          attributes.ensure_valid_attributes(ItemKind::Module, &name)?;
+
+          let doc = self.take_doc_comment(&attributes);
+
+          let ast = self.parse_module_body(&name)?;
+
+          Item::Module {
+            absolute: None,
+            ast: Some(ast),
+            attributes,
+            doc,
+            name,
+            optional: false,
+            relative: None,
+          }
+        }
         Some(Keyword::Mod)
           if self.line_is(&[Identifier, Identifier])
             || self.next_are(&[Identifier, Identifier, Identifier, StringToken])
@@ -577,6 +645,7 @@ impl<'a> Parser<'a> {
 
           Item::Module {
             absolute: None,
+            ast: None,
             attributes,
             doc,
             name,
@@ -3207,6 +3276,12 @@ mod tests {
     name: optional_module_with_path,
     text: "mod? foo \"some/file/path.txt\"     \n",
     tree: (justfile (mod ? foo "some/file/path.txt")),
+  }
+
+  test! {
+    name: inline_module,
+    text: "mod foo::\n\n  mod bar::\n    baz:\n  qux:",
+    tree: (justfile (mod foo (justfile (mod bar (justfile (recipe baz))) (recipe qux)))),
   }
 
   test! {

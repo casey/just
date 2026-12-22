@@ -46,6 +46,7 @@ impl Node for Item {
         tree.push(format!("{relative}"))
       }
       Self::Module {
+        ast,
         name,
         optional,
         relative,
@@ -61,6 +62,10 @@ impl Node for Item {
 
         if let Some(relative) = relative {
           tree = tree.push(format!("{relative}"));
+        }
+
+        if let Some(ast) = ast {
+          tree = tree.push(ast.tree());
         }
 
         tree

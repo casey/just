@@ -9,9 +9,9 @@ impl Compiler {
     let mut numerator = Numerator::new();
     let mut paths = HashMap::<Utf8PathBuf, Utf8PathBuf>::new();
     let mut stack = Vec::new();
-    stack.push(Origin::root(root));
+    stack.push((Origin::root(root), None));
 
-    while let Some(current) = stack.pop() {
+    while let Some((current, inline)) = stack.pop() {
       let key = (
         current
           .namepath
@@ -25,16 +25,20 @@ impl Compiler {
         continue;
       }
 
-      let source = Source::load(root, &current.path)?;
+      let mut ast = if let Some(ast) = inline {
+        ast
+      } else {
+        let source = Source::load(root, &current.path)?;
 
-      if paths
-        .insert(current.path.clone(), source.path.clone())
-        .is_none()
-      {
-        loaded.push(source.path.clone());
-      }
+        if paths
+          .insert(current.path.clone(), source.path.clone())
+          .is_none()
+        {
+          loaded.push(source.path.clone());
+        }
 
-      let mut ast = Parser::parse_source(&mut numerator, &current, &source)?;
+        Parser::parse_source(&mut numerator, &current, &source)?
+      };
 
       for item in &mut ast.items {
         if !item.is_enabled() {
@@ -44,33 +48,39 @@ impl Compiler {
         match item {
           Item::Module {
             absolute,
+            ast,
             name,
             optional,
             relative,
             ..
           } => {
-            let parent = current.path.parent().unwrap();
+            if let Some(ast) = ast {
+              *absolute = Some(current.path.clone());
+              stack.push((ast.origin.clone(), Some(ast.clone())));
+            } else {
+              let parent = current.path.parent().unwrap();
 
-            let relative = relative
-              .as_ref()
-              .map(|relative| Self::expand_tilde(&relative.cooked))
-              .transpose()?;
+              let relative = relative
+                .as_ref()
+                .map(|relative| Self::expand_tilde(&relative.cooked))
+                .transpose()?;
 
-            let import = Self::find_module_file(parent, name, relative.as_deref())?;
+              let import = Self::find_module_file(parent, name, relative.as_deref())?;
 
-            if let Some(import) = import {
-              if current.file_path.contains(&import) {
-                return Err(Error::CircularImport {
-                  current: current.path,
-                  import,
+              if let Some(import) = import {
+                if current.file_path.contains(&import) {
+                  return Err(Error::CircularImport {
+                    current: current.path,
+                    import,
+                  });
+                }
+                *absolute = Some(import.clone());
+                stack.push((current.module(name.clone(), import), None));
+              } else if !*optional {
+                return Err(Error::MissingModuleFile {
+                  module: name.clone(),
                 });
               }
-              *absolute = Some(import.clone());
-              stack.push(current.module(name.clone(), import));
-            } else if !*optional {
-              return Err(Error::MissingModuleFile {
-                module: name.clone(),
-              });
             }
           }
           Item::Import {
@@ -113,12 +123,15 @@ impl Compiler {
                 });
               }
               absolute.push(import.clone());
-              stack.push(current.import(
-                import,
-                ImportOffset {
-                  index,
-                  offset: relative.token.offset,
-                },
+              stack.push((
+                current.import(
+                  import,
+                  ImportOffset {
+                    index,
+                    offset: relative.token.offset,
+                  },
+                ),
+                None,
               ));
             }
           }

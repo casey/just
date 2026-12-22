@@ -1,7 +1,7 @@
 use {super::*, CompileErrorKind::*, TokenKind::*};
 
 static DEDENT_RE: LazyLock<Regex> =
-  LazyLock::new(|| Regex::new(r"^[ \t\r\n]*\n[^ \t\r\n]").unwrap());
+  LazyLock::new(|| Regex::new(r"^[ \t\r\n]*\n([ \t]*)[^ \t\r\n]").unwrap());
 
 /// Just language lexer
 ///
@@ -14,6 +14,8 @@ static DEDENT_RE: LazyLock<Regex> =
 pub(crate) struct Lexer<'a> {
   /// Char iterator
   chars: Chars<'a>,
+  // Last token was a line continuation
+  continuation: bool,
   /// Dropped comment
   dropped_comment: Option<Token>,
   /// Indentation stack
@@ -71,6 +73,7 @@ impl<'a> Lexer<'a> {
 
     Self {
       chars,
+      continuation: false,
       dropped_comment: None,
       indentation: vec![""],
       interpolation_stack: Vec::new(),
@@ -280,9 +283,11 @@ impl<'a> Lexer<'a> {
   /// Consume the text and produce a series of tokens
   fn tokenize(mut self) -> CompileResult<Lex> {
     loop {
-      if self.token_start.column == 0 {
+      if self.token_start.column == 0 && !self.continuation {
         self.lex_line_start()?;
       }
+
+      self.continuation = false;
 
       match self.next {
         Some(first) => {
@@ -403,8 +408,10 @@ impl<'a> Lexer<'a> {
 
     match indentation {
       Blank => {
-        if DEDENT_RE.is_match(self.rest()) {
-          while self.indented() {
+        if let Some(captures) = DEDENT_RE.captures(self.rest())
+          && self.indentation.contains(&&captures[1])
+        {
+          while self.indentation() != &captures[1] {
             self.lex_dedent();
           }
         }
@@ -420,6 +427,8 @@ impl<'a> Lexer<'a> {
         Ok(())
       }
       Continue => {
+        self.recipe_body_pending = false;
+
         if !self.indentation().is_empty() {
           for _ in self.indentation().chars() {
             self.advance()?;
@@ -762,6 +771,8 @@ impl<'a> Lexer<'a> {
     } else {
       return Err(self.error(EscapeEndOfFile));
     }
+
+    self.continuation = true;
 
     Ok(())
   }
@@ -1397,6 +1408,76 @@ mod tests {
         Eol,
         Indent:"    ",
           Identifier:"e",
+          Eol,
+        Dedent,
+      Dedent,
+    ),
+  }
+
+  test! {
+    name:   module_body,
+    text:   "
+      a:
+      mod foo::
+        b:
+          c
+
+        d:
+          e
+    ",
+    tokens: (
+      Identifier:"a",
+      Colon,
+      Eol,
+      Identifier:"mod",
+      Whitespace,
+      Identifier:"foo",
+      ColonColon,
+      Eol,
+      Indent:"  ",
+        Identifier:"b",
+        Colon,
+        Eol,
+        Indent:"    ",
+          Text:"c",
+          Eol,
+        Dedent,
+        Eol,
+        Whitespace:"  ",
+        Identifier:"d",
+        Colon,
+        Eol,
+        Indent:"    ",
+          Text:"e",
+          Eol,
+        Dedent,
+      Dedent,
+    ),
+  }
+
+  test! {
+    name:   module_body_line_continuation,
+    text:   "
+      mod foo::
+        a: \\
+      b
+          c
+    ",
+    tokens: (
+      Identifier:"mod",
+      Whitespace,
+      Identifier:"foo",
+      ColonColon,
+      Eol,
+      Indent:"  ",
+        Identifier:"a",
+        Colon,
+        Whitespace,
+        Whitespace:"\\\n",
+        Identifier:"b",
+        Eol,
+        Indent:"    ",
+          Text:"c",
           Eol,
         Dedent,
       Dedent,

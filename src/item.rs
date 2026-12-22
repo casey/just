@@ -19,6 +19,7 @@ pub(crate) enum Item {
   },
   Module {
     absolute: Option<Utf8PathBuf>,
+    ast: Option<Ast>,
     attributes: AttributeSet,
     doc: Option<String>,
     name: Name,
@@ -84,6 +85,8 @@ impl ColorDisplay for Item {
       } else {
         writeln!(f, "# {doc}")?;
       }
+
+      write!(f, "{}", color.margin())?;
     }
 
     if let Some(attributes) = self.attributes() {
@@ -95,6 +98,8 @@ impl ColorDisplay for Item {
         }
 
         writeln!(f)?;
+
+        write!(f, "{}", color.margin())?;
       }
     }
 
@@ -131,6 +136,7 @@ impl ColorDisplay for Item {
         write!(f, " {relative}")
       }
       Self::Module {
+        ast,
         name,
         optional,
         relative,
@@ -146,6 +152,11 @@ impl ColorDisplay for Item {
 
         if let Some(path) = relative {
           write!(f, " {path}")?;
+        }
+
+        if let Some(ast) = ast {
+          writeln!(f, "::")?;
+          ast.fmt_items(f, color.indent())?;
         }
 
         Ok(())
