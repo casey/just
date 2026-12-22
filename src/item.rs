@@ -25,6 +25,7 @@ pub(crate) enum Item {
     name: Name,
     optional: bool,
     relative: Option<StringLiteral>,
+    trailing_comment: Option<String>,
   },
   Newline,
   Recipe(UnresolvedRecipe),
@@ -140,6 +141,7 @@ impl ColorDisplay for Item {
         name,
         optional,
         relative,
+        trailing_comment,
         ..
       } => {
         write!(f, "mod")?;
@@ -155,8 +157,16 @@ impl ColorDisplay for Item {
         }
 
         if let Some(ast) = ast {
-          writeln!(f, "::")?;
-          ast.fmt_items(f, color.indent())?;
+          write!(f, "::")?;
+
+          if let Some(trailing_comment) = trailing_comment {
+            write!(f, " {trailing_comment}")?;
+          }
+
+          if !ast.items.is_empty() {
+            writeln!(f)?;
+            ast.fmt_items(f, color.indent())?;
+          }
         }
 
         Ok(())
