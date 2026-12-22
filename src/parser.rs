@@ -26,43 +26,34 @@ use {super::*, TokenKind::*};
 pub(crate) struct Parser<'a> {
   dropped_comment: Option<Token>,
   expected_tokens: BTreeSet<TokenKind>,
-  file_depth: u32,
-  import_offsets: Vec<ImportOffset>,
   items: Vec<Item>,
   list_features: Vec<(ListFeature, Token)>,
-  module_namepath: Option<&'a Namepath>,
   next_token: usize,
   numerator: &'a mut Numerator,
+  origin: &'a Origin,
   recursion_depth: usize,
   tokens: &'a [Token],
   unstable_features: BTreeSet<UnstableFeature>,
-  working_directory: &'a Utf8Path,
 }
 
 impl<'a> Parser<'a> {
   /// Parse `lex` into an `Ast`
   pub(crate) fn parse(
-    file_depth: u32,
-    import_offsets: &[ImportOffset],
     lex: &'a Lex,
-    module_namepath: Option<&'a Namepath>,
     numerator: &'a mut Numerator,
-    working_directory: &'a Utf8Path,
+    origin: &'a Origin,
   ) -> CompileResult<Ast> {
     Self {
       dropped_comment: lex.dropped_comment.clone(),
       expected_tokens: BTreeSet::new(),
-      file_depth,
-      import_offsets: import_offsets.to_vec(),
       items: Vec::new(),
       list_features: Vec::new(),
-      module_namepath,
       next_token: 0,
       numerator,
+      origin,
       recursion_depth: 0,
       tokens: &lex.tokens,
       unstable_features: BTreeSet::new(),
-      working_directory,
     }
     .parse_ast()
   }
@@ -74,19 +65,12 @@ impl<'a> Parser<'a> {
   ) -> CompileResult<Ast> {
     let lex = Lexer::lex(source)?;
 
-    Parser::parse(
-      origin.file_depth,
-      &origin.import_offsets,
-      &lex,
-      origin.namepath.as_ref(),
-      numerator,
-      &origin.working_directory,
-    )
+    Parser::parse(&lex, numerator, origin)
   }
 
   #[cfg(test)]
-  pub(crate) fn parse_lex(lex: &'a Lex, numerator: &'a mut Numerator) -> CompileResult<Ast> {
-    Self::parse(0, &[], lex, None, numerator, "".as_ref())
+  pub(crate) fn parse_lex(lex: &Lex, numerator: &mut Numerator) -> CompileResult<Ast> {
+    Parser::parse(lex, numerator, &Origin::root("justfile".as_ref()))
   }
 
   fn error(&self, kind: CompileErrorKind) -> CompileResult<CompileError> {
@@ -511,10 +495,15 @@ impl<'a> Parser<'a> {
       dropped_comment: self.dropped_comment,
       items: self.items,
       list_features: self.list_features,
-      module_path: self.module_namepath.map(Into::into).unwrap_or_default(),
+      module_path: self
+        .origin
+        .namepath
+        .as_ref()
+        .map(Into::into)
+        .unwrap_or_default(),
       unstable_features: self.unstable_features,
       warnings: Vec::new(),
-      working_directory: self.working_directory.into(),
+      working_directory: self.origin.working_directory.clone(),
     })
   }
 
@@ -709,7 +698,7 @@ impl<'a> Parser<'a> {
       attributes,
       eager,
       export,
-      file_depth: self.file_depth,
+      file_depth: self.origin.file_depth,
       name,
       number: self.numerator.next_binding(),
       prelude: false,
@@ -1473,8 +1462,8 @@ impl<'a> Parser<'a> {
       body,
       dependencies,
       doc,
-      file_depth: self.file_depth,
-      import_offsets: self.import_offsets.clone(),
+      file_depth: self.origin.file_depth,
+      import_offsets: self.origin.import_offsets.clone(),
       module_path: None,
       name,
       number: self.numerator.next_recipe(),
