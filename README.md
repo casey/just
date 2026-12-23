@@ -2039,18 +2039,6 @@ tab               := "\t"
 unicode-codepoint := "\u{1F916}"
 ```
 
-```console
-$ just --evaluate
-"arriage-return   := "
-double-quote      := """
-newline           := "
-"
-no-newline        := ""
-slash             := "\"
-tab               := "     "
-unicode-codepoint := "🤖"
-```
-
 The unicode character escape sequence `\u{…}`<sup>1.36.0</sup> accepts up to
 six hex digits.
 
