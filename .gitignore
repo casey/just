@@ -1,9 +1,7 @@
 /.justcache
 /README.html
-/book/en/build
-/book/en/src
-/book/zh/build
-/book/zh/src
+/book/build
+/book/src
 /fuzz/artifacts
 /fuzz/corpus
 /fuzz/target

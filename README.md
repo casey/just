@@ -28,9 +28,6 @@ book reflects the latest release, whereas the
 [readme on GitHub](https://github.com/casey/just/blob/master/README.md)
 reflects latest master.
 
-(中文文档在 [这里](https://github.com/casey/just/blob/master/README.中文.md),
-快看过来!)
-
 Commands, called recipes, are stored in a file called `justfile` with syntax
 inspired by `make`:
 
