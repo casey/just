@@ -84,8 +84,7 @@ jobs:
     - name: Build book
       run: |
         cargo run --package generate-book
-        mdbook build book/en
-        mdbook build book/zh
+        mdbook build book
 
   test:
     strategy:

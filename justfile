@@ -169,8 +169,7 @@ quine-text := '
 [group: 'check']
 build-book:
   cargo lrun --package generate-book
-  mdbook build book/en
-  mdbook build book/zh
+  mdbook build book
 
 [group: 'dev']
 print-readme-constants-table:
