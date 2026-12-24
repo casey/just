@@ -2059,7 +2059,7 @@ escapes := '\t\n\r\"\\'
 
 ```console
 $ just --evaluate
-escapes := "\t\n\r\"\\"
+escapes := "\\t\\n\\r\\\"\\\\"
 ```
 
 Indented versions of both single- and double-quoted strings, delimited by
