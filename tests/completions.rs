@@ -592,3 +592,75 @@ fn fmt_files() {
     .stdout("foo\njustfile\n")
     .success();
 }
+
+#[test]
+fn search_directory_recipes() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "baz:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["bar/b"]))
+    .stdout("bar/baz\n")
+    .success();
+}
+
+#[test]
+fn search_directory_recipes_before_other_arguments() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "baz:")
+    .shell(false)
+    .env("JUST_COMPLETE", "bash")
+    .env("_CLAP_COMPLETE_INDEX", "1")
+    .args(complete_args(&["bar/b", "foo"]))
+    .stdout("bar/baz")
+    .success();
+}
+
+#[test]
+fn paths_in_recipe_arguments_are_not_search_directories() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "baz:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["foo", "bar/"]))
+    .stdout("bar/justfile\n")
+    .success();
+}
+
+#[test]
+fn search_directory_as_separate_argument() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "baz:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["bar/", "b"]))
+    .stdout("baz\nbar/\n")
+    .success();
+}
+
+#[test]
+fn search_directory_aliases() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "alias b := foo\nfoo:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["--complete-aliases", "bar/b"]))
+    .stdout("bar/b\n")
+    .success();
+}
+
+#[test]
+fn search_directory_without_trailing_slash() {
+  Test::new()
+    .justfile("foo:")
+    .shell(false)
+    .env("JUST_COMPLETE", "fish")
+    .args(complete_args(&["."]))
+    .stdout("./justfile\n")
+    .success();
+}

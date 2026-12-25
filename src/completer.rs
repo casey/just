@@ -4,6 +4,7 @@ pub(crate) struct Completer<'a> {
   config: Config,
   current: &'a str,
   justfile: Justfile,
+  prefix: Option<String>,
 }
 
 impl<'a> Completer<'a> {
@@ -48,7 +49,7 @@ impl<'a> Completer<'a> {
     let mut candidates = Vec::new();
 
     for recipe in self.justfile.visible_recipes_recursive(&self.config) {
-      let path = recipe.recipe_path().to_string();
+      let path = self.with_prefix(recipe.recipe_path());
 
       if path.starts_with(self.current) {
         candidates.push(CompletionCandidate::new(path).help(recipe.doc.as_ref().map(Into::into)));
@@ -57,7 +58,7 @@ impl<'a> Completer<'a> {
 
     if self.config.complete_aliases {
       for (alias, modulepath) in self.justfile.visible_aliases_recursive(&self.config) {
-        let name = modulepath.join(alias.name.lexeme()).to_string();
+        let name = self.with_prefix(&modulepath.join(alias.name.lexeme()));
         if name.starts_with(self.current) {
           candidates
             .push(CompletionCandidate::new(name).help(alias.target.doc.as_ref().map(Into::into)));
@@ -194,7 +195,7 @@ impl<'a> Completer<'a> {
       .collect()
   }
 
-  fn config() -> Option<Config> {
+  fn config() -> Option<(Config, Option<String>)> {
     let mut args = env::args_os().collect::<Vec<OsString>>();
 
     args.drain(1..3);
@@ -204,10 +205,24 @@ impl<'a> Completer<'a> {
       .and_then(|index| index.parse::<usize>().ok())
       .unwrap_or(args.len() - 1);
 
+    let with_current = Self::parse(args.clone());
+
     if (1..args.len()).contains(&index) {
       args.remove(index);
     }
 
+    let without_current = Self::parse(args)?;
+
+    if let Some(with_current) = with_current
+      && let Some(prefix) = Self::prefix(&without_current, &with_current)
+    {
+      Some((with_current, Some(prefix)))
+    } else {
+      Some((without_current, None))
+    }
+  }
+
+  fn parse(args: Vec<OsString>) -> Option<Config> {
     let matches = Arguments::command()
       .ignore_errors(true)
       .try_get_matches_from(args)
@@ -222,11 +237,27 @@ impl<'a> Completer<'a> {
     Self::try_new(current.to_str()?).ok()
   }
 
+  fn prefix(without_current: &Config, with_current: &Config) -> Option<String> {
+    if without_current.search_config != SearchConfig::FromInvocationDirectory {
+      return None;
+    }
+
+    let SearchConfig::FromSearchDirectory { search_directory } = &with_current.search_config else {
+      return None;
+    };
+
+    if !search_directory.as_str().ends_with('/') {
+      return None;
+    }
+
+    Some(search_directory.to_string())
+  }
+
   fn try_new(current: &'a str) -> RunResult<Self> {
-    let config = if let Some(config) = Self::config() {
+    let (config, prefix) = if let Some(config) = Self::config() {
       config
     } else {
-      Config::new()?
+      (Config::new()?, None)
     };
 
     let search = Search::search(&config)?;
@@ -237,6 +268,15 @@ impl<'a> Completer<'a> {
       config,
       current,
       justfile: compilation.justfile,
+      prefix,
     })
+  }
+
+  fn with_prefix(&self, path: &Modulepath) -> String {
+    if let Some(prefix) = &self.prefix {
+      format!("{prefix}{path}")
+    } else {
+      path.to_string()
+    }
   }
 }
