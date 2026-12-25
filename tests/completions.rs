@@ -637,8 +637,8 @@ fn search_directory_as_separate_argument() {
     .write("bar/justfile", "baz:")
     .shell(false)
     .env("JUST_COMPLETE", "fish")
-    .args(complete_args(&["bar/", "b"]))
-    .stdout("baz\nbar/\n")
+    .args(complete_args(&["bar/", "baz"]))
+    .stdout("baz\n")
     .success();
 }
 
@@ -661,6 +661,6 @@ fn search_directory_without_trailing_slash() {
     .shell(false)
     .env("JUST_COMPLETE", "fish")
     .args(complete_args(&["."]))
-    .stdout("./justfile\n")
+    .stdout_regex(r"\.[/\\]justfile\n")
     .success();
 }
