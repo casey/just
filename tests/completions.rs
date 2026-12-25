@@ -664,3 +664,29 @@ fn search_directory_without_trailing_slash() {
     .stdout_regex(r"\.[/\\]justfile\n")
     .success();
 }
+
+#[test]
+fn argument_after_current_word_is_not_search_directory() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "fob:")
+    .shell(false)
+    .env("JUST_COMPLETE", "bash")
+    .env("_CLAP_COMPLETE_INDEX", "1")
+    .args(complete_args(&["fo", "bar/"]))
+    .stdout("foo")
+    .success();
+}
+
+#[test]
+fn search_directory_recipes_before_path_argument() {
+  Test::new()
+    .justfile("foo:")
+    .write("bar/justfile", "baz:")
+    .shell(false)
+    .env("JUST_COMPLETE", "bash")
+    .env("_CLAP_COMPLETE_INDEX", "1")
+    .args(complete_args(&["bar/b", "qux/"]))
+    .stdout("bar/baz")
+    .success();
+}

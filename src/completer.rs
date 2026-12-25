@@ -211,14 +211,16 @@ impl<'a> Completer<'a> {
       args.remove(index);
     }
 
-    let without_current = Self::parse(args)?;
+    let without_current = Self::parse(args);
 
-    if let Some(with_current) = with_current
-      && let Some(prefix) = Self::prefix(&without_current, &with_current)
-    {
-      Some((with_current, Some(prefix)))
-    } else {
-      Some((without_current, None))
+    match (with_current, without_current) {
+      (Some(with_current), Some(without_current)) => {
+        let prefix = Self::prefix(&with_current, &without_current);
+        Some((with_current, prefix))
+      }
+      (Some(with_current), None) => Some((with_current, None)),
+      (None, Some(without_current)) => Some((without_current, None)),
+      (None, None) => None,
     }
   }
 
@@ -237,8 +239,8 @@ impl<'a> Completer<'a> {
     Self::try_new(current.to_str()?).ok()
   }
 
-  fn prefix(without_current: &Config, with_current: &Config) -> Option<String> {
-    if without_current.search_config != SearchConfig::FromInvocationDirectory {
+  fn prefix(with_current: &Config, without_current: &Config) -> Option<String> {
+    if with_current.search_config == without_current.search_config {
       return None;
     }
 
