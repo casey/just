@@ -104,7 +104,7 @@ impl Node for Namepath {
   }
 }
 
-impl Node for Alias {
+impl Node for UnresolvedAlias {
   fn tree(&self) -> Tree {
     let target = self.target.tree();
 

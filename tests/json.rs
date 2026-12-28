@@ -1187,6 +1187,58 @@ fn module_group() {
 }
 
 #[test]
+fn module_aliases() {
+  case_with_submodule(
+    "
+      mod foo
+
+      alias b := foo::bar
+    ",
+    Some(("foo.just", "alias c := bar\n\nbar:")),
+    Module {
+      aliases: [(
+        "b",
+        Alias {
+          name: "b",
+          target: "foo::bar",
+          ..default()
+        },
+      )]
+      .into(),
+      modules: [(
+        "foo",
+        Module {
+          aliases: [(
+            "c",
+            Alias {
+              name: "c",
+              target: "bar",
+              ..default()
+            },
+          )]
+          .into(),
+          first: Some("bar"),
+          module_path: "foo",
+          source: "foo.just".into(),
+          recipes: [(
+            "bar",
+            Recipe {
+              name: "bar",
+              namepath: "foo::bar",
+              ..default()
+            },
+          )]
+          .into(),
+          ..default()
+        },
+      )]
+      .into(),
+      ..default()
+    },
+  );
+}
+
+#[test]
 fn module_dependencies() {
   case_with_submodule(
     "

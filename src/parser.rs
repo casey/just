@@ -687,7 +687,7 @@ impl<'a> Parser<'a> {
   }
 
   /// Parse an alias, e.g `alias name := target`
-  fn parse_alias(&mut self, attributes: AttributeSet) -> CompileResult<Alias> {
+  fn parse_alias(&mut self, attributes: AttributeSet) -> CompileResult<UnresolvedAlias> {
     self.presume_keyword(Keyword::Alias)?;
     let name = self.parse_name()?;
     self.presume_any(&[Equals, ColonEquals])?;
@@ -695,7 +695,7 @@ impl<'a> Parser<'a> {
 
     attributes.ensure_valid_attributes(ItemKind::Alias, &name)?;
 
-    Ok(Alias {
+    Ok(UnresolvedAlias {
       attributes,
       name,
       target,
