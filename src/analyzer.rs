@@ -2,7 +2,7 @@ use {super::*, CompileErrorKind::*};
 
 #[derive(Default)]
 pub(crate) struct Analyzer<'a> {
-  aliases: Table<Alias>,
+  aliases: Table<UnresolvedAlias>,
   assignments: Vec<&'a Binding<Expression>>,
   functions: Vec<&'a FunctionDefinition>,
   modules: Table<Justfile>,
@@ -380,6 +380,7 @@ impl<'a> Analyzer<'a> {
             module_aliases.insert(Alias {
               attributes: alias.attributes,
               name: alias.name,
+              path: alias.target,
               target,
             });
           }

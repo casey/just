@@ -140,6 +140,7 @@ pub(crate) use {
     tangle::tangle,
     token::Token,
     token_kind::TokenKind,
+    unresolved_alias::UnresolvedAlias,
     unresolved_dependency::UnresolvedDependency,
     unresolved_recipe::UnresolvedRecipe,
     unstable_feature::UnstableFeature,
@@ -390,6 +391,7 @@ mod tangle;
 mod token;
 mod token_kind;
 mod unindent;
+mod unresolved_alias;
 mod unresolved_dependency;
 mod unresolved_recipe;
 mod unstable_feature;

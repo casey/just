@@ -2,23 +2,13 @@ use super::*;
 
 /// An alias, e.g. `alias name := target`
 #[derive(Debug, PartialEq, Clone, Serialize)]
-pub(crate) struct Alias<T = Namepath> {
+pub(crate) struct Alias<T> {
   pub(crate) attributes: AttributeSet,
   pub(crate) name: Name,
-  #[serde(bound(serialize = "T: Keyed"), serialize_with = "keyed::serialize")]
+  #[serde(rename = "target")]
+  pub(crate) path: Namepath,
+  #[serde(skip)]
   pub(crate) target: T,
-}
-
-impl Alias {
-  pub(crate) fn resolve(self, target: Arc<Recipe>) -> RecipeAlias {
-    assert_eq!(self.target.last().lexeme(), target.name());
-
-    Alias {
-      attributes: self.attributes,
-      name: self.name,
-      target,
-    }
-  }
 }
 
 impl<T> Alias<T> {
@@ -34,12 +24,6 @@ impl<T> Alias<T> {
 impl<T> Keyed for Alias<T> {
   fn key(&self) -> &str {
     self.name.lexeme()
-  }
-}
-
-impl Display for Alias {
-  fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-    write!(f, "alias {} := {}", self.name.lexeme(), self.target)
   }
 }
 

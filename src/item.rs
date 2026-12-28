@@ -6,7 +6,7 @@ use super::*;
 #[strum_discriminants(derive(IntoStaticStr))]
 #[strum_discriminants(strum(serialize_all = "kebab-case"))]
 pub(crate) enum Item {
-  Alias(Alias<Namepath>),
+  Alias(UnresolvedAlias),
   Assignment(Assignment),
   Comment(String),
   Function(FunctionDefinition),
