@@ -4,6 +4,7 @@ use super::*;
 pub(crate) struct Scope<'a> {
   bindings: BTreeMap<Number, Binding>,
   complete: bool,
+  module: bool,
   parent: Option<&'a Self>,
 }
 
@@ -12,13 +13,15 @@ impl<'a> Scope<'a> {
     Self {
       bindings: BTreeMap::new(),
       complete: true,
+      module: false,
       parent: Some(self),
     }
   }
 
-  pub(crate) fn incomplete_child(&'a self) -> Self {
+  pub(crate) fn incomplete_child(&'a self, module: bool) -> Self {
     Self {
       complete: false,
+      module,
       ..self.child()
     }
   }
@@ -43,6 +46,7 @@ impl<'a> Scope<'a> {
     let mut root = Self {
       bindings: BTreeMap::new(),
       complete: true,
+      module: false,
       parent: None,
     };
 
@@ -96,6 +100,10 @@ impl<'a> Scope<'a> {
       .bindings
       .values()
       .filter(|binding| self.complete && binding.export)
+  }
+
+  pub(crate) fn is_module(&self) -> bool {
+    self.module
   }
 
   pub(crate) fn parent(&self) -> Option<&'a Self> {

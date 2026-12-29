@@ -22,9 +22,7 @@ impl Environment {
         .insert(name.clone(), Some(value.clone()));
     }
 
-    if let Some(parent) = scope.parent() {
-      environment.scope(parent, unexports);
-    }
+    environment.scope(scope, unexports);
 
     environment
   }
@@ -34,8 +32,10 @@ impl Environment {
       self.scope(parent, unexports);
     }
 
-    for unexport in unexports {
-      self.variables.insert(unexport.clone(), None);
+    if scope.is_module() {
+      for unexport in unexports {
+        self.variables.insert(unexport.clone(), None);
+      }
     }
 
     for binding in scope.exports() {
