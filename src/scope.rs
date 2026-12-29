@@ -3,15 +3,28 @@ use super::*;
 #[derive(Debug)]
 pub(crate) struct Scope<'a> {
   bindings: BTreeMap<Number, Binding>,
+  complete: bool,
   parent: Option<&'a Self>,
 }
 
 impl<'a> Scope<'a> {
   pub(crate) fn child(&'a self) -> Self {
     Self {
-      parent: Some(self),
       bindings: BTreeMap::new(),
+      complete: true,
+      parent: Some(self),
     }
+  }
+
+  pub(crate) fn incomplete_child(&'a self) -> Self {
+    Self {
+      complete: false,
+      ..self.child()
+    }
+  }
+
+  pub(crate) fn complete(&mut self) {
+    self.complete = true;
   }
 
   pub(crate) fn root() -> Self {
@@ -28,8 +41,9 @@ impl<'a> Scope<'a> {
     });
 
     let mut root = Self {
-      parent: None,
       bindings: BTreeMap::new(),
+      complete: true,
+      parent: None,
     };
 
     for (i, (key, value)) in constants().iter().enumerate() {
@@ -75,6 +89,13 @@ impl<'a> Scope<'a> {
 
   pub(crate) fn bindings(&self) -> impl Iterator<Item = &Binding> {
     self.bindings.values()
+  }
+
+  pub(crate) fn exports(&self) -> impl Iterator<Item = &Binding> {
+    self
+      .bindings
+      .values()
+      .filter(|binding| self.complete && binding.export)
   }
 
   pub(crate) fn parent(&self) -> Option<&'a Self> {

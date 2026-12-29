@@ -470,3 +470,21 @@ fn assignments_are_not_reevaluated() {
     .stdout("1 1 1\n")
     .success();
 }
+
+#[test]
+fn functions_called_from_assignments_cannot_see_exported_variables() {
+  Test::new()
+    .justfile(
+      "
+        export a := 'foo'
+
+        f() := `echo ${a:-default}`
+
+        x := f()
+      ",
+    )
+    .args(["--evaluate", "x"])
+    .stdout("default")
+    .unstable()
+    .success();
+}
