@@ -49,7 +49,6 @@ impl<'a> Scope<'a> {
           },
         },
         number: Numerator::constant(i),
-        prelude: true,
         private: false,
         value: (*value).into(),
       });

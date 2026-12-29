@@ -258,3 +258,27 @@ fn variables_exported_with_setting_are_visible_in_child() {
     .stdout("FOO\n")
     .success();
 }
+
+#[test]
+fn setting_in_child_does_not_export_parent_variables() {
+  Test::new()
+    .write(
+      "foo.just",
+      "
+        set export
+
+        bar:
+          @echo ${x:-default}
+      ",
+    )
+    .justfile(
+      "
+        x := 'FOO'
+
+        mod foo
+      ",
+    )
+    .arg("foo::bar")
+    .stdout("default\n")
+    .success();
+}

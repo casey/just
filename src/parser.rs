@@ -761,7 +761,6 @@ impl<'a> Parser<'a> {
       file_depth: self.ast.origin.file_depth,
       name,
       number: self.numerator.next_binding(),
-      prelude: false,
       private,
       value,
     })

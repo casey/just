@@ -449,8 +449,7 @@ impl Recipe {
         cmd.stdout(Stdio::null());
       }
 
-      let environment =
-        Environment::new(context.dotenv, scope, settings, &context.module.unexports);
+      let environment = Environment::new(context.dotenv, scope, &context.module.unexports);
 
       environment.export(&mut cmd);
 
@@ -691,8 +690,7 @@ impl Recipe {
 
     let working_directory = self.working_directory(context, &mut evaluator)?;
 
-    let mut environment =
-      Environment::new(context.dotenv, scope, settings, &context.module.unexports);
+    let mut environment = Environment::new(context.dotenv, scope, &context.module.unexports);
 
     for (name, value) in env {
       environment

@@ -247,7 +247,6 @@ impl<'a> Evaluator<'a> {
         file_depth: 0,
         name: assignment.name.clone(),
         number: assignment.number,
-        prelude: false,
         private: assignment.private,
         value,
       });
@@ -302,7 +301,6 @@ impl<'a> Evaluator<'a> {
         file_depth: 0,
         name,
         number,
-        prelude: false,
         private: false,
         value,
       });
@@ -694,12 +692,7 @@ impl<'a> Evaluator<'a> {
       cmd.args(args);
     }
 
-    let environment = Environment::new(
-      context.dotenv,
-      scope,
-      &context.module.settings,
-      &context.module.unexports,
-    );
+    let environment = Environment::new(context.dotenv, scope, &context.module.unexports);
 
     environment.export(&mut cmd);
 
@@ -825,11 +818,10 @@ impl<'a> Evaluator<'a> {
       evaluator.scope.bind(Binding {
         attributes: AttributeSet::new(),
         eager: false,
-        export: parameter.export,
+        export: parameter.export || context.module.settings.export,
         file_depth: 0,
         name: parameter.name.clone(),
         number: parameter.number,
-        prelude: false,
         private: false,
         value,
       });
