@@ -214,7 +214,7 @@ impl<'a> Evaluator<'a> {
       non_const_assignments: HashSet::new(),
       overrides,
       recipe: None,
-      scope: parent.child(),
+      scope: parent.incomplete_child(),
     };
 
     for assignment in &module.evaluation_order {
@@ -225,6 +225,8 @@ impl<'a> Evaluator<'a> {
         evaluator.evaluate_assignment(assignment)?;
       }
     }
+
+    evaluator.scope.complete();
 
     Ok(evaluator.scope)
   }

@@ -38,8 +38,8 @@ impl Environment {
       self.variables.insert(unexport.clone(), None);
     }
 
-    for binding in scope.bindings() {
-      if binding.export && !binding.value.is_empty() {
+    for binding in scope.exports() {
+      if !binding.value.is_empty() {
         self
           .variables
           .insert(binding.name.to_string(), Some(binding.value.join()));
