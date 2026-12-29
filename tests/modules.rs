@@ -1167,7 +1167,7 @@ fn root_does_not_see_submodule_dotenv() {
         mod foo
 
         bar:
-          @echo ${SUB_KEY:-unset}
+          @echo ${SUB_KEY:-default}
       ",
     )
     .write(
@@ -1181,7 +1181,7 @@ fn root_does_not_see_submodule_dotenv() {
     .write(".env", "ROOT_KEY=root")
     .write("foo/.env", "SUB_KEY=sub")
     .args(["bar"])
-    .stdout("unset\n")
+    .stdout("default\n")
     .success();
 }
 
@@ -1240,13 +1240,13 @@ fn submodule_dotenv_load_false_skips_own_but_inherits_parent() {
       "
         set dotenv-load := false
         foo:
-         @echo $ROOT_KEY ${SUB_KEY:-unset}
+         @echo $ROOT_KEY ${SUB_KEY:-default}
       ",
     )
     .write(".env", "ROOT_KEY=root")
     .write("foo/.env", "SUB_KEY=sub")
     .args(["foo", "foo"])
-    .stdout("root unset\n")
+    .stdout("root default\n")
     .success();
 }
 

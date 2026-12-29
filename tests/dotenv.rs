@@ -10,12 +10,12 @@ fn dotenv() {
       "sub/justfile",
       "
         default:
-        \techo KEY=${KEY:-unset}
+        \techo KEY=${KEY:-default}
       ",
     )
     .args(["sub/default"])
-    .stdout("KEY=unset\n")
-    .stderr("echo KEY=${KEY:-unset}\n")
+    .stdout("KEY=default\n")
+    .stderr("echo KEY=${KEY:-default}\n")
     .success();
 }
 
@@ -75,12 +75,12 @@ fn no_warning() {
     .justfile(
       "
         foo:
-          echo ${DOTENV_KEY:-unset}
+          echo ${DOTENV_KEY:-default}
       ",
     )
     .write(".env", "DOTENV_KEY=dotenv-value")
-    .stdout("unset\n")
-    .stderr("echo ${DOTENV_KEY:-unset}\n")
+    .stdout("default\n")
+    .stderr("echo ${DOTENV_KEY:-default}\n")
     .success();
 }
 
@@ -430,12 +430,12 @@ fn directory_is_ignored() {
         set dotenv-load
 
         foo:
-          echo ${DOTENV_KEY:-unset}
+          echo ${DOTENV_KEY:-default}
       ",
     )
     .create_dir(".env")
-    .stdout("unset\n")
-    .stderr("echo ${DOTENV_KEY:-unset}\n")
+    .stdout("default\n")
+    .stderr("echo ${DOTENV_KEY:-default}\n")
     .success();
 }
 
@@ -551,7 +551,7 @@ fn filename_list_stops_at_first_directory() {
         set lists
         set dotenv-filename := ['.env.foo', '.env.bar']
         @foo:
-        \techo \"${FOO:-unset} ${BAR:-unset}\"
+        \techo \"${FOO:-default} ${BAR:-default}\"
       ",
     )
     .write("sub/.env.foo", "FOO=foo")
@@ -559,7 +559,7 @@ fn filename_list_stops_at_first_directory() {
     .unstable()
     .current_dir("sub")
     .args(["foo"])
-    .stdout("foo unset\n")
+    .stdout("foo default\n")
     .success();
 }
 
@@ -650,12 +650,12 @@ fn empty_filename_list_is_unset() {
         set dotenv-filename := []
 
         @foo:
-          echo ${KEY:-unset}
+          echo ${KEY:-default}
       ",
     )
     .unstable()
     .write(".env", "KEY=foo")
-    .stdout("unset\n")
+    .stdout("default\n")
     .success();
 }
 

@@ -12,8 +12,6 @@ pub(crate) struct Binding<V = Value> {
   pub(crate) name: Name,
   #[serde(skip)]
   pub(crate) number: Number,
-  #[serde(skip)]
-  pub(crate) prelude: bool,
   pub(crate) private: bool,
   pub(crate) value: V,
 }

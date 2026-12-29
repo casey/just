@@ -8,11 +8,11 @@ fn unexport_environment_variable_shell() {
         unexport JUST_TEST_VARIABLE
 
         @recipe:
-            echo ${JUST_TEST_VARIABLE:-unset}
+            echo ${JUST_TEST_VARIABLE:-default}
       ",
     )
     .env("JUST_TEST_VARIABLE", "foo")
-    .stdout("unset\n")
+    .stdout("default\n")
     .success();
 }
 
@@ -25,11 +25,11 @@ fn unexport_environment_variable_shebang() {
 
         recipe:
             #!/usr/bin/env bash
-            echo ${JUST_TEST_VARIABLE:-unset}
+            echo ${JUST_TEST_VARIABLE:-default}
       ",
     )
     .env("JUST_TEST_VARIABLE", "foo")
-    .stdout("unset\n")
+    .stdout("default\n")
     .success();
 }
 

@@ -57,12 +57,12 @@ fn no_dotenv_skips_loading() {
       "
         [dotenv(path='.env')]
         @foo:
-          echo ${KEY:-unset}
+          echo ${KEY:-default}
       ",
     )
     .write(".env", "KEY=bar")
     .arg("--no-dotenv")
-    .stdout("unset\n")
+    .stdout("default\n")
     .success();
 }
 

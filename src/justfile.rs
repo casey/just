@@ -295,7 +295,7 @@ impl Justfile {
         let (_module, scope, dotenv) = scopes.get(&self.module_path).unwrap();
         let scope = scope.child();
 
-        let environment = Environment::new(dotenv, &scope, &self.settings, &self.unexports);
+        let environment = Environment::new(dotenv, &scope, &self.unexports);
 
         environment.export(&mut command);
 

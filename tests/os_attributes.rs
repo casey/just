@@ -218,11 +218,11 @@ fn unexport() {
         unexport JUST_TEST_VARIABLE
 
         @foo:
-          echo ${JUST_TEST_VARIABLE:-unset}
+          echo ${JUST_TEST_VARIABLE:-default}
       ",
     )
     .env("JUST_TEST_VARIABLE", "foo")
-    .stdout(if cfg!(windows) { "foo\n" } else { "unset\n" })
+    .stdout(if cfg!(windows) { "foo\n" } else { "default\n" })
     .success();
 }
 
