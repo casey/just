@@ -122,3 +122,42 @@ fn unexport_does_not_conflict_with_assignment_syntax() {
     .stdout("foo")
     .success();
 }
+
+#[test]
+fn unexport_applies_to_parent_exports_in_assignments() {
+  Test::new()
+    .justfile(
+      "
+        export JUST_TEST_VARIABLE := 'foo'
+
+        mod bar
+      ",
+    )
+    .write(
+      "bar.just",
+      "
+        unexport JUST_TEST_VARIABLE
+
+        x := `echo ${JUST_TEST_VARIABLE:-default}`
+      ",
+    )
+    .args(["--evaluate", "bar::x"])
+    .stdout("default")
+    .success();
+}
+
+#[test]
+fn unexport_doesnt_override_parameter_export_in_interpolation() {
+  Test::new()
+    .justfile(
+      "
+        unexport JUST_TEST_VARIABLE
+
+        recipe $JUST_TEST_VARIABLE:
+          @echo {{ `echo ${JUST_TEST_VARIABLE:-default}` }}
+      ",
+    )
+    .args(["recipe", "value"])
+    .stdout("value\n")
+    .success();
+}

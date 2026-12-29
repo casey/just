@@ -214,7 +214,7 @@ impl<'a> Evaluator<'a> {
       non_const_assignments: HashSet::new(),
       overrides,
       recipe: None,
-      scope: parent.incomplete_child(),
+      scope: parent.incomplete_child(true),
     };
 
     for assignment in &module.evaluation_order {
@@ -829,6 +829,8 @@ impl<'a> Evaluator<'a> {
       });
     }
 
+    evaluator.scope.complete();
+
     Ok((evaluator.scope, positional, evaluator.env))
   }
 
@@ -849,7 +851,7 @@ impl<'a> Evaluator<'a> {
       overrides: context.overrides,
       recipe,
       recursion_depth: 0,
-      scope: scope.child(),
+      scope: scope.incomplete_child(false),
     }
   }
 }
