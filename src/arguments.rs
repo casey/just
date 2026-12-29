@@ -117,6 +117,12 @@ pub struct Arguments {
   )]
   pub(crate) dotenv_command: Vec<String>,
   #[arg(
+    env = "JUST_DOTENV_ERROR_CONTEXT",
+    help = "Show dotenv error contexts",
+    long
+  )]
+  pub(crate) dotenv_error_context: bool,
+  #[arg(
     conflicts_with = "dotenv_path",
     help = "Search for an environment file named <DOTENV-FILENAME> instead of `.env`",
     long,
