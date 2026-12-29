@@ -120,9 +120,11 @@ pub(crate) enum Error {
   },
   DotenvParseCommand {
     command: String,
+    context: bool,
     source: dotenv::ParseError,
   },
   DotenvParseFile {
+    context: bool,
     path: Utf8PathBuf,
     source: dotenv::ParseError,
   },
@@ -777,14 +779,16 @@ impl ColorDisplay for Error {
       } => {
         write!(f, "dotenv command `{command}` failed: {output_error}")?;
       }
-      DotenvParseCommand { command, source } => {
+      DotenvParseCommand {
+        command, source, ..
+      } => {
         write!(
           f,
           "failed to parse output of dotenv command `{command}`: {}",
           source.kind,
         )?;
       }
-      DotenvParseFile { source, path } => {
+      DotenvParseFile { path, source, .. } => {
         write!(f, "failed to parse dotenv file `{path}`: {}", source.kind)?;
       }
       DotenvRequired => {
@@ -1198,9 +1202,23 @@ impl ColorDisplay for Error {
       token.fmt_context(f, color.error())?;
     }
 
-    if let DotenvParseCommand { source, .. } | DotenvParseFile { source, .. } = self {
+    if let DotenvParseCommand {
+      context, source, ..
+    }
+    | DotenvParseFile {
+      context, source, ..
+    } = self
+    {
       writeln!(f)?;
-      source.fmt_context(f, color.error())?;
+      source.fmt_context(f, color.error(), *context)?;
+
+      if !context {
+        writeln!(f)?;
+        write!(
+          f,
+          "Pass `--dotenv-error-context` to display the error context",
+        )?;
+      }
     }
 
     if let Some(source) = self.source() {

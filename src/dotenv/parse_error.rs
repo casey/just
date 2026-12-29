@@ -9,12 +9,14 @@ pub(crate) struct ParseError {
 }
 
 impl ParseError {
-  pub(crate) fn fmt_context(&self, f: &mut Formatter, color: Color) -> fmt::Result {
+  pub(crate) fn fmt_context(&self, f: &mut Formatter, color: Color, context: bool) -> fmt::Result {
     let mut text = String::new();
     let mut column = 0;
     let mut width = 0;
 
     for (i, c) in self.text.char_indices() {
+      let c = if context { c } else { '*' };
+
       let character_width = match c {
         '\t' => {
           text.push_str("    ");
@@ -78,22 +80,21 @@ mod tests {
 
   #[test]
   fn fmt_context() {
-    struct Wrapper(ParseError);
+    struct Wrapper(ParseError, bool);
 
     impl Display for Wrapper {
       fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-        self.0.fmt_context(f, Color::never())
+        self.0.fmt_context(f, Color::never(), self.1)
       }
     }
 
     #[track_caller]
-    fn case(text: &str, index: usize, expected: &str) {
+    fn case(text: &str, index: usize, context: bool, expected: &str) {
       assert_eq!(
-        Wrapper(ParseError::new(
-          text,
-          index,
-          ParseErrorKind::UnquotedWhitespace
-        ))
+        Wrapper(
+          ParseError::new(text, index, ParseErrorKind::UnquotedWhitespace),
+          context,
+        )
         .to_string(),
         unindent(expected),
       );
@@ -102,6 +103,7 @@ mod tests {
     case(
       "A=b\tc",
       4,
+      true,
       "
           │
         1 │ A=b    c
@@ -109,7 +111,17 @@ mod tests {
     );
     case(
       "A=b\tc",
+      4,
+      false,
+      "
+          │
+        1 │ *****
+          │     ^",
+    );
+    case(
+      "A=b\tc",
       3,
+      true,
       "
           │
         1 │ A=b    c
@@ -118,6 +130,7 @@ mod tests {
     case(
       "A=\"b\rc\" d",
       8,
+      true,
       "
           │
         1 │ A=\"bc\" d

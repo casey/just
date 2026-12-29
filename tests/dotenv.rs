@@ -485,6 +485,49 @@ fn error_message() {
     .stderr_regex(
       "error: failed to parse dotenv file `.*\\.env`: unquoted whitespace\
       \n  │\
+      \n1 │ \\*{11}\
+      \n  │        \\^\
+      \nPass `--dotenv-error-context` to display the error context\n",
+    )
+    .failure();
+}
+
+#[test]
+fn error_message_with_context() {
+  Test::new()
+    .write(".env", "FOO=bar baz")
+    .justfile(
+      "
+        set dotenv-load
+
+        foo:
+      ",
+    )
+    .arg("--dotenv-error-context")
+    .stderr_regex(
+      "error: failed to parse dotenv file `.*\\.env`: unquoted whitespace\
+      \n  │\
+      \n1 │ FOO=bar baz\
+      \n  │        \\^\n",
+    )
+    .failure();
+}
+
+#[test]
+fn error_message_with_context_environment_variable() {
+  Test::new()
+    .write(".env", "FOO=bar baz")
+    .justfile(
+      "
+        set dotenv-load
+
+        foo:
+      ",
+    )
+    .env("JUST_DOTENV_ERROR_CONTEXT", "true")
+    .stderr_regex(
+      "error: failed to parse dotenv file `.*\\.env`: unquoted whitespace\
+      \n  │\
       \n1 │ FOO=bar baz\
       \n  │        \\^\n",
     )
@@ -879,6 +922,29 @@ fn command_output_parse_error() {
         foo:
       ",
     )
+    .stderr(
+      "
+        error: failed to parse output of dotenv command `echo FOO=bar baz`: unquoted whitespace
+          │
+        1 │ ***********
+          │        ^
+        Pass `--dotenv-error-context` to display the error context
+      ",
+    )
+    .failure();
+}
+
+#[test]
+fn command_output_parse_error_with_context() {
+  Test::new()
+    .justfile(
+      "
+        set dotenv-command := 'echo FOO=bar baz'
+
+        foo:
+      ",
+    )
+    .arg("--dotenv-error-context")
     .stderr(
       "
         error: failed to parse output of dotenv command `echo FOO=bar baz`: unquoted whitespace

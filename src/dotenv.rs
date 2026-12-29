@@ -72,7 +72,7 @@ pub(crate) fn load(
 
   for path in paths {
     let path = working_directory.join(path);
-    if let Some(map) = load_from_file(&path, settings)? {
+    if let Some(map) = load_from_file(&path, config, settings)? {
       dotenv.extend(map);
       found = true;
     }
@@ -90,7 +90,7 @@ pub(crate) fn load(
 
   for directory in working_directory.ancestors() {
     for filename in &filenames {
-      if let Some(map) = load_from_file(&directory.join(filename), settings)? {
+      if let Some(map) = load_from_file(&directory.join(filename), config, settings)? {
         dotenv.extend(map);
         found = true;
       }
@@ -136,6 +136,7 @@ fn load_from_command(
 
   let assignments = Parser::parse(&text).map_err(|source| Error::DotenvParseCommand {
     command: command.into(),
+    context: config.dotenv_error_context,
     source,
   })?;
 
@@ -144,6 +145,7 @@ fn load_from_command(
 
 fn load_from_file(
   path: &Utf8Path,
+  config: &Config,
   settings: &Settings,
 ) -> RunResult<Option<BTreeMap<String, String>>> {
   if path.is_dir() {
@@ -154,17 +156,19 @@ fn load_from_file(
     return Ok(None);
   };
 
-  Ok(Some(parse(path, settings, &text)?))
+  Ok(Some(parse(path, config, settings, &text)?))
 }
 
 pub(crate) fn parse(
   path: &Utf8Path,
+  config: &Config,
   settings: &Settings,
   text: &str,
 ) -> RunResult<BTreeMap<String, String>> {
   let assignments = Parser::parse(text).map_err(|source| Error::DotenvParseFile {
-    source,
+    context: config.dotenv_error_context,
     path: path.into(),
+    source,
   })?;
 
   evaluate(&assignments, settings.dotenv_override)

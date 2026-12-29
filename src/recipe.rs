@@ -239,7 +239,7 @@ impl Recipe {
 
     let text = filesystem::read_to_string(&path)?;
 
-    let values = dotenv::parse(&path, &context.module.settings, &text)?;
+    let values = dotenv::parse(&path, context.config, &context.module.settings, &text)?;
 
     let mut dotenv = context.dotenv.clone();
 
