@@ -14,12 +14,12 @@ mod value;
 
 pub(crate) fn load(
   config: &Config,
-  justfile: &Justfile,
+  module: &Module,
   working_directory: &Utf8Path,
 ) -> RunResult<BTreeMap<String, String>> {
-  let settings = &justfile.settings;
+  let settings = &module.settings;
 
-  let commands = if config.dotenv_command.is_empty() || justfile.is_submodule() {
+  let commands = if config.dotenv_command.is_empty() || module.is_submodule() {
     settings.dotenv_command.elements()
   } else {
     &config.dotenv_command

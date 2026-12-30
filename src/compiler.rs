@@ -3,13 +3,13 @@ use super::*;
 pub(crate) struct Compiler;
 
 impl Compiler {
-  pub(crate) fn compile(config: &Config, root: &Utf8Path) -> RunResult<Compilation> {
+  pub(crate) fn compile(config: &Config, path: &Utf8Path) -> RunResult<Compilation> {
     let mut asts = HashMap::<(Modulepath, Utf8PathBuf), Ast>::new();
     let mut loaded = Vec::new();
     let mut numerator = Numerator::new();
     let mut paths = HashMap::<Utf8PathBuf, Utf8PathBuf>::new();
     let mut stack = Vec::new();
-    stack.push((Origin::root(root), None));
+    stack.push((Origin::root(path), None));
 
     while let Some((current, inline)) = stack.pop() {
       let key = (
@@ -28,7 +28,7 @@ impl Compiler {
       let mut ast = if let Some(ast) = inline {
         ast
       } else {
-        let source = Source::load(root, &current.path)?;
+        let source = Source::load(path, &current.path)?;
 
         if paths
           .insert(current.path.clone(), source.path.clone())
@@ -144,7 +144,7 @@ impl Compiler {
 
     let mut overrides = HashMap::new();
 
-    let justfile = Analyzer::analyze(
+    let root = Analyzer::analyze(
       &asts,
       config,
       None,
@@ -155,13 +155,13 @@ impl Compiler {
       &mut overrides,
       &paths,
       false,
-      root,
+      path,
     )?;
 
     let mut unknown_overrides = Vec::new();
 
     for ((path, name), value) in &config.overrides {
-      if let Some(assignment) = justfile
+      if let Some(assignment) = root
         .submodule(path)
         .and_then(|module| module.assignments.get(name))
       {
@@ -179,9 +179,8 @@ impl Compiler {
 
     Ok(Compilation {
       asts,
-      justfile,
       overrides,
-      root: root.into(),
+      root,
     })
   }
 
@@ -294,14 +293,14 @@ impl Compiler {
   }
 
   #[cfg(test)]
-  pub(crate) fn test_compile(text: &str) -> CompileResult<Justfile> {
+  pub(crate) fn test_compile(text: &str) -> CompileResult<Module> {
     let lex = Lexer::test_lex(text)?;
     let ast = Parser::parse_lex(&lex, &mut Numerator::new())?;
-    let root = Utf8PathBuf::from("justfile");
+    let path = Utf8PathBuf::from("justfile");
     let mut asts: HashMap<(Modulepath, Utf8PathBuf), Ast> = HashMap::new();
-    asts.insert((Modulepath::default(), root.clone()), ast);
+    asts.insert((Modulepath::default(), path.clone()), ast);
     let mut paths: HashMap<Utf8PathBuf, Utf8PathBuf> = HashMap::new();
-    paths.insert(root.clone(), root.clone());
+    paths.insert(path.clone(), path.clone());
     Analyzer::analyze(
       &asts,
       &Config::new().unwrap(),
@@ -313,7 +312,7 @@ impl Compiler {
       &mut HashMap::new(),
       &paths,
       false,
-      &root,
+      &path,
     )
   }
 }

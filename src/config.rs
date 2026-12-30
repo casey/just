@@ -389,10 +389,10 @@ impl Config {
 
   pub(crate) fn require_unstable(
     &self,
-    justfile: &Justfile,
+    module: &Module,
     unstable_feature: UnstableFeature,
   ) -> RunResult {
-    if self.unstable || justfile.settings.unstable {
+    if self.unstable || module.settings.unstable {
       Ok(())
     } else {
       Err(Error::UnstableFeature { unstable_feature })

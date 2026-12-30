@@ -20,12 +20,12 @@ use super::*;
 pub(crate) struct InvocationParser<'a> {
   arguments: &'a [&'a str],
   next: usize,
-  root: &'a Justfile,
+  root: &'a Module,
 }
 
 impl<'a> InvocationParser<'a> {
   pub(crate) fn parse_invocations(
-    root: &'a Justfile,
+    root: &'a Module,
     arguments: &'a [&'a str],
   ) -> RunResult<Vec<Invocation<'a>>> {
     let mut invocations = Vec::new();
@@ -336,9 +336,9 @@ mod tests {
 
   #[test]
   fn single_no_arguments() {
-    let justfile = testing::compile("foo:");
+    let root = testing::compile("foo:");
 
-    let invocations = InvocationParser::parse_invocations(&justfile, &["foo"]).unwrap();
+    let invocations = InvocationParser::parse_invocations(&root, &["foo"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -347,9 +347,9 @@ mod tests {
 
   #[test]
   fn single_with_argument() {
-    let justfile = testing::compile("foo bar:");
+    let root = testing::compile("foo bar:");
 
-    let invocations = InvocationParser::parse_invocations(&justfile, &["foo", "baz"]).unwrap();
+    let invocations = InvocationParser::parse_invocations(&root, &["foo", "baz"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -358,10 +358,10 @@ mod tests {
 
   #[test]
   fn single_argument_count_mismatch() {
-    let justfile = testing::compile("foo bar:");
+    let root = testing::compile("foo bar:");
 
     assert_matches!(
-      InvocationParser::parse_invocations(&justfile, &["foo"]).unwrap_err(),
+      InvocationParser::parse_invocations(&root, &["foo"]).unwrap_err(),
       Error::PositionalArgumentCountMismatch {
         recipe: _,
         found: 0,
@@ -374,10 +374,10 @@ mod tests {
 
   #[test]
   fn single_unknown() {
-    let justfile = testing::compile("foo:");
+    let root = testing::compile("foo:");
 
     assert_matches!(
-      InvocationParser::parse_invocations(&justfile, &["bar"]).unwrap_err(),
+      InvocationParser::parse_invocations(&root, &["bar"]).unwrap_err(),
       Error::UnknownRecipe {
         recipe,
         suggestion: None
@@ -387,10 +387,10 @@ mod tests {
 
   #[test]
   fn multiple_unknown() {
-    let justfile = testing::compile("foo:");
+    let root = testing::compile("foo:");
 
     assert_matches!(
-      InvocationParser::parse_invocations(&justfile, &["bar", "baz"]).unwrap_err(),
+      InvocationParser::parse_invocations(&root, &["bar", "baz"]).unwrap_err(),
       Error::UnknownRecipe {
         recipe,
         suggestion: None
@@ -408,7 +408,7 @@ mod tests {
     let compilation = Compiler::compile(&Config::new().unwrap(), &path).unwrap();
 
     let invocations =
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo", "bar"]).unwrap();
+      InvocationParser::parse_invocations(&compilation.root, &["foo", "bar"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo::bar");
@@ -428,7 +428,7 @@ mod tests {
     .unwrap();
 
     let invocations =
-      InvocationParser::parse_invocations(&compilation.justfile, &["f", "bar"]).unwrap();
+      InvocationParser::parse_invocations(&compilation.root, &["f", "bar"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo::bar");
@@ -445,7 +445,7 @@ mod tests {
     let compilation = Compiler::compile(&Config::new().unwrap(), &path).unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo", "zzz"]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &["foo", "zzz"]).unwrap_err(),
       Error::UnknownRecipe {
         recipe,
         suggestion: None
@@ -466,7 +466,7 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo::zzz"]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &["foo::zzz"]).unwrap_err(),
       Error::UnknownRecipe {
         recipe,
         suggestion: None
@@ -486,7 +486,7 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo::bar"]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &["foo::bar"]).unwrap_err(),
       Error::ModuleAbsent { module } if module.to_string() == "foo",
     );
   }
@@ -504,7 +504,7 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo::bar::baz"]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &["foo::bar::baz"]).unwrap_err(),
       Error::ExpectedSubmoduleButFoundRecipe {
         path,
       } if path == "foo::bar",
@@ -523,7 +523,7 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &[]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &[]).unwrap_err(),
       Error::NoRecipes,
     );
   }
@@ -540,7 +540,7 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &[]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &[]).unwrap_err(),
       Error::DefaultRecipeRequiresArguments {
         recipe,
         min_arguments: 1,
@@ -561,14 +561,14 @@ mod tests {
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &[]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &[]).unwrap_err(),
       Error::NoDefaultRecipe,
     );
   }
 
   #[test]
   fn complex_grouping() {
-    let justfile = testing::compile(
+    let root = testing::compile(
       "
 FOO A B='blarg':
   echo foo: {{A}} {{B}}
@@ -582,7 +582,7 @@ BAZ +Z:
     );
 
     let invocations = InvocationParser::parse_invocations(
-      &justfile,
+      &root,
       &["BAR", "0", "FOO", "1", "2", "BAZ", "3", "4", "5"],
     )
     .unwrap();
@@ -604,15 +604,14 @@ BAZ +Z:
 
   #[test]
   fn long_argument() {
-    let justfile = testing::compile(
+    let root = testing::compile(
       "
 [arg('bar', long='bar')]
 foo bar:
       ",
     );
 
-    let invocations =
-      InvocationParser::parse_invocations(&justfile, &["foo", "--bar", "baz"]).unwrap();
+    let invocations = InvocationParser::parse_invocations(&root, &["foo", "--bar", "baz"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -621,7 +620,7 @@ foo bar:
 
   #[test]
   fn repeatable_long_option() {
-    let justfile = testing::compile(
+    let root = testing::compile(
       "
 [arg('bar', long='bar')]
 foo +bar:
@@ -629,7 +628,7 @@ foo +bar:
     );
 
     let invocations =
-      InvocationParser::parse_invocations(&justfile, &["foo", "--bar", "a", "--bar", "b"]).unwrap();
+      InvocationParser::parse_invocations(&root, &["foo", "--bar", "a", "--bar", "b"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -641,7 +640,7 @@ foo +bar:
 
   #[test]
   fn long_argument_with_positional() {
-    let justfile = testing::compile(
+    let root = testing::compile(
       "
 [arg('bar', long='bar')]
 foo baz bar:
@@ -649,7 +648,7 @@ foo baz bar:
     );
 
     let invocations =
-      InvocationParser::parse_invocations(&justfile, &["foo", "qux", "--bar", "baz"]).unwrap();
+      InvocationParser::parse_invocations(&root, &["foo", "qux", "--bar", "baz"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -661,15 +660,14 @@ foo baz bar:
 
   #[test]
   fn long_argument_terminator() {
-    let justfile = testing::compile(
+    let root = testing::compile(
       "
 [arg('bar', long='bar')]
 foo baz qux='qux' bar='bar':
       ",
     );
 
-    let invocations =
-      InvocationParser::parse_invocations(&justfile, &["foo", "--", "--bar"]).unwrap();
+    let invocations = InvocationParser::parse_invocations(&root, &["foo", "--", "--bar"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo");
@@ -691,8 +689,7 @@ foo baz qux='qux' bar='bar':
     )
     .unwrap();
 
-    let invocations =
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo::"]).unwrap();
+    let invocations = InvocationParser::parse_invocations(&compilation.root, &["foo::"]).unwrap();
 
     assert_eq!(invocations.len(), 1);
     assert_eq!(invocations[0].recipe.recipe_path().to_string(), "foo::bar");
@@ -712,7 +709,7 @@ foo baz qux='qux' bar='bar':
     .unwrap();
 
     assert_matches!(
-      InvocationParser::parse_invocations(&compilation.justfile, &["foo::", "bar"]).unwrap_err(),
+      InvocationParser::parse_invocations(&compilation.root, &["foo::", "bar"]).unwrap_err(),
       Error::UnknownRecipe {
         recipe,
         suggestion: None
