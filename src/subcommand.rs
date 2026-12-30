@@ -95,28 +95,26 @@ impl Subcommand {
     }
 
     let compilation = Self::compile(config, &search)?;
-    let justfile = &compilation.justfile;
+    let root = &compilation.root;
 
     match self {
       Choose { chooser } => Self::choose(
         chooser.as_deref(),
         config,
-        justfile,
         &compilation.overrides,
+        root,
         &search,
       ),
-      Command { .. } | Evaluate { .. } => {
-        justfile.run(config, &search, &[], &compilation.overrides)
-      }
+      Command { .. } | Evaluate { .. } => root.run(config, &search, &[], &compilation.overrides),
       Clean { path } => Self::clean(config, &search, path.as_ref()),
       Dump { format } => Self::dump(config, compilation, *format),
-      Groups => Self::groups(config, justfile),
-      List { path } => Self::list(config, justfile, path),
+      Groups => Self::groups(config, root),
+      List { path } => Self::list(config, root, path),
       Run { arguments } => Self::run(config, search, compilation, arguments),
-      Show { path } => Self::show(config, justfile, path),
-      Summary => Self::summary(config, justfile),
-      Usage { path } => Self::usage(config, justfile, path),
-      Variables => Self::variables(justfile),
+      Show { path } => Self::show(config, root, path),
+      Summary => Self::summary(config, root),
+      Usage { path } => Self::usage(config, root, path),
+      Variables => Self::variables(root),
       Changelog
       | Completions { .. }
       | Edit
@@ -130,9 +128,9 @@ impl Subcommand {
     }
   }
 
-  fn groups(config: &Config, justfile: &Justfile) -> RunResult {
+  fn groups(config: &Config, root: &Module) -> RunResult {
     println!("Recipe groups:");
-    for group in justfile.visible_groups(config) {
+    for group in root.visible_groups(config) {
       println!("{}{group}", config.list_prefix);
     }
     Ok(())
@@ -142,7 +140,7 @@ impl Subcommand {
     self.into()
   }
 
-  fn help_module(justfile: &Justfile, arguments: &[String]) -> Option<Modulepath> {
+  fn help_module(root: &Module, arguments: &[String]) -> Option<Modulepath> {
     let (last, path) = arguments.split_last()?;
 
     if last != "--help" && last != "-h" {
@@ -158,14 +156,14 @@ impl Subcommand {
     )
     .ok()?;
 
-    justfile.submodule(&path)?;
+    root.submodule(&path)?;
 
     Some(path)
   }
 
   fn default_list_module(
     config: &Config,
-    justfile: &Justfile,
+    root: &Module,
     arguments: &[String],
   ) -> Option<Modulepath> {
     let path = if arguments.is_empty() {
@@ -187,7 +185,7 @@ impl Subcommand {
       .ok()?
     };
 
-    let submodule = justfile.submodule(&path)?;
+    let submodule = root.submodule(&path)?;
 
     (config.default_list || submodule.settings.default_list).then_some(path)
   }
@@ -201,22 +199,22 @@ impl Subcommand {
     let starting_parent = search.justfile.parent().as_ref().unwrap().clean();
 
     loop {
-      let justfile = &compilation.justfile;
-      let fallback = justfile.settings.fallback
+      let root = &compilation.root;
+      let fallback = root.settings.fallback
         && matches!(
           config.search_config,
           SearchConfig::FromInvocationDirectory | SearchConfig::FromSearchDirectory { .. }
         );
 
-      if let Some(path) = Self::help_module(justfile, arguments) {
-        return Self::usage(config, justfile, &path);
+      if let Some(path) = Self::help_module(root, arguments) {
+        return Self::usage(config, root, &path);
       }
 
-      if let Some(path) = Self::default_list_module(config, justfile, arguments) {
-        return Self::list(config, justfile, &path);
+      if let Some(path) = Self::default_list_module(config, root, arguments) {
+        return Self::list(config, root, &path);
       }
 
-      let result = justfile.run(config, &search, arguments, &compilation.overrides);
+      let result = root.run(config, &search, arguments, &compilation.overrides);
 
       if fallback
         && let Err(err @ (Error::UnknownRecipe { .. } | Error::UnknownSubmodule { .. })) = result
@@ -267,10 +265,10 @@ impl Subcommand {
   fn compile(config: &Config, search: &Search) -> RunResult<Compilation> {
     let compilation = Compiler::compile(config, &search.justfile)?;
 
-    compilation.justfile.check_unstable(config)?;
+    compilation.root.check_unstable(config)?;
 
     if config.verbosity.loud() {
-      for warning in &compilation.justfile.warnings {
+      for warning in &compilation.root.warnings {
         eprintln!("{}", warning.color_display(config.color.stderr()));
       }
     }
@@ -286,13 +284,13 @@ impl Subcommand {
   fn choose(
     chooser: Option<&Utf8Path>,
     config: &Config,
-    justfile: &Justfile,
     overrides: &HashMap<Number, String>,
+    root: &Module,
     search: &Search,
   ) -> RunResult {
     let groups = config.groups.iter().cloned().collect::<BTreeSet<String>>();
     let mut recipes = Vec::<&Recipe>::new();
-    let mut stack = vec![justfile];
+    let mut stack = vec![root];
     while let Some(module) = stack.pop() {
       recipes.extend(module.visible_recipes(config).iter().filter(|recipe| {
         recipe.min_arguments() == 0
@@ -305,7 +303,7 @@ impl Subcommand {
       return Err(Error::NoChoosableRecipes);
     }
 
-    let mut command = justfile.settings.shell_command(config);
+    let mut command = root.settings.shell_command(config);
 
     let chooser = if let Some(chooser) = chooser {
       chooser.as_str().into()
@@ -324,7 +322,7 @@ impl Subcommand {
     let mut child = match result {
       Ok(child) => child,
       Err(spawn_error) => {
-        let (shell_binary, shell_arguments) = justfile.settings.shell(config);
+        let (shell_binary, shell_arguments) = root.settings.shell(config);
         return Err(Error::ChooserInvoke {
           shell_binary: shell_binary.to_owned(),
           shell_arguments: shell_arguments.join(" "),
@@ -369,7 +367,7 @@ impl Subcommand {
         .map(str::to_owned)
         .collect::<Vec<String>>();
 
-      justfile.run(config, search, &arguments, overrides)?;
+      root.run(config, search, &arguments, overrides)?;
     }
 
     Ok(())
@@ -444,8 +442,8 @@ impl Subcommand {
   fn dump(config: &Config, compilation: Compilation, format: DumpFormat) -> RunResult {
     match format {
       DumpFormat::Json => {
-        let json = serde_json::to_string(&compilation.justfile)
-          .map_err(|source| Error::DumpJson { source })?;
+        let json =
+          serde_json::to_string(&compilation.root).map_err(|source| Error::DumpJson { source })?;
         println!("{json}");
       }
       DumpFormat::Just => {
@@ -458,7 +456,7 @@ impl Subcommand {
               .with_indentation(
                 config
                   .indentation
-                  .or(compilation.justfile.settings.indentation)
+                  .or(compilation.root.settings.indentation)
                   .unwrap_or_default()
               )
           )
@@ -644,13 +642,13 @@ impl Subcommand {
     Ok(())
   }
 
-  fn list(config: &Config, root: &Justfile, path: &Modulepath) -> RunResult {
+  fn list(config: &Config, root: &Module, path: &Modulepath) -> RunResult {
     let module = Self::resolve_module(root, path, &path.components)?;
     Self::list_module(config, 0, &config.groups, module)?;
     Ok(())
   }
 
-  fn list_module(config: &Config, depth: usize, groups: &[String], module: &Justfile) -> RunResult {
+  fn list_module(config: &Config, depth: usize, groups: &[String], module: &Module) -> RunResult {
     const MAX_WIDTH: usize = 50;
 
     fn print_doc_and_aliases(
@@ -862,7 +860,7 @@ impl Subcommand {
     };
 
     let submodule_groups = {
-      let mut submodule_groups = BTreeMap::<Option<String>, Vec<&Justfile>>::new();
+      let mut submodule_groups = BTreeMap::<Option<String>, Vec<&Module>>::new();
       for submodule in module.visible_modules(config) {
         let submodule_groups_list = submodule.groups();
         if submodule_groups_list.is_empty() {
@@ -983,8 +981,8 @@ impl Subcommand {
     Ok(())
   }
 
-  fn show(config: &Config, module: &Justfile, path: &Modulepath) -> RunResult {
-    let (alias, recipe) = Self::resolve_path(module, path, "show")?;
+  fn show(config: &Config, root: &Module, path: &Modulepath) -> RunResult {
+    let (alias, recipe) = Self::resolve_path(root, path, "show")?;
 
     if let Some(alias) = alias {
       println!("{alias}");
@@ -1005,8 +1003,8 @@ impl Subcommand {
     Ok(())
   }
 
-  fn summary(config: &Config, justfile: &Justfile) -> RunResult {
-    let recipes = justfile.visible_recipes_recursive(config);
+  fn summary(config: &Config, root: &Module) -> RunResult {
+    let recipes = root.visible_recipes_recursive(config);
 
     for (i, recipe) in recipes.iter().enumerate() {
       if i > 0 {
@@ -1070,7 +1068,7 @@ impl Subcommand {
     }
   }
 
-  fn usage(config: &Config, root: &Justfile, path: &Modulepath) -> RunResult {
+  fn usage(config: &Config, root: &Module, path: &Modulepath) -> RunResult {
     if let Some(module) = root.submodule(path) {
       let recipes = module.visible_recipes(config);
 
@@ -1123,10 +1121,10 @@ impl Subcommand {
   }
 
   fn resolve_module<'a>(
-    root: &'a Justfile,
+    root: &'a Module,
     path: &Modulepath,
     components: &[String],
-  ) -> RunResult<&'a Justfile> {
+  ) -> RunResult<&'a Module> {
     let mut module = root;
 
     for name in components {
@@ -1150,7 +1148,7 @@ impl Subcommand {
   }
 
   fn resolve_path<'a>(
-    root: &'a Justfile,
+    root: &'a Module,
     path: &Modulepath,
     subcommand: &'static str,
   ) -> RunResult<(Option<&'a RecipeAlias>, &'a Recipe)> {
@@ -1186,8 +1184,8 @@ impl Subcommand {
     }
   }
 
-  fn variables(justfile: &Justfile) -> RunResult {
-    for (i, (_, assignment)) in justfile
+  fn variables(root: &Module) -> RunResult {
+    for (i, (_, assignment)) in root
       .assignments
       .iter()
       .filter(|(_, binding)| !binding.private)

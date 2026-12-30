@@ -1,9 +1,9 @@
 use {super::*, serde::Serialize};
 
-type Scopes<'a> = BTreeMap<Modulepath, (&'a Justfile, &'a Scope<'a>, &'a BTreeMap<String, String>)>;
+type Scopes<'a> = BTreeMap<Modulepath, (&'a Module, &'a Scope<'a>, &'a BTreeMap<String, String>)>;
 
 #[derive(Debug, PartialEq, Serialize)]
-pub(crate) struct Justfile {
+pub(crate) struct Module {
   #[serde(skip)]
   pub(crate) absent_modules: BTreeSet<String>,
   #[serde(skip)]
@@ -44,7 +44,7 @@ pub(crate) struct Justfile {
   pub(crate) working_directory: Utf8PathBuf,
 }
 
-impl Justfile {
+impl Module {
   fn find_suggestion(
     input: &str,
     candidates: impl Iterator<Item = Suggestion>,
@@ -389,7 +389,7 @@ impl Justfile {
   pub(crate) fn evaluation_target<'a>(
     &'a self,
     path: &'a Modulepath,
-  ) -> RunResult<(&'a Justfile, Option<&'a Assignment>, HashSet<Number>)> {
+  ) -> RunResult<(&'a Module, Option<&'a Assignment>, HashSet<Number>)> {
     let mut current = self;
 
     let mut variable = None;
@@ -467,7 +467,7 @@ impl Justfile {
     self.name.is_some()
   }
 
-  pub(crate) fn submodule(&self, path: &Modulepath) -> Option<&Justfile> {
+  pub(crate) fn submodule(&self, path: &Modulepath) -> Option<&Module> {
     let mut module = self;
 
     for component in &path.components {
@@ -664,12 +664,12 @@ impl Justfile {
     Ok(())
   }
 
-  pub(crate) fn visible_modules(&self, config: &Config) -> Vec<&Justfile> {
+  pub(crate) fn visible_modules(&self, config: &Config) -> Vec<&Module> {
     let mut modules = self
       .modules
       .values()
       .filter(|module| config.include_private || !module.private)
-      .collect::<Vec<&Justfile>>();
+      .collect::<Vec<&Module>>();
 
     if config.unsorted {
       modules.sort_by_key(|module| {
@@ -738,7 +738,7 @@ impl Justfile {
     aliases
   }
 
-  pub(crate) fn visible_modules_recursive(&self, config: &Config) -> Vec<&Justfile> {
+  pub(crate) fn visible_modules_recursive(&self, config: &Config) -> Vec<&Module> {
     let mut modules = Vec::new();
 
     let mut stack = self.visible_modules(config);
@@ -819,7 +819,7 @@ impl Justfile {
   }
 }
 
-impl ColorDisplay for Justfile {
+impl ColorDisplay for Module {
   fn fmt(&self, f: &mut Formatter, color: Color) -> fmt::Result {
     let mut items = self.recipes.len() + self.assignments.len() + self.recipe_aliases.len();
     for (name, assignment) in &self.assignments {
@@ -850,7 +850,7 @@ impl ColorDisplay for Justfile {
   }
 }
 
-impl Keyed for Justfile {
+impl Keyed for Module {
   fn key(&self) -> &str {
     self.name()
   }
@@ -1072,8 +1072,8 @@ mod tests {
   }
 
   fn case(input: &str, expected: &str) {
-    let justfile = compile(input);
-    let actual = format!("{}", justfile.color_display(Color::never()));
+    let module = compile(input);
+    let actual = format!("{}", module.color_display(Color::never()));
     assert_eq!(actual, expected);
     let reparsed = compile(&actual);
     let redumped = format!("{}", reparsed.color_display(Color::never()));

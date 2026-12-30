@@ -10,7 +10,7 @@ impl Resolution<Arc<Recipe>> {
     path: &Namepath,
     mut absent_modules: &'a BTreeSet<String>,
     mut disabled_recipes: &'a Table<Disabled>,
-    mut modules: &'a Table<Justfile>,
+    mut modules: &'a Table<Module>,
     mut recipes: &'a Table<Arc<Recipe>>,
   ) -> Option<Self> {
     let (name, prefix) = path.split_last();
@@ -50,7 +50,7 @@ impl Resolution<Modulepath> {
   pub(crate) fn resolve_module<'a>(
     path: &Namepath,
     mut absent: &'a BTreeSet<String>,
-    mut modules: &'a Table<Justfile>,
+    mut modules: &'a Table<Module>,
   ) -> Option<Self> {
     let (name, prefix) = path.split_last();
 

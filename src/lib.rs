@@ -71,7 +71,6 @@ pub(crate) use {
     invocation::Invocation,
     invocation_parser::InvocationParser,
     item::{Item, ItemKind},
-    justfile::Justfile,
     keyed::Keyed,
     keyword::Keyword,
     layer::Layer,
@@ -82,6 +81,7 @@ pub(crate) use {
     list_entry::ListEntry,
     list_feature::ListFeature,
     list_operator::ListOperator,
+    module::Module,
     modulepath::Modulepath,
     name::Name,
     namepath::Namepath,
@@ -318,7 +318,6 @@ mod interpreter;
 mod invocation;
 mod invocation_parser;
 mod item;
-mod justfile;
 mod keyed;
 mod keyword;
 mod layer;
@@ -329,6 +328,7 @@ mod list;
 mod list_entry;
 mod list_feature;
 mod list_operator;
+mod module;
 mod modulepath;
 mod name;
 mod namepath;

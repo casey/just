@@ -3,8 +3,8 @@ use super::*;
 pub(crate) struct Completer<'a> {
   config: Config,
   current: &'a str,
-  justfile: Justfile,
   prefix: Option<String>,
+  root: Module,
 }
 
 impl<'a> Completer<'a> {
@@ -17,7 +17,7 @@ impl<'a> Completer<'a> {
   fn candidate_modules(&self) -> Vec<CompletionCandidate> {
     let mut candidates = Vec::new();
 
-    for module in self.justfile.visible_modules_recursive(&self.config) {
+    for module in self.root.visible_modules_recursive(&self.config) {
       let path = module.module_path.to_string();
 
       if path.starts_with(self.current) {
@@ -26,13 +26,13 @@ impl<'a> Completer<'a> {
     }
 
     if self.config.complete_aliases {
-      for (alias, modulepath) in self.justfile.visible_module_aliases_recursive(&self.config) {
+      for (alias, modulepath) in self.root.visible_module_aliases_recursive(&self.config) {
         let name = modulepath.join(alias.name.lexeme()).to_string();
         if name.starts_with(self.current) {
           candidates.push(
             CompletionCandidate::new(name).help(
               self
-                .justfile
+                .root
                 .submodule(&alias.target)
                 .and_then(|module| module.doc.as_ref())
                 .map(Into::into),
@@ -48,7 +48,7 @@ impl<'a> Completer<'a> {
   fn candidate_recipes(&self) -> Vec<CompletionCandidate> {
     let mut candidates = Vec::new();
 
-    for recipe in self.justfile.visible_recipes_recursive(&self.config) {
+    for recipe in self.root.visible_recipes_recursive(&self.config) {
       let path = self.with_prefix(recipe.recipe_path());
 
       if path.starts_with(self.current) {
@@ -57,7 +57,7 @@ impl<'a> Completer<'a> {
     }
 
     if self.config.complete_aliases {
-      for (alias, modulepath) in self.justfile.visible_aliases_recursive(&self.config) {
+      for (alias, modulepath) in self.root.visible_aliases_recursive(&self.config) {
         let name = self.with_prefix(&modulepath.join(alias.name.lexeme()));
         if name.starts_with(self.current) {
           candidates
@@ -72,9 +72,7 @@ impl<'a> Completer<'a> {
   fn candidate_recipes_and_modules(&self) -> Vec<CompletionCandidate> {
     let mut candidates = Vec::new();
 
-    for module in
-      iter::once(&self.justfile).chain(self.justfile.visible_modules_recursive(&self.config))
-    {
+    for module in iter::once(&self.root).chain(self.root.visible_modules_recursive(&self.config)) {
       if module.name.is_some()
         && let Some(candidate) = self.candidate(module.module_path.to_string(), module.doc.as_ref())
       {
@@ -113,7 +111,7 @@ impl<'a> Completer<'a> {
               self.candidate(
                 module.module_path.join(alias.name.lexeme()).to_string(),
                 self
-                  .justfile
+                  .root
                   .submodule(&alias.target)
                   .and_then(|module| module.doc.as_ref()),
               )
@@ -132,7 +130,7 @@ impl<'a> Completer<'a> {
 
     let mut candidates = completer.candidate_recipes();
 
-    for (name, binding) in &completer.justfile.assignments {
+    for (name, binding) in &completer.root.assignments {
       if !binding.private && name.starts_with(completer.current) {
         candidates.push(CompletionCandidate::new(format!("{name}=")));
       }
@@ -149,7 +147,7 @@ impl<'a> Completer<'a> {
     };
 
     completer
-      .justfile
+      .root
       .visible_groups(&completer.config)
       .into_iter()
       .filter(|group| group.starts_with(completer.current))
@@ -187,7 +185,7 @@ impl<'a> Completer<'a> {
     };
 
     completer
-      .justfile
+      .root
       .assignments
       .into_iter()
       .filter(|(name, binding)| !binding.private && name.starts_with(completer.current))
@@ -269,8 +267,8 @@ impl<'a> Completer<'a> {
     Ok(Completer {
       config,
       current,
-      justfile: compilation.justfile,
       prefix,
+      root: compilation.root,
     })
   }
 

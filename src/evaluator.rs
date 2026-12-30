@@ -189,7 +189,7 @@ impl<'a> Evaluator<'a> {
   pub(crate) fn evaluate_assignments(
     config: &'a Config,
     dotenv: &'a BTreeMap<String, String>,
-    module: &'a Justfile,
+    module: &'a Module,
     overrides: &'a HashMap<Number, String>,
     parent: &'a Scope<'a>,
     search: &'a Search,

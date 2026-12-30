@@ -5,7 +5,7 @@ pub(crate) struct Analyzer<'a> {
   aliases: Table<UnresolvedAlias>,
   assignments: Vec<&'a Binding<Expression>>,
   functions: Vec<&'a FunctionDefinition>,
-  modules: Table<Justfile>,
+  modules: Table<Module>,
   recipes: Vec<&'a Recipe<UnresolvedDependency>>,
   sets: Table<Set>,
   unexports: BTreeSet<String>,
@@ -24,9 +24,9 @@ impl<'a> Analyzer<'a> {
     overrides: &mut HashMap<Number, String>,
     paths: &HashMap<Utf8PathBuf, Utf8PathBuf>,
     private: bool,
-    root: &Utf8Path,
-  ) -> CompileResult<Justfile> {
-    Self::default().justfile(
+    source: &Utf8Path,
+  ) -> CompileResult<Module> {
+    Self::default().module(
       asts,
       config,
       doc,
@@ -37,11 +37,11 @@ impl<'a> Analyzer<'a> {
       overrides,
       paths,
       private,
-      root,
+      source,
     )
   }
 
-  fn justfile(
+  fn module(
     mut self,
     asts: &'a HashMap<(Modulepath, Utf8PathBuf), Ast>,
     config: &Config,
@@ -53,8 +53,8 @@ impl<'a> Analyzer<'a> {
     overrides: &mut HashMap<Number, String>,
     paths: &HashMap<Utf8PathBuf, Utf8PathBuf>,
     private: bool,
-    root: &Utf8Path,
-  ) -> CompileResult<Justfile> {
+    source: &Utf8Path,
+  ) -> CompileResult<Module> {
     let mut absent_modules = BTreeSet::new();
     let mut definitions = HashMap::new();
     let mut imports = HashSet::new();
@@ -63,7 +63,7 @@ impl<'a> Analyzer<'a> {
     let mut unstable_features = BTreeSet::new();
 
     let mut stack = Vec::new();
-    let ast = asts.get(&(module_path.clone(), root.to_owned())).unwrap();
+    let ast = asts.get(&(module_path.clone(), source.to_owned())).unwrap();
     stack.push(ast);
 
     while let Some(ast) = stack.pop() {
@@ -431,8 +431,7 @@ impl<'a> Analyzer<'a> {
       assignment_references.insert(assignment.number, references);
     }
 
-    let source = root.to_owned();
-    let root = paths.get(root).unwrap();
+    let path = paths.get(source).unwrap();
 
     let mut default = None::<Arc<Recipe>>;
     for recipe in recipes.values() {
@@ -455,7 +454,7 @@ impl<'a> Analyzer<'a> {
     let default = default.or_else(|| {
       recipes
         .values()
-        .filter(|recipe| recipe.name.source.path == *root)
+        .filter(|recipe| recipe.name.source.path == *path)
         .fold(None, |accumulator, next| match accumulator {
           None => Some(Arc::clone(next)),
           Some(previous) => Some(if previous.line_number() < next.line_number() {
@@ -466,7 +465,7 @@ impl<'a> Analyzer<'a> {
         })
     });
 
-    Ok(Justfile {
+    Ok(Module {
       absent_modules,
       assignment_references,
       assignments,
@@ -486,7 +485,7 @@ impl<'a> Analyzer<'a> {
       recipe_aliases,
       recipes,
       settings,
-      source,
+      source: source.into(),
       unexports: self.unexports,
       unstable_features,
       warnings: self.warnings,

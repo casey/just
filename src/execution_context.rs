@@ -4,7 +4,7 @@ use super::*;
 pub(crate) struct ExecutionContext<'a> {
   pub(crate) config: &'a Config,
   pub(crate) dotenv: &'a BTreeMap<String, String>,
-  pub(crate) module: &'a Justfile,
+  pub(crate) module: &'a Module,
   pub(crate) overrides: &'a HashMap<Number, String>,
   pub(crate) scope: &'a Scope<'a>,
   pub(crate) search: &'a Search,

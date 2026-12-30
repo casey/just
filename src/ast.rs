@@ -2,7 +2,7 @@ use super::*;
 
 /// The top-level type produced by the parser. Not all successful parses result
 /// in valid justfiles, so additional consistency checks and name resolution
-/// are performed by the `Analyzer`, which produces a `Justfile` from an `Ast`.
+/// are performed by the `Analyzer`, which produces a `Module` from an `Ast`.
 #[derive(Debug, Clone)]
 pub(crate) struct Ast {
   pub(crate) dropped_comment: Option<Token>,

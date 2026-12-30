@@ -1,6 +1,6 @@
 use {super::*, pretty_assertions::assert_eq};
 
-pub(crate) fn compile(text: &str) -> Justfile {
+pub(crate) fn compile(text: &str) -> Module {
   Compiler::test_compile(text).expect("expected successful compilation")
 }
 
@@ -62,9 +62,9 @@ pub(crate) fn analysis_error(
   let ast =
     Parser::parse_lex(&lex, &mut Numerator::new()).expect("Parsing failed in analysis test...");
 
-  let root = Utf8PathBuf::from("justfile");
+  let path = Utf8PathBuf::from("justfile");
   let mut asts: HashMap<(Modulepath, Utf8PathBuf), Ast> = HashMap::new();
-  asts.insert((Modulepath::default(), root.clone()), ast);
+  asts.insert((Modulepath::default(), path.clone()), ast);
 
   let mut paths: HashMap<Utf8PathBuf, Utf8PathBuf> = HashMap::new();
   paths.insert("justfile".into(), "justfile".into());
@@ -80,7 +80,7 @@ pub(crate) fn analysis_error(
     &mut HashMap::new(),
     &paths,
     false,
-    &root,
+    &path,
   ) {
     Ok(_) => panic!("Analysis unexpectedly succeeded"),
     Err(compile_error) => {
